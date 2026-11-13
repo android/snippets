@@ -92,8 +92,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -131,6 +129,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
 import java.text.BreakIterator
 import java.text.StringCharacterIterator
 import kotlinx.coroutines.delay
@@ -284,7 +283,7 @@ private fun AnimatedVisibilityTransition() {
 
 @Composable
 @Preview
-private fun AnimateAsStateSimple() {
+fun AnimateAsStateSimple() {
     // [START android_compose_animations_animate_as_state]
     var enabled by remember { mutableStateOf(true) }
 
@@ -527,7 +526,7 @@ private object UpdateTransitionCreateChildTransition {
 }
 
 @Composable
-private fun UpdateTransitionAnimatedVisibility() {
+fun UpdateTransitionAnimatedVisibility() {
     // [START android_compose_animations_transitions_animated_visibility]
     var selected by remember { mutableStateOf(false) }
     // Animates changes when `selected` is changed.
@@ -563,7 +562,7 @@ private fun UpdateTransitionAnimatedVisibility() {
                 if (targetState) {
                     Text(text = "Selected")
                 } else {
-                    Icon(imageVector = Icons.Default.Phone, contentDescription = "Phone")
+                    Icon(imageVector = AppIcons.PhoneFilled, contentDescription = "Phone")
                 }
             }
         }
@@ -617,7 +616,7 @@ private object UpdateTransitionEncapsulating {
 }
 
 @Composable
-private fun RememberInfiniteTransitionSimple() {
+fun RememberInfiniteTransitionSimple() {
     // [START android_compose_animations_infinite_transition_simple]
     val infiniteTransition = rememberInfiniteTransition(label = "infinite")
     val color by infiniteTransition.animateColor(
@@ -639,7 +638,7 @@ private fun RememberInfiniteTransitionSimple() {
 }
 
 @Composable
-private fun AnimatableSimple(ok: Boolean) {
+fun AnimatableSimple(ok: Boolean) {
     // [START android_compose_animations_animatable_simple]
     // Start out gray and animate to green/red based on `ok`
     val color = remember { Animatable(Color.Gray) }
