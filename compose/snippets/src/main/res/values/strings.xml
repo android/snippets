@@ -98,7 +98,7 @@
         <item>#FF0000FF</item>
     </array>
 
-    <string name="chooser_title">Share this photo with</string>
+    <string name="chooser_title" translatable="false">Share this photo with</string>
     <item name="select_button" type="id" />
     <item name="start_button" type="id" />
 </resources>
