@@ -39,6 +39,7 @@ androidx-test = "1.7.0"
 androidx-test-core-ktx = "1.7.0"
 androidx-test-espresso = "3.7.0"
 androidx-test-junit = "1.3.0"
+androidx-benchmark-macro = "1.3.4"
 androidx-test-uiautomator = "2.3.0"
 androidx-tvprovider = "1.1.0"
 androidx-window = "1.6.0-alpha05"
@@ -69,9 +70,11 @@ firebase-ai = "18.1.0"
 firebase-bom = "35.1.0"
 firebase-ondevice = "16.0.0-beta07"
 fragment-testing = "1.9.1"
+fresco = "3.6.0"
 genaiSchemaCompiler = "1.0.0-alpha2"
 glance-wear = "1.0.0-alpha21"
 glide = "1.0.0-beta10"
+glide-core = "4.16.0"
 google-adk = "0.1.0"
 google-ar-core = "1.57.0"
 google-maps = "20.1.0"
@@ -93,6 +96,7 @@ kotlinxSerialization = "1.12.0"
 ksp = "2.3.13"
 ktlint = "1.5.0"
 lifecycleService = "2.11.0"
+lottie = "6.6.2"
 maps-compose = "9.0.1"
 material = "1.14.0"
 material3 = "1.5.0"
@@ -249,6 +253,7 @@ androidx-ink-nativeloader = { module = "androidx.ink:ink-nativeloader", version.
 androidx-ink-rendering = { module = "androidx.ink:ink-rendering", version.ref = "androidx-ink" }
 androidx-ink-storage = { module = "androidx.ink:ink-storage", version.ref = "androidx-ink" }
 androidx-ink-strokes = { module = "androidx.ink:ink-strokes", version.ref = "androidx-ink" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycleService" }
@@ -311,6 +316,7 @@ androidx-test-ext-junit-ktx = { module = "androidx.test.ext:junit-ktx", version.
 androidx-test-ext-truth = { module = "androidx.test.ext:truth", version.ref = "androidx-test" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidx-test-uiautomator" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark-macro" }
 androidx-tiles = { module = "androidx.wear.tiles:tiles", version.ref = "tiles" }
 androidx-tiles-renderer = { module = "androidx.wear.tiles:tiles-renderer", version.ref = "tiles" }
 androidx-tiles-testing = { module = "androidx.wear.tiles:tiles-testing", version.ref = "tiles" }
@@ -353,9 +359,11 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-ondevice = { module = "com.google.firebase:firebase-ai-ondevice", version.ref = "firebase-ondevice" }
 fragment-testing-manifest = { module = "androidx.fragment:fragment-testing-manifest", version.ref = "fragment-testing" }
 fragment-testing = { module = "androidx.fragment:fragment-testing", version.ref = "fragment-testing" }
+fresco = { module = "com.facebook.fresco:fresco", version.ref = "fresco" }
 genai-schema-compiler = { module = "com.google.mlkit:genai-schema-compiler", version.ref = "genaiSchemaCompiler" }
 glance-appwidget-preview = { module = "androidx.glance:glance-appwidget-preview", version.ref = "androidx-glance-appwidget" }
 glance-preview = { module = "androidx.glance:glance-preview", version.ref = "androidx-glance-appwidget" }
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide-core" }
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glide" }
 google-adk-core-android = { module = "com.google.adk:google-adk-kotlin-core-android", version.ref = "google-adk" }
 google-adk-processor = { module = "com.google.adk:google-adk-kotlin-processor", version.ref = "google-adk" }
@@ -394,6 +402,7 @@ kotlinx-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", ve
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode-scanning" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
 mlkit-face-detection = { module = "com.google.mlkit:face-detection", version.ref = "mlkit-face-detection" }
