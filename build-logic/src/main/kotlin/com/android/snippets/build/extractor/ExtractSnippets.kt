@@ -22,6 +22,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
@@ -41,6 +42,7 @@ internal object SnippetExtractor {
     val END_EXCLUDE_REGEX = Regex("""\[END_EXCLUDE\]""")
     val ANY_DELIMITER_REGEX =
         Regex("""\[(?:(?:START|END)\s+[\w_\-]+|(?:START_EXCLUDE(?:\s+silent)?|END_EXCLUDE))\]""")
+    private val BLOCK_COMMENT_OPENER_REGEX = Regex("""/\*+$""")
 
     private class RegionState {
         val lines = mutableListOf<String>()
@@ -48,8 +50,11 @@ internal object SnippetExtractor {
     }
 
     /**
-     * Creates a language-appropriate ellipses comment, matching documentation site output
-     * (`line[:phrase_ind] + "..."`).
+     * Builds an ellipsis comment by appending `...` to the prefix before `[START_EXCLUDE]`,
+     * matching documentation site output (`line[:phrase_ind] + "..."`).
+     *
+     * XML (`<!--`) and C-style block comments are intentionally left unclosed to mirror
+     * documentation site rendering; prefer `[START_EXCLUDE silent]` inside those comment styles.
      */
     fun createEllipsesComment(line: String): String {
         val startPhrase = "[START_EXCLUDE]"
@@ -72,7 +77,7 @@ internal object SnippetExtractor {
         onWarning: (String) -> Unit = {},
     ): Map<String, String> {
         val activeRegions = mutableMapOf<String, RegionState>()
-        val completedRegions = mutableMapOf<String, String>()
+        val completedRegions = mutableMapOf<String, MutableList<String>>()
 
         lines.forEachIndexed { index, line ->
             val lineNumber = index + 1
@@ -81,19 +86,25 @@ internal object SnippetExtractor {
             START_TAG_REGEX.findAll(line).forEach { match ->
                 val tag = match.groupValues[1]
                 if (targetTag == null || targetTag == tag) {
-                    activeRegions[tag] = RegionState()
+                    if (activeRegions.containsKey(tag)) {
+                        onWarning("Line $lineNumber: Nested or duplicate [START $tag] while region '$tag' is already open")
+                    } else {
+                        activeRegions[tag] = RegionState()
+                    }
                 }
             }
 
             // 2. Detect EXCLUDE blocks within active regions
             if (activeRegions.isNotEmpty()) {
                 START_EXCLUDE_REGEX.find(line)?.let { match ->
-                    if (activeRegions.values.any { it.inExclude }) {
-                        onWarning("Line $lineNumber: Nested or duplicate [START_EXCLUDE] found")
+                    val alreadyExcluded = activeRegions.filterValues { it.inExclude }
+                    val newlyExcluded = activeRegions.filterValues { !it.inExclude }
+                    alreadyExcluded.keys.forEach { tag ->
+                        onWarning("Line $lineNumber: Nested or duplicate [START_EXCLUDE] found in region '$tag'")
                     }
-                    activeRegions.values.forEach { it.inExclude = true }
+                    newlyExcluded.values.forEach { it.inExclude = true }
                     val isSilent = match.groupValues[1] == "silent"
-                    if (!isSilent) {
+                    if (!isSilent && newlyExcluded.isNotEmpty()) {
                         val startPhrase = "[START_EXCLUDE]"
                         val phraseInd = line.indexOf(startPhrase)
                         if (phraseInd >= 0) {
@@ -101,7 +112,7 @@ internal object SnippetExtractor {
                             val suffix = line.substring(phraseInd + startPhrase.length)
                             if (
                                 trimmedPrefix.endsWith("<!--") ||
-                                trimmedPrefix.endsWith("/*") ||
+                                BLOCK_COMMENT_OPENER_REGEX.containsMatchIn(trimmedPrefix) ||
                                 suffix.contains("-->") ||
                                 suffix.contains("*/")
                             ) {
@@ -112,15 +123,16 @@ internal object SnippetExtractor {
                             }
                         }
                         val ellipsis = createEllipsesComment(line)
-                        activeRegions.values.forEach { it.lines.add(ellipsis) }
+                        newlyExcluded.values.forEach { it.lines.add(ellipsis) }
                     }
                 }
 
                 if (END_EXCLUDE_REGEX.containsMatchIn(line)) {
-                    if (activeRegions.values.none { it.inExclude }) {
+                    val excludedRegions = activeRegions.values.filter { it.inExclude }
+                    if (excludedRegions.isEmpty()) {
                         onWarning("Line $lineNumber: [END_EXCLUDE] found without matching [START_EXCLUDE]")
                     }
-                    activeRegions.values.forEach { it.inExclude = false }
+                    excludedRegions.forEach { it.inExclude = false }
                 }
             }
 
@@ -141,7 +153,7 @@ internal object SnippetExtractor {
                     if (regionState.inExclude) {
                         onWarning("Line $lineNumber: Region '$tag' closed with unclosed [START_EXCLUDE] block")
                     }
-                    completedRegions[tag] = regionState.lines.joinToString("\n").trimIndent()
+                    completedRegions.getOrPut(tag) { mutableListOf() }.addAll(regionState.lines)
                 } else if (targetTag == null || targetTag == tag) {
                     onWarning("Line $lineNumber: [END $tag] found without matching [START $tag]")
                 }
@@ -155,7 +167,9 @@ internal object SnippetExtractor {
             onWarning("End of file reached with unclosed region tag '[START $unclosedTag]'")
         }
 
-        return completedRegions
+        return completedRegions.mapValues { (_, regionLines) ->
+            regionLines.joinToString("\n").trimIndent()
+        }
     }
 
     /**
@@ -171,6 +185,7 @@ internal object SnippetExtractor {
     }
 }
 
+@CacheableTask
 internal abstract class ExtractSnippetsTask : DefaultTask() {
 
     @get:InputFiles
@@ -182,6 +197,10 @@ internal abstract class ExtractSnippetsTask : DefaultTask() {
     @get:Internal
     abstract val projectRootDir: DirectoryProperty
 
+    @get:Input
+    @get:Optional
+    abstract val projectPathPrefix: Property<String>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -192,7 +211,10 @@ internal abstract class ExtractSnippetsTask : DefaultTask() {
 
     @get:Input
     @get:Optional
-    @get:Option(option = "package", description = "Filter extraction to file paths containing this substring")
+    @get:Option(
+        option = "package",
+        description = "Filter extraction to repository-relative file paths containing this substring",
+    )
     abstract val targetPackage: Property<String>
 
     @TaskAction
@@ -203,32 +225,36 @@ internal abstract class ExtractSnippetsTask : DefaultTask() {
 
         val filterTag = targetTag.orNull?.trim()?.takeIf { it.isNotEmpty() }
         val filterPkg = targetPackage.orNull?.trim()?.takeIf { it.isNotEmpty() }
-        val rootDir = projectRootDir.orNull?.asFile
+        val rootDir = projectRootDir.get().asFile
+        val pathPrefix = projectPathPrefix.orNull?.trim('/')?.takeIf { it.isNotEmpty() }
 
         val filesToScan =
             sourceFiles.files
                 .map { file ->
-                    val relPath =
-                        if (rootDir != null) {
-                            file.relativeToOrSelf(rootDir).invariantSeparatorsPath
-                        } else {
-                            file.invariantSeparatorsPath
-                        }
-                    file to relPath
+                    val relPath = file.relativeToOrSelf(rootDir).invariantSeparatorsPath
+                    val repoRelPath = if (pathPrefix != null) "$pathPrefix/$relPath" else relPath
+                    Triple(file, relPath, repoRelPath)
                 }
-                .filter { (_, relPath) -> filterPkg == null || relPath.contains(filterPkg) }
-                .sortedBy { (_, relPath) -> relPath }
+                .filter { (_, _, repoRelPath) -> filterPkg == null || repoRelPath.contains(filterPkg) }
+                .sortedBy { (_, relPath, _) -> relPath }
+
+        if (filterPkg != null && filesToScan.isEmpty()) {
+            logger.info("No files matching package '$filterPkg' found in $path")
+        }
 
         var extractedCount = 0
         val writtenByOutputName = mutableMapOf<String, MutableList<String>>()
 
-        filesToScan.forEach { (file, relPath) ->
-            if (isLikelyBinary(file)) return@forEach
+        filesToScan.forEach { (file, _, repoRelPath) ->
+            if (isLikelyBinary(file)) {
+                logger.info("Skipping likely binary file: $repoRelPath")
+                return@forEach
+            }
 
             val lines = file.readLines(Charsets.UTF_8)
             val snippets =
                 SnippetExtractor.extractRegions(lines, filterTag) { warning ->
-                    logger.warn("$relPath: $warning")
+                    logger.warn("$repoRelPath: $warning")
                 }
             snippets.forEach { (tag, content) ->
                 val extensionSuffix = if (file.extension.isNotEmpty()) ".${file.extension}" else ""
@@ -237,11 +263,11 @@ internal abstract class ExtractSnippetsTask : DefaultTask() {
                 val previousSources = writtenByOutputName.getOrPut(outputFileName) { mutableListOf() }
                 if (previousSources.isNotEmpty() && filterTag == null) {
                     logger.warn(
-                        "Duplicate snippet tag '$tag' found in $relPath (previously in ${previousSources.last()}); " +
+                        "Duplicate snippet tag '$tag' found in $repoRelPath (previously in ${previousSources.last()}); " +
                             "overwriting $outputFileName. Pass --package=<substring> to disambiguate."
                     )
                 }
-                previousSources.add(relPath)
+                previousSources.add(repoRelPath)
                 snippetFile.writeText(content, Charsets.UTF_8)
                 extractedCount++
             }

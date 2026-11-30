@@ -544,8 +544,9 @@ class ExtractSnippetsTest {
             """.trimIndent()
 
         val warnings = mutableListOf<String>()
-        SnippetExtractor.parseRegion(code, "tag", onWarning = { warnings.add(it) })
+        val snippet = SnippetExtractor.parseRegion(code, "tag", onWarning = { warnings.add(it) })
         assertTrue(warnings.any { it.contains("Nested or duplicate [START_EXCLUDE] found") })
+        assertEquals("// ...", snippet)
     }
 
     @Test
@@ -662,5 +663,165 @@ class ExtractSnippetsTest {
         disambiguatedTask.targetPackage.set("src/main/a")
         disambiguatedTask.extract()
         assertEquals("val version = \"a\"", File(outDir, "shared_tag.kt").readText())
+    }
+
+    @Test
+    fun testDisjointSameTagBlocksConcatenated() {
+        val code =
+            """
+            // [START multi_part]
+            import com.example.Helper
+            // [END multi_part]
+
+            fun unused() {}
+
+            // [START multi_part]
+            fun run() {
+                Helper.init()
+            }
+            // [END multi_part]
+            """.trimIndent()
+
+        val warnings = mutableListOf<String>()
+        val snippet = SnippetExtractor.parseRegion(code, "multi_part", onWarning = { warnings.add(it) })
+        val expected =
+            """
+            import com.example.Helper
+            fun run() {
+                Helper.init()
+            }
+            """.trimIndent()
+
+        assertEquals(expected, snippet)
+        assertEquals(0, warnings.size)
+    }
+
+    @Test
+    fun testNestedDuplicateStartTagWarnsAndPreservesOpenRegion() {
+        val code =
+            """
+            // [START dup_tag]
+            val first = 1
+            // [START dup_tag]
+            val second = 2
+            // [END dup_tag]
+            """.trimIndent()
+
+        val warnings = mutableListOf<String>()
+        val snippet = SnippetExtractor.parseRegion(code, "dup_tag", onWarning = { warnings.add(it) })
+
+        assertEquals("val first = 1\nval second = 2", snippet)
+        assertEquals(1, warnings.size)
+        assertTrue(warnings[0].contains("Nested or duplicate [START dup_tag] while region 'dup_tag' is already open"))
+    }
+
+    @Test
+    fun testRegionOpenedInsideOuterExcludeExtractsBody() {
+        val code =
+            """
+            // [START outer]
+            class Service {
+                // [START_EXCLUDE silent]
+                // [START inner]
+                fun inner() {}
+                // [END inner]
+                // [END_EXCLUDE]
+            }
+            // [END outer]
+            """.trimIndent()
+
+        val warnings = mutableListOf<String>()
+        val regions = SnippetExtractor.extractRegions(code.lines(), onWarning = { warnings.add(it) })
+
+        assertEquals("class Service {\n}", regions["outer"])
+        assertEquals("fun inner() {}", regions["inner"])
+        assertEquals(0, warnings.size)
+    }
+
+    @Test
+    fun testOverlappingRegionsWithPerRegionExcludeTransitions() {
+        val code =
+            """
+            // [START outer]
+            val outerStart = 1
+            // [START_EXCLUDE]
+            val outerHidden = 2
+            // [START inner]
+            val innerVisible = 3
+            // [START_EXCLUDE]
+            val bothHidden = 4
+            // [END_EXCLUDE]
+            val bothVisible = 5
+            // [END inner]
+            // [END outer]
+            """.trimIndent()
+
+        val warnings = mutableListOf<String>()
+        val regions = SnippetExtractor.extractRegions(code.lines(), onWarning = { warnings.add(it) })
+
+        assertEquals("val outerStart = 1\n// ...\nval bothVisible = 5", regions["outer"])
+        assertEquals("val innerVisible = 3\n// ...\nval bothVisible = 5", regions["inner"])
+        assertEquals(1, warnings.size)
+        assertTrue(warnings[0].contains("Nested or duplicate [START_EXCLUDE] found in region 'outer'"))
+    }
+
+    @Test
+    fun testKdocExcludeOpenerEmitsUnclosedCommentWarning() {
+        val code =
+            """
+            // [START kdoc_exclude]
+            fun run() {
+                /** [START_EXCLUDE]
+                 * hidden doc
+                 */
+                // [END_EXCLUDE]
+                println("ok")
+            }
+            // [END kdoc_exclude]
+            """.trimIndent()
+
+        val warnings = mutableListOf<String>()
+        val snippet = SnippetExtractor.parseRegion(code, "kdoc_exclude", onWarning = { warnings.add(it) })
+
+        assertEquals("fun run() {\n    /** ...\n    println(\"ok\")\n}", snippet)
+        assertEquals(1, warnings.size)
+        assertTrue(warnings[0].contains("consider [START_EXCLUDE silent]"))
+    }
+
+    @Test
+    fun testTaskRepoRelativePackageFilterAndEmptyMatch() {
+        val projectDir = tempFolder.newFolder("module-pkg")
+        val outDir = File(projectDir, "build/extracted-snippets")
+        val fileA = File(projectDir, "src/main/a/Sample.kt").apply {
+            parentFile.mkdirs()
+            writeText("// [START tag_a]\nval a = 1\n// [END tag_a]\n")
+        }
+        val fileB = File(projectDir, "src/main/b/Sample.kt").apply {
+            parentFile.mkdirs()
+            writeText("// [START tag_b]\nval b = 2\n// [END tag_b]\n")
+        }
+
+        val project = ProjectBuilder.builder().withProjectDir(projectDir).build()
+
+        val matchingTask = project.tasks.register("extractRoom", ExtractSnippetsTask::class.java).get()
+        matchingTask.projectRootDir.set(projectDir)
+        matchingTask.projectPathPrefix.set("room")
+        matchingTask.sourceFiles.setFrom(fileA, fileB)
+        matchingTask.outputDir.set(outDir)
+        matchingTask.targetPackage.set("room/src/main/a")
+        matchingTask.extract()
+
+        assertEquals("val a = 1", File(outDir, "tag_a.kt").readText())
+        assertFalse(File(outDir, "tag_b.kt").exists())
+
+        val emptyTask = project.tasks.register("extractEmpty", ExtractSnippetsTask::class.java).get()
+        emptyTask.projectRootDir.set(projectDir)
+        emptyTask.projectPathPrefix.set("room")
+        emptyTask.sourceFiles.setFrom(fileA, fileB)
+        emptyTask.outputDir.set(outDir)
+        emptyTask.targetPackage.set("room/src/main/nonexistent")
+        emptyTask.extract()
+
+        assertTrue((outDir.listFiles()?.isEmpty()) == true)
     }
 }

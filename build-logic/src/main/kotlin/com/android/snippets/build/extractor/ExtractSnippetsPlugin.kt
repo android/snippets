@@ -54,11 +54,11 @@ import org.gradle.api.initialization.Settings
  * ```
  * Output: Saved to `compose/snippets/build/extracted-snippets/android_compose_navigation3_basic_2.kt`.
  *
- * **4. Filter by package or directory substring in a module (e.g. Room database snippets):**
+ * **4. Filter by repository-relative path substring (e.g. Room database snippets):**
  * ```bash
  * ./gradlew :datastorage:extractSnippets --package=migration
  * # Or using property flag:
- * ./gradlew :datastorage:extractSnippets -Ppackage=migration
+ * ./gradlew :datastorage:extractSnippets -Ppackage=datastorage/src/main/java
  * ```
  * Output: Saved to `datastorage/build/extracted-snippets/` for matching snippets under `datastorage/.../migration/`.
  */
@@ -79,6 +79,7 @@ class ExtractSnippetsPlugin : Plugin<Settings> {
                 targetTag.convention(projectProviders.gradleProperty("tag"))
                 targetPackage.convention(projectProviders.gradleProperty("package"))
                 projectRootDir.set(projectLayout.projectDirectory)
+                projectPathPrefix.set(projectPath.trimStart(':').replace(':', '/'))
 
                 sourceFiles.setFrom(
                     projectLayout.projectDirectory.asFileTree.matching {
