@@ -447,7 +447,15 @@ fun AdvancedTimePickerDialog(
 @Composable
 private fun DialUseStateCallerExample() {
     var showDialExample by remember { mutableStateOf(false) }
-    val formatter = remember { SimpleDateFormat("hh:mm a", Locale.getDefault()) }
+    val formatter = remember {
+        LocalTime.Format {
+            amPmHour()
+            char(':')
+            minute()
+            char(' ')
+            amPmMarker("AM", "PM")
+        }
+    }
 
     // [START android_compose_components_dial_usestate_caller]
     var selectedTime: TimePickerState? by remember { mutableStateOf(null) }
@@ -468,11 +476,8 @@ private fun DialUseStateCallerExample() {
 
     val currentSelectedTime = selectedTime
     if (currentSelectedTime != null) {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.HOUR_OF_DAY, currentSelectedTime.hour)
-        cal.set(Calendar.MINUTE, currentSelectedTime.minute)
-        cal.isLenient = false
-        Text("Selected time = ${formatter.format(cal.time)}")
+        val time = LocalTime(currentSelectedTime.hour, currentSelectedTime.minute)
+        Text("Selected time = ${time.format(formatter)}")
     } else {
         Text("No time selected.")
     }
