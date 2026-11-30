@@ -654,7 +654,7 @@ private fun TargetBasedAnimationSimple(someCustomCondition: () -> Boolean) {
             targetValue = 1000f
         )
     }
-    var animationValue by remember { mutableFloatStateOf(200f) }
+    var animationValue by remember { mutableFloatStateOf(anim.initialValue) }
 
     LaunchedEffect(anim) {
         val startTime = withFrameNanos { it }
