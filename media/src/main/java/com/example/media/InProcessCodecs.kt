@@ -53,7 +53,9 @@ class InprocPreferredMediaCodecSelector : MediaCodecSelector {
         )
         val inprocNames = setOf(
             "c2.android.inproc.opus.decoder",
-            "c2.android.inproc.aac.decoder"
+            "c2.android.inproc.aac.decoder",
+            "c2.android.inproc.flac.decoder",
+            "c2.android.inproc.mp3.decoder"
         )
         // Sort in-process decoders to the top of the selection list
         return defaultInfos.sortedByDescending { it.name in inprocNames }
