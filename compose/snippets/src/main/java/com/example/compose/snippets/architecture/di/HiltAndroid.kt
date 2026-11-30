@@ -418,3 +418,14 @@ internal object InteropHiltExample3Module {
     fun provideExampleRepository(): com.example.compose.snippets.interop.HiltExample3.ExampleRepository =
         object : com.example.compose.snippets.interop.HiltExample3.ExampleRepository {}
 }
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal object ArchitectureRecommendationsModule {
+    @Provides
+    fun provideNewsRepository(): com.example.compose.snippets.architecture.NewsRepository =
+        object : com.example.compose.snippets.architecture.NewsRepository {
+            override fun getNewsResourcesStream(): kotlinx.coroutines.flow.Flow<List<String>> =
+                kotlinx.coroutines.flow.emptyFlow()
+        }
+}
