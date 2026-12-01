@@ -64,9 +64,6 @@ import com.example.compose.snippets.R
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 
 @Composable
 private fun DeviceConfigurationOverrideForcedSize() {
@@ -77,37 +74,6 @@ private fun DeviceConfigurationOverrideForcedSize() {
         MyScreen() // Will be rendered in the space for 1280dp by 800dp without clipping.
     }
     // [END android_compose_testing_different_screens_device_configuration_override]
-}
-
-// [START android_compose_testing_different_screens_robolectric_config]
-@RunWith(RobolectricTestRunner::class)
-// Configure Robolectric to use a very large screen size that can fit all of the test sizes.
-// This allows enough room to render the content under test without clipping or scaling.
-@Config(qualifiers = "w1000dp-h1000dp-480dpi")
-// [START_EXCLUDE silent]
-/*
-// [END_EXCLUDE]
-class NiaAppScreenSizesScreenshotTests { ... }
-// [START_EXCLUDE silent]
-*/
-class NiaAppScreenSizesScreenshotTests
-// [END_EXCLUDE]
-// [END android_compose_testing_different_screens_robolectric_config]
-
-private fun setQualifiersFromSpecs() {
-    // [START android_compose_testing_different_screens_robolectric_set_qualifiers]
-    // [START_EXCLUDE silent]
-    /*
-    // [END_EXCLUDE]
-    val (width, height, dpi) = ...
-    // [START_EXCLUDE silent]
-     */
-    val (width, height, dpi) = Triple(1000, 1000, 480)
-    // [END_EXCLUDE]
-
-    // Set qualifiers from specs.
-    RuntimeEnvironment.setQualifiers("w${width}dp-h${height}dp-${dpi}dpi")
-    // [END android_compose_testing_different_screens_robolectric_set_qualifiers]
 }
 
 // [START android_compose_testing_different_screens_width_annotations]
