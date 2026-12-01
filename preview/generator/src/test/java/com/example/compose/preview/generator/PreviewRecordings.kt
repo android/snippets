@@ -141,6 +141,24 @@ private fun verticalScrollCycle(
 )
 
 /**
+ * Starts on Tablet, expands the description, switches to Phone and back to show the expanded
+ * state survives, then collapses it again so the video loops.
+ */
+private val CardShowMoreTour = PreviewRecording(
+    listOf(
+        PreviewStep.Wait(1_000),
+        PreviewStep.Click("Show more"),
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Phone"),
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Tablet"),
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Show less"),
+        PreviewStep.Wait(1_000),
+    )
+)
+
+/**
  * Snippets whose static DAC preview is a looping MP4 instead of a PNG, keyed by region tag.
  * [PreviewScreenshotTest.record] plays each script against the snippet in `SnippetRegistry`.
  * Every recorded snippet must also declare its frame in `SnippetPreviewFrames` (for example
@@ -170,6 +188,9 @@ val SnippetRecordings: Map<String, PreviewRecording> = mapOf(
             PreviewStep.Wait(3_200),
         )
     ),
+    // Support different display sizes: cards in a DeviceToggle.
+    "android_compose_layouts_manual_measurements" to DeviceToggleTour,
+    "android_compose_layouts_manual_measurements_3" to CardShowMoreTour,
     // Material 3 Expressive loading indicators.
     "android_compose_expressive_components_loadingindicator" to LoadingIndicatorCycle,
     "android_compose_expressive_components_containedloadingindicator" to LoadingIndicatorCycle,
