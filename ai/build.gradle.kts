@@ -8,11 +8,12 @@ plugins {
 
 android {
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
     namespace = "com.example.snippets.ai"
 
     defaultConfig {
         applicationId = "com.example.snippets.ai"
-        minSdk = libs.versions.minSdk.get().toInt()
+        minSdk = 26 // This is required by firebase-ai-ondevice, mlkit:genai-prompt, and google-adk
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
