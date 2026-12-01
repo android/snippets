@@ -18,10 +18,12 @@ package com.example.compose.snippets.activities
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -43,6 +45,7 @@ private class IntroEmailActivity : ComponentActivity() {
     // [END android_activities_intro_compose_email]
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 // [START android_activities_intro_example_activity]
 class ExampleActivity : ComponentActivity() {
     private val viewModel: MyViewModel by viewModels()
