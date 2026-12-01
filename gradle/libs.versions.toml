@@ -103,7 +103,7 @@ media3 = "1.11.1"
 media3Session = "1.11.1"
 media3Ui = "1.11.1"
 # @keep
-minSdk = "36"
+minSdk = "24"
 mlkit-barcode-scanning = "17.3.0"
 mlkit-face-detection = "16.1.7"
 mlkit-genai-prompt = "1.0.0-beta5"
@@ -129,6 +129,7 @@ room = "2.8.5"
 room3 = "3.0.3"
 spotless = "8.10.4"
 sqlite = "2.7.1"
+# @keep
 targetSdk = "37"
 tiles = "1.6.2"
 tracing = "2.0.5"
@@ -272,6 +273,7 @@ androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runt
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "androidx-navigation3" }
 androidx-paging-common = { module = "androidx.paging:paging-common", version.ref = "androidx-paging" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
+androidx-paging-testing = { module = "androidx.paging:paging-testing", version.ref = "androidx-paging" }
 androidx-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "protolayout" }
 androidx-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
 androidx-protolayout-material = { module = "androidx.wear.protolayout:protolayout-material", version.ref = "protolayout" }
