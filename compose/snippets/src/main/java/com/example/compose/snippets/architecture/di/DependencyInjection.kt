@@ -19,7 +19,6 @@ package com.example.compose.snippets.architecture.di
 private object CarNoDi {
     // [START android_di_intro_car_no_di]
     class Car {
-
         private val engine = Engine()
 
         fun start() {
