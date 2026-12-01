@@ -16,13 +16,13 @@
 
 package com.example.compose.snippets.activities
 
-import android.app.Activity
 import android.app.assist.AssistContent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -128,11 +128,11 @@ fun DocumentScreen(count: Int, @StringRes textResId: Int) {
 // [START android_activities_recents_remove_task_button]
 @Composable
 fun RemoveTaskButton() {
-    val context = LocalContext.current
+    val activity = LocalActivity.current
     Button(
         onClick = {
             // It is good practice to remove a document from the overview stack if not needed anymore.
-            (context as? Activity)?.finishAndRemoveTask()
+            activity?.finishAndRemoveTask()
         }
     ) {
         Text("Remove from Recents")
