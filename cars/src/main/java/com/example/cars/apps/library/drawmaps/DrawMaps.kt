@@ -62,7 +62,7 @@ import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
-import kotlin.math.ln
+import kotlin.math.log2
 
 private fun setSurfaceCallbackExample(
     carContext: CarContext,
@@ -177,9 +177,10 @@ private object MapsSdkViewSnippet {
 
     // [START android_cars_apps_library_draw_maps_maps_sdk_view]
     class MapsSdkSurfaceCallback(
-        private val carContext: CarContext,
-        private val lifecycle: Lifecycle
+        private val session: Session
     ) : SurfaceCallback, DefaultLifecycleObserver {
+        private val carContext: CarContext
+            get() = session.carContext
         private var virtualDisplay: VirtualDisplay? = null
         private var presentation: Presentation? = null
         private var mapView: MapView? = null
@@ -189,7 +190,7 @@ private object MapsSdkViewSnippet {
         private var visibleArea: Rect? = null
 
         init {
-            lifecycle.addObserver(this)
+            session.lifecycle.addObserver(this)
         }
 
         override fun onCreate(owner: LifecycleOwner) {
@@ -216,8 +217,7 @@ private object MapsSdkViewSnippet {
 
         override fun onDestroy(owner: LifecycleOwner) {
             tearDownSurface()
-            carContext.getCarService(AppManager::class.java).setSurfaceCallback(null)
-            lifecycle.removeObserver(this)
+            session.lifecycle.removeObserver(this)
         }
 
         override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
@@ -253,10 +253,10 @@ private object MapsSdkViewSnippet {
             val presentationWindow = Presentation(carContext, display.display)
             val newMapView = MapView(presentationWindow.context, GoogleMapOptions()).apply {
                 onCreate(null)
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                     onStart()
                 }
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                     onResume()
                 }
             }
@@ -281,6 +281,7 @@ private object MapsSdkViewSnippet {
         }
 
         override fun onVisibleAreaChanged(visibleArea: Rect) {
+            if (visibleArea.isEmpty) return
             this.visibleArea = visibleArea
             applyVisibleAreaPadding()
         }
@@ -296,7 +297,7 @@ private object MapsSdkViewSnippet {
         override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
             val map = googleMap ?: return
             if (!scaleFactor.isFinite() || scaleFactor <= 0f) return
-            val zoomDelta = (ln(scaleFactor.toDouble()) / ln(2.0)).toFloat()
+            val zoomDelta = log2(scaleFactor.toDouble()).toFloat()
             val update = if (focusX >= 0f && focusY >= 0f) {
                 CameraUpdateFactory.zoomBy(zoomDelta, Point(focusX.toInt(), focusY.toInt()))
             } else {
@@ -318,8 +319,8 @@ private object MapsSdkViewSnippet {
             val rect = visibleArea ?: return
             if (rect.isEmpty || surfaceWidth == 0 || surfaceHeight == 0) return
             map.setPadding(
-                rect.left,
-                rect.top,
+                rect.left.coerceAtLeast(0),
+                rect.top.coerceAtLeast(0),
                 (surfaceWidth - rect.right).coerceAtLeast(0),
                 (surfaceHeight - rect.bottom).coerceAtLeast(0)
             )
@@ -328,10 +329,10 @@ private object MapsSdkViewSnippet {
         private fun tearDownSurface() {
             googleMap = null
             mapView?.apply {
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                     onPause()
                 }
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                     onStop()
                 }
                 onDestroy()
@@ -341,6 +342,9 @@ private object MapsSdkViewSnippet {
             presentation = null
             virtualDisplay?.release()
             virtualDisplay = null
+            surfaceWidth = 0
+            surfaceHeight = 0
+            visibleArea = null
         }
 
         companion object {
@@ -379,7 +383,6 @@ class MapsSdkComposeSurfaceCallback<T>(
 
     override fun onDestroy(owner: LifecycleOwner) {
         tearDownSurface()
-        carContext.getCarService(AppManager::class.java).setSurfaceCallback(null)
         session.lifecycle.removeObserver(this)
     }
 
@@ -448,8 +451,8 @@ class MapsSdkComposeSurfaceCallback<T>(
             } else {
                 with(density) {
                     PaddingValues.Absolute(
-                        left = rect.left.toDp(),
-                        top = rect.top.toDp(),
+                        left = rect.left.coerceAtLeast(0).toDp(),
+                        top = rect.top.coerceAtLeast(0).toDp(),
                         right = (width - rect.right).coerceAtLeast(0).toDp(),
                         bottom = (height - rect.bottom).coerceAtLeast(0).toDp()
                     )
@@ -479,6 +482,7 @@ class MapsSdkComposeSurfaceCallback<T>(
     }
 
     override fun onVisibleAreaChanged(visibleArea: Rect) {
+        if (visibleArea.isEmpty) return
         this.visibleArea = visibleArea
     }
 
@@ -495,7 +499,7 @@ class MapsSdkComposeSurfaceCallback<T>(
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         val cameraState = cameraPositionState ?: return
         if (cameraState.projection == null || !scaleFactor.isFinite() || scaleFactor <= 0f) return
-        val zoomDelta = (ln(scaleFactor.toDouble()) / ln(2.0)).toFloat()
+        val zoomDelta = log2(scaleFactor.toDouble()).toFloat()
         val update = if (focusX >= 0f && focusY >= 0f) {
             CameraUpdateFactory.zoomBy(zoomDelta, Point(focusX.toInt(), focusY.toInt()))
         } else {
@@ -516,6 +520,9 @@ class MapsSdkComposeSurfaceCallback<T>(
         presentation = null
         virtualDisplay?.release()
         virtualDisplay = null
+        surfaceWidth = 0
+        surfaceHeight = 0
+        visibleArea = null
     }
 
     companion object {

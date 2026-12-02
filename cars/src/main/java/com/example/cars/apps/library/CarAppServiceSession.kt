@@ -17,6 +17,8 @@
 package com.example.cars.apps.library
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
 import androidx.car.app.CarAppService
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -25,6 +27,7 @@ import androidx.car.app.SessionInfo
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Template
 import androidx.car.app.validation.HostValidator
+import com.example.cars.R
 
 // [START android_cars_apps_library_carappservice_session_service]
 class HelloWorldService : CarAppService() {
@@ -50,5 +53,45 @@ class HelloWorldSession : Session() {
 class HelloWorldScreen(carContext: CarContext) : Screen(carContext) {
     override fun onGetTemplate(): Template {
         return MessageTemplate.Builder("Hello World").build()
+    }
+}
+
+class ValidatedCarAppService : CarAppService() {
+    override fun onCreateSession(sessionInfo: SessionInfo): Session {
+        return ConfiguredSession()
+    }
+
+    // [START android_cars_apps_library_carappservice_session_host_validator]
+    override fun createHostValidator(): HostValidator {
+        return if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
+        } else {
+            // Define your own allowlist resource based on androidx.car.app's hosts_allowlist_sample.
+            HostValidator.Builder(applicationContext)
+                .addAllowedHosts(R.array.hosts_allowlist)
+                .build()
+        }
+    }
+    // [END android_cars_apps_library_carappservice_session_host_validator]
+}
+
+class ConfiguredSession : Session() {
+    private var darkModeEnabled = false
+
+    override fun onCreateScreen(intent: Intent): Screen {
+        darkModeEnabled = carContext.isDarkMode
+        return HelloWorldScreen(carContext)
+    }
+
+    // [START android_cars_apps_library_carappservice_session_config_changed]
+    override fun onCarConfigurationChanged(newConfiguration: Configuration) {
+        // React to car configuration updates such as day/night mode transitions.
+        val isDarkMode = carContext.isDarkMode
+        updateThemeForDarkMode(isDarkMode)
+    }
+    // [END android_cars_apps_library_carappservice_session_config_changed]
+
+    private fun updateThemeForDarkMode(isDarkMode: Boolean) {
+        darkModeEnabled = isDarkMode
     }
 }
