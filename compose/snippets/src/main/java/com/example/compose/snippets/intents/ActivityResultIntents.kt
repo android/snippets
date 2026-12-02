@@ -22,6 +22,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -33,6 +34,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview
+import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityOptionsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -140,6 +142,7 @@ private fun createTestRegistry(expectedResult: Bitmap) {
     // [END android_intents_result_test_registry]
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 // [START android_intents_result_custom_contract]
 class PickRingtone : ActivityResultContract<Int, Uri?>() {
     override fun createIntent(context: Context, ringtoneType: Int) =

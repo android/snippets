@@ -22,6 +22,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
@@ -29,6 +30,7 @@ import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds
 import android.provider.MediaStore
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 import com.google.android.gms.actions.NoteIntents
 import com.google.android.gms.actions.ReserveIntents
 
@@ -288,6 +290,7 @@ private class ComposeMmsSmstoActivity : Activity() {
     // [END android_intents_common_compose_mms_smsto]
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private object ImageCaptureScope : Activity() {
     // [START android_intents_common_image_capture]
     const val REQUEST_IMAGE_CAPTURE = 1
@@ -375,6 +378,7 @@ private object PickContactDataScope : Activity() {
     // [END android_intents_common_pick_contact_data]
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private object GetFileScope : Activity() {
     // [START android_intents_common_get_file]
     const val REQUEST_IMAGE_GET = 1

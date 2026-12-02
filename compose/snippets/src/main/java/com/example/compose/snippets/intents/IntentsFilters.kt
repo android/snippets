@@ -26,6 +26,7 @@ import android.os.IBinder
 import android.os.StrictMode
 import android.os.StrictMode.VmPolicy
 import androidx.activity.ComponentActivity
+import androidx.annotation.RequiresApi
 import com.example.compose.snippets.R
 
 private const val REQUEST_CODE = 0
@@ -89,6 +90,7 @@ private class IntentsFiltersExamplesActivity : ComponentActivity() {
         // [END android_intents_filters_force_chooser]
     }
 
+    @RequiresApi(Build.VERSION_CODES.S)
     // [START android_intents_filters_detect_unsafe_launch]
     fun onCreate() {
         StrictMode.setVmPolicy(
