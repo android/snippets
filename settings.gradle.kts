@@ -59,6 +59,7 @@ include(
     ":tv",
     ":contacts",
     ":healthconnect",
+    ":hilt",
     ":cars",
     ":installprompt",
     ":telecom",

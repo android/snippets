@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.compose.snippets.architecture.di
+package com.example.snippets.hilt
 
 import dagger.hilt.android.scopes.ActivityScoped
 import dagger.hilt.android.testing.HiltAndroidRule

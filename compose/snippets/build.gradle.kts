@@ -171,9 +171,6 @@ dependencies {
     implementation(libs.googlemaps.maps)
 
     implementation(libs.hilt.android)
-    implementation(libs.androidx.hilt.work)
-    implementation(libs.okhttp)
-    implementation(libs.retrofit)
     implementation(libs.glide.compose)
     implementation(libs.okhttp)
     implementation(libs.retrofit)
@@ -181,8 +178,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
-    testImplementation(libs.hilt.android.testing)
-    testImplementation(libs.robolectric)
 
     androidTestImplementation(composeBom)
 
@@ -208,9 +203,7 @@ dependencies {
     androidTestImplementation(libs.fragment.testing)
     androidTestImplementation(libs.androidx.paging.testing)
     androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.kotlin.test)
     androidTestImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(libs.mockito.kotlin)
     androidTestImplementation(libs.truth)
 }

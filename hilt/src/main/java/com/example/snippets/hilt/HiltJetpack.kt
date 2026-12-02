@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.compose.snippets.architecture.di
+package com.example.snippets.hilt
 
 import android.content.Context
 import androidx.activity.viewModels
@@ -89,20 +89,6 @@ internal object HiltJetpackAssistedViewModelSnippet {
     @Composable
     private fun HiltJetpackNav3Snippet() {
         // [START android_di_hilt_jetpack_nav3]
-        // [START_EXCLUDE silent]
-        /*
-        // [END_EXCLUDE]
-        NavDisplay(...,
-          entryDecorators = listOf(..., rememberViewModelStoreNavEntryDecorator()),
-          entryProvider = entryProvider {
-            entry<MyDestination> { key ->
-              val viewModel = hiltViewModel<MyViewModel>()
-              MyScreen(viewModel = viewModel)
-            }
-          }
-        )
-        // [START_EXCLUDE silent]
-        */
         NavDisplay(
             backStack = remember { mutableStateListOf<Any>(MyDestination) },
             entryDecorators = listOf(
@@ -116,7 +102,6 @@ internal object HiltJetpackAssistedViewModelSnippet {
                 }
             }
         )
-        // [END_EXCLUDE]
         // [END android_di_hilt_jetpack_nav3]
     }
 

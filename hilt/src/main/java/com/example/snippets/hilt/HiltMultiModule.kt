@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.compose.snippets.architecture.di
+package com.example.snippets.hilt
 
 import android.content.Context
 import android.os.Bundle

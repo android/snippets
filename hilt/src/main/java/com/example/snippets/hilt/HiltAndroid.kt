@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.compose.snippets.architecture.di
+package com.example.snippets.hilt
 
 import android.app.Application
 import android.content.ContentProvider
@@ -409,23 +409,4 @@ internal object HiltAndroidEntryPointAccessorsSnippet {
         }
     }
     // [END android_di_hilt_android_entry_point_accessors]
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-internal object InteropHiltExample3Module {
-    @Provides
-    fun provideExampleRepository(): com.example.compose.snippets.interop.HiltExample3.ExampleRepository =
-        object : com.example.compose.snippets.interop.HiltExample3.ExampleRepository {}
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-internal object ArchitectureRecommendationsModule {
-    @Provides
-    fun provideNewsRepository(): com.example.compose.snippets.architecture.NewsRepository =
-        object : com.example.compose.snippets.architecture.NewsRepository {
-            override fun getNewsResourcesStream(): kotlinx.coroutines.flow.Flow<List<String>> =
-                kotlinx.coroutines.flow.emptyFlow()
-        }
 }
