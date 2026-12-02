@@ -16,11 +16,14 @@
 
 package com.example.compose.snippets.haptics
 
+import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
+import androidx.annotation.RequiresApi
 
 private lateinit var vibrator: Vibrator
 
+@RequiresApi(Build.VERSION_CODES.O)
 private fun defaultWaveformSmoothing() {
     // [START android_haptics_actuators_waveform_default]
     val timings: LongArray = longArrayOf(50, 50, 50, 50, 50, 100, 350, 250)
@@ -31,6 +34,7 @@ private fun defaultWaveformSmoothing() {
     // [END android_haptics_actuators_waveform_default]
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 private fun improvedHapticPattern() {
     // [START android_haptics_actuators_waveform_improved]
     val timings: LongArray = longArrayOf(

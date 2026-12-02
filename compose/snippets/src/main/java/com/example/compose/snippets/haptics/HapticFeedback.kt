@@ -17,29 +17,31 @@
 package com.example.compose.snippets.haptics
 
 import android.content.Context
+import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import androidx.annotation.RequiresApi
 
-private object HapticTouchListenerSnippet {
-    // [START android_haptics_feedback_touch_listener]
-    class HapticTouchListener : View.OnTouchListener {
-        override fun onTouch(view: View, event: MotionEvent): Boolean {
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN ->
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                MotionEvent.ACTION_UP ->
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE)
-            }
-            return true
+@RequiresApi(Build.VERSION_CODES.O_MR1)
+// [START android_haptics_feedback_touch_listener]
+class HapticTouchListener : View.OnTouchListener {
+    override fun onTouch(view: View, event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN ->
+                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            MotionEvent.ACTION_UP ->
+                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE)
         }
+        return true
     }
-    // [END android_haptics_feedback_touch_listener]
 }
+// [END android_haptics_feedback_touch_listener]
 
+@RequiresApi(Build.VERSION_CODES.R)
 private fun submitButtonFeedback(submitButton: Button) {
     // [START android_haptics_feedback_submit_button]
     submitButton.setOnClickListener { view ->
@@ -55,12 +57,11 @@ private fun submitButtonFeedback(submitButton: Button) {
 
 private fun loadVibrator(context: Context) {
     // [START android_haptics_feedback_load_vibrator]
-    // import android.os.Vibrator
-
     val vibrator = context.getSystemService(Vibrator::class.java)
     // [END android_haptics_feedback_load_vibrator]
 }
 
+@RequiresApi(Build.VERSION_CODES.Q)
 private fun playPredefinedClickEffect(context: Context) {
     // [START android_haptics_feedback_predefined_click]
     val vibrator = context.getSystemService(Vibrator::class.java)
