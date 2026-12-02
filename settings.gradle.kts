@@ -35,7 +35,6 @@ dependencyResolutionManagement {
 rootProject.name = "snippets"
 include(
     ":ai",
-    ":ai:litert-play-services",
     ":backgroundwork",
     ":bluetoothle",
     ":connectivity",
