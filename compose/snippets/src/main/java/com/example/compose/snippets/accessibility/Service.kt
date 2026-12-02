@@ -23,11 +23,13 @@ import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.graphics.Path
 import android.media.AudioManager
+import android.os.Build
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.LocaleSpan
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.annotation.RequiresApi
 import java.util.Locale
 
 // [START android_compose_accessibility_service_create]
@@ -61,6 +63,7 @@ class MyAccessibilityService : AccessibilityService() {
 }
 // [END android_compose_accessibility_service_create]
 
+@RequiresApi(Build.VERSION_CODES.O)
 private abstract class RuntimeConfigAccessibilityService : AccessibilityService() {
     // [START android_compose_accessibility_service_runtime_config]
     override fun onServiceConnected() {
@@ -81,6 +84,7 @@ private abstract class RuntimeConfigAccessibilityService : AccessibilityService(
     // [END android_compose_accessibility_service_runtime_config]
 }
 
+@RequiresApi(Build.VERSION_CODES.BAKLAVA)
 private abstract class InterpretUiAccessibilityService : AccessibilityService() {
     // [START android_compose_accessibility_service_interpret_ui]
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -178,6 +182,7 @@ private abstract class SwipeRightAccessibilityService : AccessibilityService() {
     // [END android_compose_accessibility_service_swipe_right]
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 private abstract class ContinuedGestureAccessibilityService : AccessibilityService() {
     // [START android_compose_accessibility_service_continued_gesture]
     fun performLShapedGesture() {
@@ -206,6 +211,7 @@ private abstract class ContinuedGestureAccessibilityService : AccessibilityServi
     // [END android_compose_accessibility_service_continued_gesture]
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 private abstract class IncreaseVolumeAccessibilityService : AccessibilityService() {
     // [START android_compose_accessibility_service_increase_volume]
     fun increaseAccessibilityVolume() {
@@ -219,6 +225,7 @@ private abstract class IncreaseVolumeAccessibilityService : AccessibilityService
     // [END android_compose_accessibility_service_increase_volume]
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 private abstract class AccessibilityButtonAccessibilityService : AccessibilityService() {
     // [START android_compose_accessibility_service_accessibility_button]
     // Import: android.accessibilityservice.AccessibilityButtonController.
