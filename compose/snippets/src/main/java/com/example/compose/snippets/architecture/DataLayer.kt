@@ -17,6 +17,8 @@
 package com.example.compose.snippets.architecture
 
 import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -250,6 +252,7 @@ private object DataLayerSnippet10 {
     // [END android_architecture_data_layer_refresh_latest_news_worker]
 }
 
+@RequiresApi(Build.VERSION_CODES.R)
 private object DataLayerSnippet11 {
     class RefreshLatestNewsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result = Result.success()
