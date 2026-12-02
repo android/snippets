@@ -6,6 +6,7 @@ androidGradlePlugin = "9.5.0"
 androidx-activity-compose = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-appfunctions = "1.0.0-rc01"
+androidx-autofill = "1.3.0"
 androidx-cameraX = "1.6.2"
 androidx-car = "1.7.0"
 androidx-compose-bom = "2026.11.01"
@@ -169,6 +170,7 @@ androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
+androidx-autofill = { module = "androidx.autofill:autofill", version.ref = "androidx-autofill" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-cameraX" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-cameraX" }
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "androidx-cameraX" }
