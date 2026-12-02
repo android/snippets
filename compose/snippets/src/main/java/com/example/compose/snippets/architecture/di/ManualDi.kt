@@ -28,6 +28,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 private object RepositoriesExample {
+    class LoginRetrofitService
+
     // [START android_di_manual_repositories]
     class UserRepository(
         private val localDataSource: UserLocalDataSource,
@@ -169,6 +171,7 @@ private object FactoryExample {
 }
 
 private object AppContainerFactoryExample {
+    class LoginRetrofitService
     class UserLocalDataSource
     class UserRemoteDataSource(private val loginService: LoginRetrofitService)
     class UserRepository(
@@ -214,6 +217,7 @@ private object AppContainerFactoryExample {
 }
 
 private object LoginFlowExample {
+    class LoginRetrofitService
     class UserLocalDataSource
     class UserRemoteDataSource(private val loginService: LoginRetrofitService)
     class UserRepository(
@@ -260,5 +264,3 @@ private object LoginFlowExample {
     }
     // [END android_di_manual_login_flow]
 }
-
-private class LoginRetrofitService
