@@ -169,7 +169,7 @@ fun ScopesAndReceivers() {
             // available from DrawScope, such as the `drawRectangle` function.
             drawRect(
                 /*...*/
-                /* [START_EXCLUDE] */color = Color.Red/* [END_EXCLUDE] */
+                /* [START_EXCLUDE silent] */color = Color.Red/* [END_EXCLUDE] */
             )
         }
     )
