@@ -21,6 +21,7 @@ import android.app.assist.AssistStructure.ViewNode
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.CancellationSignal
 import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
@@ -30,7 +31,9 @@ import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.annotation.RequiresApi
 
+@RequiresApi(Build.VERSION_CODES.O)
 private class BasicAutofillService : AutofillService() {
 
     override fun onFillRequest(
