@@ -6,6 +6,7 @@ androidGradlePlugin = "9.5.0"
 androidx-activity-compose = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-appfunctions = "1.0.0-rc01"
+androidx-autofill = "1.3.0"
 androidx-cameraX = "1.6.2"
 androidx-car = "1.7.0"
 androidx-compose-bom = "2026.11.01"
@@ -74,6 +75,7 @@ genaiSchemaCompiler = "1.0.0-alpha2"
 glance-wear = "1.0.0-alpha23"
 glide = "1.0.0-beta10"
 google-adk = "0.1.0"
+googleApiServicesDrive = "v3-rev20261106-2.9.2"
 google-ar-core = "1.57.0"
 google-maps = "20.1.0"
 gradle-versions = "0.66.0"
@@ -111,6 +113,7 @@ mlkit-face-detection = "16.1.7"
 mlkit-genai-prompt = "1.0.0-beta5"
 mockitoKotlin = "6.4.0"
 okHttp = "5.5.1"
+playServicesAuth = "22.0.0"
 playServicesAuthBlockstore = "16.4.0"
 playServicesCameraLowLightBoost = "16.0.1-beta09"
 playServicesFitness = "21.3.0"
@@ -169,6 +172,7 @@ androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
+androidx-autofill = { module = "androidx.autofill:autofill", version.ref = "androidx-autofill" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-cameraX" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-cameraX" }
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "androidx-cameraX" }
@@ -367,6 +371,7 @@ glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "g
 google-adk-core-android = { module = "com.google.adk:google-adk-kotlin-core-android", version.ref = "google-adk" }
 google-adk-processor = { module = "com.google.adk:google-adk-kotlin-processor", version.ref = "google-adk" }
 google-android-material = { module = "com.google.android.material:material", version.ref = "material" }
+google-api-services-drive = { module = "com.google.apis:google-api-services-drive", version.ref = "googleApiServicesDrive" }
 google-ar-core = { module = "com.google.ar:core", version.ref = "google-ar-core" }
 google-protobuf-kotlin-lite = { module = "com.google.protobuf:protobuf-kotlin-lite", version.ref = "protobuf" }
 googlemaps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
@@ -407,6 +412,7 @@ mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "
 mlkit-face-detection = { module = "com.google.mlkit:face-detection", version.ref = "mlkit-face-detection" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockitoKotlin" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okHttp" }
+play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 play-services-auth-blockstore = { module = "com.google.android.gms:play-services-auth-blockstore", version.ref = "playServicesAuthBlockstore" }
 play-services-camera-low-light-boost = { module = "com.google.android.gms:play-services-camera-low-light-boost", version.ref = "playServicesCameraLowLightBoost" }
 play-services-fitness = { module = "com.google.android.gms:play-services-fitness", version.ref = "playServicesFitness" }
