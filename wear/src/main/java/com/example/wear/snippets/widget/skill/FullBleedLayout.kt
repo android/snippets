@@ -42,7 +42,7 @@ fun FullBleedBackgroundLayout(
     RemoteBox(modifier = RemoteModifier.fillMaxSize()) {
         if (backgroundBitmap != null) {
             RemoteImage(
-                remoteBitmap =
+                bitmap =
                     RemoteImageBitmap(backgroundBitmap.asImageBitmap()),
                 contentDescription = null,
                 modifier = RemoteModifier.fillMaxSize(),
