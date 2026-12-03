@@ -23,24 +23,12 @@ import android.graphics.Bitmap
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
-import android.view.View
-import android.widget.Button
 import androidx.activity.ComponentActivity
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview
 import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityOptionsCompat
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.MutableLiveData
-import com.example.compose.snippets.R
 
 private class RegisterActivityResultExample : ComponentActivity() {
     // [START android_intents_result_register]
@@ -49,83 +37,6 @@ private class RegisterActivityResultExample : ComponentActivity() {
     }
     // [END android_intents_result_register]
 }
-
-private class LaunchActivityResultExample : ComponentActivity() {
-    // [START android_intents_result_launch]
-    val getContent = registerForActivityResult(GetContent()) { uri: Uri? ->
-        // Handle the returned Uri
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // [START_EXCLUDE]
-        super.onCreate(savedInstanceState)
-        // [END_EXCLUDE]
-
-        val selectButton = findViewById<Button>(R.id.select_button)
-
-        selectButton.setOnClickListener {
-            // Pass in the mime type you want to let the user select
-            // as the input
-            getContent.launch("image/*")
-        }
-    }
-    // [END android_intents_result_launch]
-}
-
-private object SeparateClassScope {
-    // [START android_intents_result_separate_class]
-    class MyLifecycleObserver(private val registry: ActivityResultRegistry) :
-        DefaultLifecycleObserver {
-        lateinit var getContent: ActivityResultLauncher<String>
-
-        override fun onCreate(owner: LifecycleOwner) {
-            getContent = registry.register("key", owner, GetContent()) { uri ->
-                // Handle the returned Uri
-            }
-        }
-
-        fun selectImage() {
-            getContent.launch("image/*")
-        }
-    }
-
-    class MyFragment : Fragment() {
-        lateinit var observer: MyLifecycleObserver
-
-        override fun onCreate(savedInstanceState: Bundle?) {
-            // [START_EXCLUDE]
-            super.onCreate(savedInstanceState)
-            // [END_EXCLUDE]
-
-            observer = MyLifecycleObserver(requireActivity().activityResultRegistry)
-            lifecycle.addObserver(observer)
-        }
-
-        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-            val selectButton = view.findViewById<Button>(R.id.select_button)
-
-            selectButton.setOnClickListener {
-                // Open the activity to select an image
-                observer.selectImage()
-            }
-        }
-    }
-    // [END android_intents_result_separate_class]
-}
-
-// [START android_intents_result_test_fragment]
-class MyFragment(
-    private val registry: ActivityResultRegistry
-) : Fragment() {
-    val thumbnailLiveData = MutableLiveData<Bitmap?>()
-
-    val takePicture = registerForActivityResult(TakePicturePreview(), registry) { bitmap: Bitmap? ->
-        thumbnailLiveData.setValue(bitmap)
-    }
-
-    // ...
-}
-// [END android_intents_result_test_fragment]
 
 private fun createTestRegistry(expectedResult: Bitmap) {
     // [START android_intents_result_test_registry]
@@ -158,31 +69,3 @@ class PickRingtone : ActivityResultContract<Int, Uri?>() {
     }
 }
 // [END android_intents_result_custom_contract]
-
-private class StartActivityForResultExample : ComponentActivity() {
-    // [START android_intents_result_start_for_result]
-    val startForResult =
-        registerForActivityResult(StartActivityForResult()) { result: ActivityResult ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val intent = result.data
-                // Handle the Intent
-            }
-        }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // [START_EXCLUDE]
-        super.onCreate(savedInstanceState)
-        // [END_EXCLUDE]
-
-        val startButton = findViewById<Button>(R.id.start_button)
-
-        startButton.setOnClickListener {
-            // Use the Kotlin extension in activity-ktx
-            // passing it the Intent you want to start
-            startForResult.launch(Intent(this, ResultProducingActivity::class.java))
-        }
-    }
-    // [END android_intents_result_start_for_result]
-}
-
-private class ResultProducingActivity : ComponentActivity()
