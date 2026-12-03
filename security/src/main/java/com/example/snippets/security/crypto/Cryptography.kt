@@ -16,13 +16,11 @@
 
 package com.example.snippets.security.crypto
 
-import android.annotation.SuppressLint
 import java.security.Key
 import java.security.MessageDigest
 import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.SecureRandom
-import java.security.Security
 import java.security.Signature
 import java.security.spec.MGF1ParameterSpec
 import javax.crypto.Cipher
@@ -135,14 +133,6 @@ private fun configureOaepMgf1Digest(rsaKey: Key) {
     // [END android_security_cryptography_oaep_mgf1_digest]
 }
 
-private fun bouncyCastleDeprecated() {
-    // [START android_security_cryptography_bouncycastle_deprecated]
-    Cipher.getInstance("AES/CBC/PKCS7PADDING", "BC")
-    // OR
-    Cipher.getInstance("AES/CBC/PKCS7PADDING", Security.getProvider("BC"))
-    // [END android_security_cryptography_bouncycastle_deprecated]
-}
-
 private fun pbeExplicitIv(secretKey: SecretKey) {
     // [START android_security_cryptography_pbe_explicit_iv]
     // [START_EXCLUDE silent]
@@ -158,11 +148,4 @@ private fun pbeExplicitIv(secretKey: SecretKey) {
     SecureRandom().nextBytes(iv)
     cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(iv))
     // [END android_security_cryptography_pbe_explicit_iv]
-}
-
-@SuppressLint("DeletedProvider")
-private fun cryptoProviderRemoved() {
-    // [START android_security_cryptography_crypto_provider_removed]
-    SecureRandom.getInstance("SHA1PRNG", "Crypto")
-    // [END android_security_cryptography_crypto_provider_removed]
 }

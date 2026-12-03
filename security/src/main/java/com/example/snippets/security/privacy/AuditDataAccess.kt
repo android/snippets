@@ -16,7 +16,6 @@
 
 package com.example.snippets.security.privacy
 
-import android.annotation.SuppressLint
 import android.app.AppOpsManager
 import android.app.AsyncNotedAppOp
 import android.app.SyncNotedAppOp
@@ -32,10 +31,10 @@ import androidx.appcompat.app.AppCompatActivity
 private const val MY_APP_TAG = "MyAppTag"
 
 @RequiresApi(Build.VERSION_CODES.R)
-@SuppressLint("MissingSuperCall")
 private class AuditDataAccessActivity : ComponentActivity() {
     // [START android_security_privacy_audit_data_access_callback]
     override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         val appOpsCallback = object : AppOpsManager.OnOpNotedCallback() {
             private fun logPrivateDataAccess(opCode: String, trace: String) {
                 Log.i(
@@ -72,25 +71,23 @@ private class AuditDataAccessActivity : ComponentActivity() {
 }
 
 @RequiresApi(Build.VERSION_CODES.R)
-@SuppressLint("MissingSuperCall")
-private object SharePhotoLocationSnippet {
-    // [START android_security_privacy_audit_data_access_attribution_context]
-    class SharePhotoLocationActivity : AppCompatActivity() {
-        lateinit var attributionContext: Context
+// [START android_security_privacy_audit_data_access_attribution_context]
+class SharePhotoLocationActivity : AppCompatActivity() {
+    lateinit var attributionContext: Context
 
-        override fun onCreate(savedInstanceState: Bundle?) {
-            attributionContext = createAttributionContext("sharePhotos")
-        }
-
-        fun getLocation() {
-            val locationManager = attributionContext.getSystemService(
-                LocationManager::class.java
-            ) as LocationManager
-            // Use "locationManager" to access device location information.
-        }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        attributionContext = createAttributionContext("sharePhotos")
     }
-    // [END android_security_privacy_audit_data_access_attribution_context]
+
+    fun getLocation() {
+        val locationManager = attributionContext.getSystemService(
+            LocationManager::class.java
+        ) as LocationManager
+        // Use "locationManager" to access device location information.
+    }
 }
+// [END android_security_privacy_audit_data_access_attribution_context]
 
 @RequiresApi(Build.VERSION_CODES.R)
 private fun auditDataAccessWithAttributionTag() {
