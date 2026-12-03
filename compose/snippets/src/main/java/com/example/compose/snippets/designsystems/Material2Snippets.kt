@@ -65,7 +65,7 @@ fun Material2() {
         colors = // [START_EXCLUDE]
         MaterialTheme.colors,
         // [END_EXCLUDE]
-        typography = // [START_EXCLUDE] */
+        typography = // [START_EXCLUDE]
         MaterialTheme.typography,
         // [END_EXCLUDE]
         shapes = // [START_EXCLUDE]
