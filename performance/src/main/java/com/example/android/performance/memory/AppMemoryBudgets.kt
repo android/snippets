@@ -16,7 +16,6 @@
 
 package com.example.android.performance.memory
 
-import android.app.Activity
 import android.app.MemoryBudgetManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -26,6 +25,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
 import android.util.LruCache
+import androidx.activity.ComponentActivity
 import androidx.annotation.RequiresApi
 
 private fun retrieveMemoryBudgetManager(context: Context) {
@@ -110,7 +110,7 @@ private fun registerListenerOnBackgroundLooper(
 
 @RequiresApi(Build.VERSION_CODES_FULL.CINNAMON_BUN_2)
 // [START android_performance_memory_budgets_image_editor]
-class ImageEditorActivity : Activity() {
+class ImageEditorActivity : ComponentActivity() {
 
     private lateinit var budgetManager: MemoryBudgetManager
     private lateinit var cleanupThread: HandlerThread
