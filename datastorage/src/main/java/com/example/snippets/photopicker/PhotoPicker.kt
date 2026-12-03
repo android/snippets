@@ -36,13 +36,6 @@ private fun persistMediaFileAccess(context: Context, uri: Uri) {
 
 private class PhotoPickerTranscodingActivity : ComponentActivity() {
     // [START android_datastorage_photopicker_hdr_transcoding]
-    // import androidx.activity.result.PickVisualMediaRequest
-    // import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
-    // import androidx.annotation.RequiresApi
-    // import android.os.Build
-    // import android.util.Log
-    // import android.provider.MediaStore
-
     // Registers a photo picker activity launcher.
     val pickMedia = registerForActivityResult(PickVisualMedia()) { uri ->
         // Callback invoked after media selected or picker activity closed.
