@@ -21,7 +21,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.compose.remote.creation.compose.action.pendingIntentAction
+import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
 import androidx.compose.remote.creation.compose.layout.RemoteColumn
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
@@ -41,7 +41,7 @@ fun InteractiveHeaderAndRefreshSection(
     activityClass: Class<*>,
     receiverClass: Class<out BroadcastReceiver>,
 ) {
-    val launchActivityAction = pendingIntentAction { ctx ->
+    val launchActivityAction = rememberPendingIntentAction { ctx ->
         val intent = Intent(ctx, activityClass).apply {
             flags =
                 Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -54,7 +54,7 @@ fun InteractiveHeaderAndRefreshSection(
         )
     }
 
-    val backgroundRefreshAction = pendingIntentAction { ctx ->
+    val backgroundRefreshAction = rememberPendingIntentAction { ctx ->
         val intent = Intent(ctx, receiverClass).apply {
             action = ACTION_REFRESH_WIDGET
         }
