@@ -24,12 +24,6 @@ import androidx.car.app.Session
 import androidx.car.app.connection.CarConnection
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Template
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 
 class MyConnectionSession() : Session() {
     override fun onCreateScreen(intent: Intent): Screen {
@@ -57,23 +51,3 @@ class MyConnectionScreen(carContext: CarContext) : Screen(carContext) {
         return MessageTemplate.Builder("Connection API Demo").build()
     }
 }
-
-// [START android_cars_apps_library_connection_api_compose]
-@Composable
-fun CarConnectionStatus() {
-    val context = LocalContext.current
-    val connectionTypeLiveData = remember(context) { CarConnection(context).type }
-    val connectionType by connectionTypeLiveData.observeAsState(
-        initial = CarConnection.CONNECTION_TYPE_NOT_CONNECTED
-    )
-
-    val statusText = when (connectionType) {
-        CarConnection.CONNECTION_TYPE_NOT_CONNECTED -> "Not connected to a car"
-        CarConnection.CONNECTION_TYPE_NATIVE -> "Running on Android Automotive OS"
-        CarConnection.CONNECTION_TYPE_PROJECTION -> "Connected to Android Auto"
-        else -> "Unknown car connection state"
-    }
-
-    Text(text = statusText)
-}
-// [END android_cars_apps_library_connection_api_compose]
