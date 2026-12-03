@@ -16,7 +16,6 @@
 
 package com.example.wear.snippets.widget
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.remote.creation.compose.action.RemoteAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
@@ -24,9 +23,9 @@ import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.layout.RemoteText
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
+import androidx.compose.remote.creation.compose.modifier.background
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 import androidx.compose.remote.creation.compose.modifier.padding
-import androidx.compose.remote.creation.compose.state.RemoteColor
 import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.remote.creation.compose.state.rdp
 import androidx.compose.remote.creation.compose.state.rs
@@ -37,10 +36,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
-import androidx.glance.wear.WearWidgetBrush
 import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.WearWidgetDocument
-import androidx.glance.wear.color
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
@@ -62,7 +59,13 @@ class HelloWidget : GlanceWearWidget() {
         params: WearWidgetParams,
     ): WearWidgetData {
         return WearWidgetDocument(
-            background = WearWidgetBrush.color(Color.Blue.rc),
+            background = {
+                RemoteBox(
+                    modifier =
+                        RemoteModifier.fillMaxSize()
+                            .background(Color.Blue.rc),
+                )
+            },
         ) {
             HelloWidgetContent()
         }
@@ -130,7 +133,13 @@ fun HelloWidgetContentPreview(
 ) {
     WearWidgetPreview(
         params = params,
-        background = WearWidgetBrush.color(Color.Blue.rc),
+        background = {
+            RemoteBox(
+                modifier =
+                    RemoteModifier.fillMaxSize()
+                        .background(Color.Blue.rc),
+            )
+        },
     ) {
         HelloWidgetContent()
     }
