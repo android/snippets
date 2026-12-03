@@ -16,8 +16,7 @@
 -->
 <!-- [START android_compose_webview_theme_xml] -->
 <resources>
-
-    <!-- [START_EXCLUDE] -->
+    <!-- [START_EXCLUDE silent] -->
     <style name="Theme.Snippets" parent="android:Theme.Material.Light.NoActionBar" />
     <!-- [END_EXCLUDE] -->
     <!-- Use a DayNight theme in your manifest to handle both modes automatically -->
