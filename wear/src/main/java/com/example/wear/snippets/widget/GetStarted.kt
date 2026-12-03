@@ -18,7 +18,7 @@ package com.example.wear.snippets.widget
 
 import android.annotation.SuppressLint
 import android.content.Context
-import androidx.compose.remote.creation.compose.action.Action
+import androidx.compose.remote.creation.compose.action.RemoteAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
@@ -97,7 +97,7 @@ fun ModularWidgetContent() {
     ) {
         // Layer 3: Internal modular cards/buttons sit on top of the document canvas
         RemoteCard(
-            onClick = Action.Empty,
+            onClick = RemoteAction.None,
             modifier = RemoteModifier.padding(16.rdp),
         ) {
             RemoteText(
