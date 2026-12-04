@@ -21,7 +21,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.compose.remote.creation.compose.action.pendingIntentAction
+import android.util.Log
+import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
 import androidx.compose.remote.creation.compose.layout.RemoteColumn
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
@@ -31,6 +32,7 @@ import androidx.compose.remote.creation.compose.state.rs
 import androidx.compose.runtime.Composable
 import androidx.wear.compose.remote.material3.RemoteButton
 import androidx.wear.compose.remote.material3.RemoteText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,7 +43,7 @@ fun InteractiveHeaderAndRefreshSection(
     activityClass: Class<*>,
     receiverClass: Class<out BroadcastReceiver>,
 ) {
-    val launchActivityAction = pendingIntentAction { ctx ->
+    val launchActivityAction = rememberPendingIntentAction { ctx ->
         val intent = Intent(ctx, activityClass).apply {
             flags =
                 Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -54,7 +56,7 @@ fun InteractiveHeaderAndRefreshSection(
         )
     }
 
-    val backgroundRefreshAction = pendingIntentAction { ctx ->
+    val backgroundRefreshAction = rememberPendingIntentAction { ctx ->
         val intent = Intent(ctx, receiverClass).apply {
             action = ACTION_REFRESH_WIDGET
         }
@@ -85,6 +87,10 @@ class WidgetUpdateReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 MyWidget().triggerUpdateAll(context)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Log.e("WidgetUpdateReceiver", "Failed to update widget", t)
             } finally {
                 pendingResult.finish()
             }

@@ -20,12 +20,15 @@ package com.example.wear.snippets.widget.skill
 import android.content.Context
 // [START_EXCLUDE silent]
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
+// [END_EXCLUDE]
 import androidx.compose.remote.creation.compose.layout.RemoteBox
+// [START_EXCLUDE silent]
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.layout.RemoteText
-import androidx.compose.remote.creation.compose.modifier.RemoteModifier
-import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 // [END_EXCLUDE]
+import androidx.compose.remote.creation.compose.modifier.RemoteModifier
+import androidx.compose.remote.creation.compose.modifier.background
+import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 import androidx.compose.remote.creation.compose.state.rc
 // [START_EXCLUDE silent]
 import androidx.compose.remote.creation.compose.state.rs
@@ -35,10 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
-import androidx.glance.wear.WearWidgetBrush
 import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.WearWidgetDocument
-import androidx.glance.wear.color
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
 
@@ -62,7 +63,13 @@ class MyWidget : GlanceWearWidget() {
     ): WearWidgetData {
         val isLarge = params.containerType == ContainerInfo.CONTAINER_TYPE_LARGE
         return WearWidgetDocument(
-            background = WearWidgetBrush.color(Color(0xFF1C1B1F).rc)
+            background = {
+                RemoteBox(
+                    modifier =
+                        RemoteModifier.fillMaxSize()
+                            .background(Color(0xFF1C1B1F).rc)
+                )
+            }
         ) {
             MyWidgetContent(isLarge = isLarge)
         }
@@ -91,7 +98,13 @@ private class OverviewScope {
             params: WearWidgetParams,
         ): WearWidgetData =
             WearWidgetDocument(
-                background = WearWidgetBrush.color(Color(0xFF1C1B1F).rc)
+                background = {
+                    RemoteBox(
+                        modifier =
+                            RemoteModifier.fillMaxSize()
+                                .background(Color(0xFF1C1B1F).rc)
+                    )
+                }
             ) {
                 MyWidgetContent(params = params)
             }
