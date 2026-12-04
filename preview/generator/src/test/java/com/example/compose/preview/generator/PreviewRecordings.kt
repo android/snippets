@@ -84,6 +84,19 @@ private val ShowHideTwice = PreviewRecording(
     )
 )
 
+/** Taps DeviceToggle's Foldable, Tablet and Phone buttons in turn. */
+private val DeviceToggleTour = PreviewRecording(
+    listOf(
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Foldable"),
+        PreviewStep.Wait(1_500),
+        PreviewStep.Click("Tablet"),
+        PreviewStep.Wait(1_500),
+        PreviewStep.Click("Phone"),
+        PreviewStep.Wait(1_200),
+    )
+)
+
 /** One full cycle of a two-second `infiniteRepeatable(tween(1000), RepeatMode.Reverse)`. */
 private val OneInfiniteCycle = PreviewRecording(listOf(PreviewStep.Wait(2_000)))
 
@@ -128,6 +141,24 @@ private fun verticalScrollCycle(
 )
 
 /**
+ * Starts on Tablet, expands the description, switches to Phone and back to show the expanded
+ * state survives, then collapses it again so the video loops.
+ */
+private val CardShowMoreTour = PreviewRecording(
+    listOf(
+        PreviewStep.Wait(1_000),
+        PreviewStep.Click("Show more"),
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Phone"),
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Tablet"),
+        PreviewStep.Wait(1_200),
+        PreviewStep.Click("Show less"),
+        PreviewStep.Wait(1_000),
+    )
+)
+
+/**
  * Snippets whose static DAC preview is a looping MP4 instead of a PNG, keyed by region tag.
  * [PreviewScreenshotTest.record] plays each script against the snippet in `SnippetRegistry`.
  * Every recorded snippet must also declare its frame in `SnippetPreviewFrames` (for example
@@ -157,6 +188,9 @@ val SnippetRecordings: Map<String, PreviewRecording> = mapOf(
             PreviewStep.Wait(3_200),
         )
     ),
+    // Support different display sizes: cards in a DeviceToggle.
+    "android_compose_layouts_manual_measurements" to DeviceToggleTour,
+    "android_compose_layouts_manual_measurements_3" to CardShowMoreTour,
     // Material 3 Expressive loading indicators.
     "android_compose_expressive_components_loadingindicator" to LoadingIndicatorCycle,
     "android_compose_expressive_components_containedloadingindicator" to LoadingIndicatorCycle,
@@ -220,4 +254,7 @@ val SnippetRecordings: Map<String, PreviewRecording> = mapOf(
     // One full basicMarquee cycle: the initial delay, about 35 seconds of scrolling, then the
     // pause back at the starting position, so the video loops cleanly.
     "android_compose_text_marquee" to PreviewRecording(listOf(PreviewStep.Wait(37_400))),
+    // Taps through DeviceToggle so the navigation bar (Phone) turns into a rail (Foldable, Tablet),
+    // then back to Phone so the video loops.
+    "android_compose_adaptivelayouts_sample_navigation_suite_scaffold_items" to DeviceToggleTour,
 )
