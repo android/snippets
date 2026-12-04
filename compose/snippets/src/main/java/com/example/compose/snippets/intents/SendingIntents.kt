@@ -132,4 +132,16 @@ private class SendingIntentsActivity : ComponentActivity() {
         }
         // [END android_intents_sending_app_chooser]
     }
+
+    fun sendDataBetweenActivities() {
+        // [START android_intents_parcelables_put_extra]
+        val intent = Intent(this, MyActivity::class.java).apply {
+            putExtra("media_id", "a1b2c3")
+            // ...
+        }
+        startActivity(intent)
+        // [END android_intents_parcelables_put_extra]
+    }
 }
+
+private class MyActivity : ComponentActivity()
