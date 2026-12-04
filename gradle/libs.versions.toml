@@ -31,6 +31,7 @@ androidx-ink = "1.1.0-alpha13"
 androidx-lifecycle-compose = "2.11.1"
 androidx-lifecycle-runtime-compose = "2.11.1"
 androidx-lifecycle-viewmodel-navigation3 = "2.11.1"
+androidx-lifecycle-viewmodel-savedstate = "2.12.0-alpha07"
 androidx-mediarouter = "1.9.0"
 androidx-navigation = "2.10.2"
 androidx-navigation3 = "1.2.2"
@@ -260,6 +261,7 @@ androidx-lifecycle-viewModelCompose = { module = "androidx.lifecycle:lifecycle-v
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle-compose" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle-compose" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle-viewmodel-navigation3" }
+androidx-lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "androidx-lifecycle-viewmodel-savedstate" }
 androidx-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
 androidx-media3-common-ktx = { module = "androidx.media3:media3-common-ktx", version.ref = "media3CommonKtx" }

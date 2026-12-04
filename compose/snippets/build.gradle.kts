@@ -146,6 +146,7 @@ dependencies {
 
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.lifecycle.viewModelCompose)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
 
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.exoplayer)
