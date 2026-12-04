@@ -16,16 +16,13 @@ kotlin {
 
 android {
     namespace = "com.example.wear"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 2
-        }
-    }
+    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.wear"
-        minSdk = 33
-        targetSdk = 37
+        minSdk = 33 // This is required by androidx.wear.watchfacepush
+        targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
         vectorDrawables {
