@@ -31,13 +31,9 @@ import java.io.InputStream
 // [START android_haptics_file_format_inflate]
 fun playBundledHaptic(context: Context) {
     try {
-        // Obtain the Vibrator from context (for example, via VibratorManager)
-
         // Inflate the haptic pattern from res/xml/haptic_success.xml
         val effect: VibrationEffect = VibrationEffectInflater.from(context)
             .inflate(R.xml.haptic_success)
-
-        // Play the inflated VibrationEffect using Vibrator.vibrate(effect)
     } catch (e: InflateException) {
         // Handle invalid or malformed XML resource
     }
@@ -50,14 +46,10 @@ fun playBundledHaptic(context: Context) {
 // Call this function from a background (worker) thread.
 fun playDynamicHaptic(context: Context, inputStream: InputStream) {
     try {
-        // Obtain the Vibrator from context (for example, via VibratorManager)
-
         // Parse a dynamic haptic XML stream (for example, from network or external storage)
         val effect: VibrationEffect = inputStream.use { stream ->
             VibrationEffect.parseFromXml(stream)
         }
-
-        // Play the parsed VibrationEffect using Vibrator.vibrate(effect)
     } catch (e: VibrationEffect.VibrationParseException) {
         // Handle malformed XML or invalid haptic values
     } catch (e: IOException) {
