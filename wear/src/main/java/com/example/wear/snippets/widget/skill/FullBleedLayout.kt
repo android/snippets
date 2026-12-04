@@ -23,39 +23,48 @@ import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteColumn
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
+import androidx.compose.remote.creation.compose.layout.RemoteContentScale
 import androidx.compose.remote.creation.compose.layout.RemoteImage
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
+import androidx.compose.remote.creation.compose.modifier.background
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
-import androidx.compose.remote.creation.compose.modifier.padding
 import androidx.compose.remote.creation.compose.state.RemoteImageBitmap
-import androidx.compose.remote.creation.compose.state.rdp
+import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.glance.wear.WearWidgetData
+import androidx.glance.wear.WearWidgetDocument
 
-@RemoteComposable
-@Composable
-fun FullBleedBackgroundLayout(
+fun fullBleedBackgroundDocument(
     backgroundBitmap: Bitmap?,
-    isLarge: Boolean,
     content: @RemoteComposable @Composable () -> Unit,
-) {
-    RemoteBox(modifier = RemoteModifier.fillMaxSize()) {
-        if (backgroundBitmap != null) {
-            RemoteImage(
-                bitmap =
+): WearWidgetData =
+    WearWidgetDocument(
+        background = {
+            if (backgroundBitmap != null) {
+                RemoteImage(
+                    bitmap =
                     RemoteImageBitmap(backgroundBitmap.asImageBitmap()),
-                contentDescription = null,
-                modifier = RemoteModifier.fillMaxSize(),
-            )
+                    contentDescription = null,
+                    modifier = RemoteModifier.fillMaxSize(),
+                    contentScale = RemoteContentScale.Crop,
+                )
+            } else {
+                RemoteBox(
+                    modifier =
+                    RemoteModifier.fillMaxSize()
+                        .background(Color(0xFF1C1B1F).rc)
+                )
+            }
         }
+    ) {
         RemoteColumn(
-            modifier = RemoteModifier.fillMaxSize()
-                .padding(if (isLarge) 12.rdp else 6.rdp),
+            modifier = RemoteModifier.fillMaxSize(),
             verticalArrangement = RemoteArrangement.Center,
             horizontalAlignment = RemoteAlignment.CenterHorizontally,
         ) {
             content()
         }
     }
-}
 // [END android_wear_widget_skill_full_bleed]
