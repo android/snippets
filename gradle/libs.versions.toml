@@ -96,6 +96,7 @@ ksp = "2.3.15"
 ktlint = "1.5.0"
 ktor = "3.6.2"
 lifecycleService = "2.11.1"
+litertlm = "0.20.0"
 maps-compose = "9.0.1"
 material = "1.14.0"
 material3 = "1.5.0"
@@ -403,6 +404,7 @@ kotlinx-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", ve
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
+litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode-scanning" }
 mlkit-face-detection = { module = "com.google.mlkit:face-detection", version.ref = "mlkit-face-detection" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
