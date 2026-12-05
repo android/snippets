@@ -96,6 +96,7 @@ ksp = "2.3.15"
 ktlint = "1.5.0"
 ktor = "3.6.2"
 lifecycleService = "2.11.1"
+litert = "2.4.1"
 maps-compose = "9.0.1"
 material = "1.14.0"
 material3 = "1.5.0"
@@ -117,6 +118,7 @@ playServicesAuth = "22.0.0"
 playServicesAuthBlockstore = "16.4.0"
 playServicesCameraLowLightBoost = "16.0.1-beta09"
 playServicesFitness = "21.3.0"
+playServicesLiteRt = "17.0.0"
 playServicesLocation = "21.4.0"
 playServicesMediaEffectEnhancement = "16.0.0-beta10"
 playServicesWearable = "20.0.1"
@@ -403,6 +405,9 @@ kotlinx-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", ve
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
+litert = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
+litert-gpu = { module = "com.google.ai.edge.litert:litert-gpu", version.ref = "litert" }
+litert-support = { module = "com.google.ai.edge.litert:litert-support", version.ref = "litert" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode-scanning" }
 mlkit-face-detection = { module = "com.google.mlkit:face-detection", version.ref = "mlkit-face-detection" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
@@ -412,6 +417,7 @@ play-services-auth = { module = "com.google.android.gms:play-services-auth", ver
 play-services-auth-blockstore = { module = "com.google.android.gms:play-services-auth-blockstore", version.ref = "playServicesAuthBlockstore" }
 play-services-camera-low-light-boost = { module = "com.google.android.gms:play-services-camera-low-light-boost", version.ref = "playServicesCameraLowLightBoost" }
 play-services-fitness = { module = "com.google.android.gms:play-services-fitness", version.ref = "playServicesFitness" }
+play-services-litert = { module = "com.google.android.gms:play-services-litert", version.ref = "playServicesLiteRt" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 play-services-media-effect-enhancement = { module = "com.google.android.gms:play-services-media-effect-enhancement", version.ref = "playServicesMediaEffectEnhancement" }
 play-services-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "playServicesWearable" }
