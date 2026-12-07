@@ -17,14 +17,13 @@
 package com.example.xr.glimmer
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.xr.glimmer.GlimmerTheme
 import androidx.xr.glimmer.Icon
+import com.example.xr.icons.FavoriteFilled
 
-private val FavoriteIcon = Icons.Default.Favorite
+private val FavoriteIcon = FavoriteFilled
 
 // [START androidxr_glimmer_icon]
 @Composable

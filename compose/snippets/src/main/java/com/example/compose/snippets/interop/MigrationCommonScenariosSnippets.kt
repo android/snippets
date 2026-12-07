@@ -33,9 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
@@ -68,6 +65,8 @@ import androidx.navigation.toRoute
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.compose.snippets.components.AppIcons
+import com.example.compose.snippets.icons.ImageFilled
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -305,7 +304,7 @@ class CoordinatorLayoutActivity : ComponentActivity() {
                         onClick = { /* Handle click */ }
                     ) {
                         Icon(
-                            Icons.Filled.Add,
+                            AppIcons.Add,
                             contentDescription = "Add Button"
                         )
                     }
@@ -392,7 +391,7 @@ class CoordinatorLayoutActivity : ComponentActivity() {
             floatingActionButton = {
                 ExtendedFloatingActionButton(
                     text = { Text("Show snackbar") },
-                    icon = { Icon(Icons.Filled.Image, contentDescription = "") },
+                    icon = { Icon(ImageFilled, contentDescription = "") },
                     onClick = {
                         scope.launch {
                             snackbarHostState.showSnackbar("Snackbar")

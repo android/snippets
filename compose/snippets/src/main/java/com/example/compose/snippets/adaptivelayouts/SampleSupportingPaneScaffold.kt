@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Devices.TABLET
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.compose.snippets.components.AppIcons
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -123,7 +122,7 @@ fun SampleNavigableSupportingPaneScaffoldFull() {
                                 }
                             }
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Close")
+                            Icon(AppIcons.Close, contentDescription = "Close")
                         }
                     }
                     Text("Supporting pane")
@@ -180,7 +179,7 @@ fun ThreePaneScaffoldPaneScope.SupportingPane(
                         }
                     }
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(AppIcons.Close, contentDescription = "Close")
                 }
             }
             Text("Supporting pane")

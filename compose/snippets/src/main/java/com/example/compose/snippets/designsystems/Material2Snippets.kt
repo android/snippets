@@ -37,8 +37,6 @@ import androidx.compose.material.TopAppBar
 import androidx.compose.material.Typography
 import androidx.compose.material.contentColorFor
 import androidx.compose.material.darkColors
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.lightColors
 import androidx.compose.material.primarySurface
 import androidx.compose.material.ripple.LocalRippleTheme
@@ -57,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
 
 @Composable
 fun Material2() {
@@ -158,7 +157,7 @@ fun ColorUsage() {
     CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.disabled) {
         Icon(
             // [START_EXCLUDE]
-            Icons.AutoMirrored.Filled.ArrowBack,
+            AppIcons.ArrowBack,
             contentDescription = null
             // [END_EXCLUDE]
         )

@@ -16,9 +16,6 @@
 
 package com.example.xr.glimmer
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +25,11 @@ import androidx.xr.glimmer.AlertDialog
 import androidx.xr.glimmer.Button
 import androidx.xr.glimmer.Icon
 import androidx.xr.glimmer.Text
+import com.example.xr.icons.Favorite
+import com.example.xr.icons.FavoriteFilled
 
-private val FavoriteIcon = Icons.Default.Favorite
-private val OutlinedFavoriteIcon = Icons.Outlined.Favorite
+private val FavoriteIcon = FavoriteFilled
+private val OutlinedFavoriteIcon = Favorite
 
 @Composable
 fun AlertDialogSample() {

@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -56,6 +54,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.compose.snippets.icons.ArrowUpward
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -261,7 +260,7 @@ fun ScrollToTopButton(scrollState: ScrollState) {
 
     if (showButton) {
         FloatingActionButton(onClick = { /* ... */ }) {
-            Icon(Icons.Default.ArrowUpward, "Scroll to Top")
+            Icon(ArrowUpward, "Scroll to Top")
         }
     }
 }

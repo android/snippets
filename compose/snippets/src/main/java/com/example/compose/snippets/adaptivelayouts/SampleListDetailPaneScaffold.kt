@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
+import com.example.compose.snippets.components.AppIcons
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 
@@ -161,7 +160,7 @@ fun SampleNavigableListDetailPaneScaffoldFull() {
                                     }
                                 }
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = "Close")
+                                Icon(AppIcons.Close, contentDescription = "Close")
                             }
                         }
                         MyDetails(it)
@@ -223,7 +222,7 @@ fun SampleListDetailPaneScaffoldWithPredictiveBackFull() {
                                     }
                                 }
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = "Close")
+                                Icon(AppIcons.Close, contentDescription = "Close")
                             }
                         }
                         MyDetails(it)

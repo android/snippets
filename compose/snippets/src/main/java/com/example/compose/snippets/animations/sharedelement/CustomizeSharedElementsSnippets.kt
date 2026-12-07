@@ -57,10 +57,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Create
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -90,6 +86,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
 import com.example.compose.snippets.ui.theme.LavenderLight
 import com.example.compose.snippets.ui.theme.RoseLight
 import kotlin.coroutines.cancellation.CancellationException
@@ -455,7 +452,7 @@ private fun SharedElement_SkipLookaheadSize() {
                             .skipToLookaheadSize()
                     ) {
                         Icon(
-                            Icons.Outlined.Share,
+                            AppIcons.Share,
                             contentDescription = "Share",
                             modifier = Modifier.padding(
                                 top = 10.dp,
@@ -465,7 +462,7 @@ private fun SharedElement_SkipLookaheadSize() {
                             )
                         )
                         Icon(
-                            Icons.Outlined.Favorite,
+                            AppIcons.Favorite,
                             contentDescription = "Favorite",
                             modifier = Modifier.padding(
                                 top = 10.dp,
@@ -475,7 +472,7 @@ private fun SharedElement_SkipLookaheadSize() {
                             )
                         )
                         Icon(
-                            Icons.Outlined.Create,
+                            AppIcons.Edit,
                             contentDescription = "Create",
                             tint = Color.White,
                             modifier = Modifier
@@ -524,7 +521,7 @@ private fun SharedElement_SkipLookaheadSize() {
                     color = selectionColor
                 ) {
                     Icon(
-                        Icons.Outlined.Create,
+                        AppIcons.Edit,
                         contentDescription = "Create",
                         tint = Color.White,
                         modifier = Modifier

@@ -90,8 +90,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -129,6 +127,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.example.compose.snippets.R
+import com.example.compose.snippets.icons.CallFilled
 import java.text.BreakIterator
 import java.text.StringCharacterIterator
 import kotlinx.coroutines.delay
@@ -561,7 +560,7 @@ private fun UpdateTransitionAnimatedVisibility() {
                 if (targetState) {
                     Text(text = "Selected")
                 } else {
-                    Icon(imageVector = Icons.Default.Phone, contentDescription = "Phone")
+                    Icon(imageVector = CallFilled, contentDescription = "Phone")
                 }
             }
         }

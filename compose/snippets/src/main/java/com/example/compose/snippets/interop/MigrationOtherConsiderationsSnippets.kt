@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import com.example.compose.snippets.components.AppIcons
 
 // [START android_compose_migrate_considerations_side_effect]
 @Composable
@@ -96,7 +95,7 @@ fun MyScreen() {
                 .imePadding(), // padding for when IME appears
             onClick = { }
         ) {
-            Icon(imageVector = Icons.Filled.Add, contentDescription = "Add")
+            Icon(imageVector = AppIcons.Add, contentDescription = "Add")
         }
     }
 }

@@ -22,5 +22,5 @@
     android:tint="?attr/colorControlNormal">
   <path
       android:fillColor="@android:color/white"
-      android:pathData="M336,744L336,216L744,480L336,744ZM409,479L409,479L409,479ZM408,612L612,480L408,348L408,612Z"/>
+      android:pathData="M320,760L320,200L760,480L320,760ZM400,480L400,480L400,480ZM400,614L610,480L400,346L400,614Z"/>
 </vector>

@@ -16,13 +16,12 @@
 
 package com.example.wear.snippets.list
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import com.example.wear.snippets.icons.BuildFilled
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.compose.layout.ScalingLazyColumn
 import com.google.android.horologist.compose.layout.ScalingLazyColumnDefaults
@@ -55,7 +54,7 @@ fun ComposeList() {
             // ... other items
             item {
                 Button(
-                    imageVector = Icons.Default.Build,
+                    imageVector = BuildFilled,
                     contentDescription = "Example Button",
                     onClick = { }
                 )
@@ -93,7 +92,7 @@ fun SnapAndFlingComposeList() {
             // ... other items
             item {
                 Button(
-                    imageVector = Icons.Default.Build,
+                    imageVector = BuildFilled,
                     contentDescription = "Example Button",
                     onClick = { }
                 )

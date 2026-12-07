@@ -103,7 +103,6 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.horologist.compose.layout)
     implementation(libs.horologist.compose.material)
-    implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.watchface.complications.data.source.ktx)
     implementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.androidx.watchfacepush)

@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.example.compose.snippets.icons.PersonFilled
 
 // [START android_compose_accessibility_scalable_content_density_scaling]
 private class DensityScalingState(
@@ -161,7 +160,7 @@ private fun DemoCard() {
                 Switch(checked = isChecked, onCheckedChange = { isChecked = it })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Person, "Icon", Modifier.size(32.dp))
+                Icon(PersonFilled, "Icon", Modifier.size(32.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Demo Icon", style = MaterialTheme.typography.bodyLarge)
             }

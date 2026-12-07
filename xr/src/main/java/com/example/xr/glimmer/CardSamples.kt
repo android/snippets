@@ -17,9 +17,6 @@
 package com.example.xr.glimmer
 
 import androidx.compose.foundation.Image
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
@@ -30,9 +27,11 @@ import androidx.xr.glimmer.GlimmerTheme
 import androidx.xr.glimmer.Icon
 import androidx.xr.glimmer.ImageCard
 import androidx.xr.glimmer.Text
+import com.example.xr.icons.BookmarkFilled
+import com.example.xr.icons.FavoriteFilled
 
-private val FavoriteIcon = Icons.Default.Favorite
-private val BookmarkIcon = Icons.Default.Bookmark
+private val FavoriteIcon = FavoriteFilled
+private val BookmarkIcon = BookmarkFilled
 
 @Composable
 fun CardSample() {

@@ -36,14 +36,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,6 +72,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
+import com.example.compose.snippets.icons.CheckCircleFilled
+import com.example.compose.snippets.icons.RadioButtonUnchecked
+import com.example.compose.snippets.icons.ShareFilled
 import com.example.compose.snippets.ui.theme.SnippetsTheme
 import com.example.compose.snippets.util.rememberRandomSampleImageUrl
 
@@ -216,7 +212,7 @@ private fun MultiselectMode(photos: List<Photo>) {
             modifier = Modifier.padding(8.dp)
         ) {
             Icon(
-                Icons.Default.Close, null
+                AppIcons.Close, null
             )
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
             Text(selectedIds.count().toString())
@@ -265,7 +261,7 @@ private fun SelectableImageItem(
                 )
         )
         if (inSelectionMode) {
-            val icon = if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked
+            val icon = if (selected) CheckCircleFilled else RadioButtonUnchecked
             val tint =
                 if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.7f)
 
@@ -369,19 +365,19 @@ private fun PhotoActionsSheet(
     ) {
         ListItem(
             headlineContent = { Text("Add to album") },
-            leadingContent = { Icon(Icons.Default.Add, null) }
+            leadingContent = { Icon(AppIcons.Add, null) }
         )
         ListItem(
             headlineContent = { Text("Add to favorites") },
-            leadingContent = { Icon(Icons.Default.FavoriteBorder, null) }
+            leadingContent = { Icon(AppIcons.Favorite, null) }
         )
         ListItem(
             headlineContent = { Text("Share") },
-            leadingContent = { Icon(Icons.Default.Share, null) }
+            leadingContent = { Icon(ShareFilled, null) }
         )
         ListItem(
             headlineContent = { Text("Remove") },
-            leadingContent = { Icon(Icons.Default.DeleteOutline, null) }
+            leadingContent = { Icon(AppIcons.Delete, null) }
         )
     }
 }

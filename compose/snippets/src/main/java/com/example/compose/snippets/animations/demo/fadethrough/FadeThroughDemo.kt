@@ -37,9 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +60,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compose.snippets.R
 import com.example.compose.snippets.animations.demo.SimpleScaffold
+import com.example.compose.snippets.components.AppIcons
+import com.example.compose.snippets.icons.ShareFilled
 
 /**
  * Fade through involves one element fading out completely before a new one fades in. These
@@ -228,13 +227,13 @@ private fun ExpandedContent() {
             Spacer(modifier = Modifier.weight(1f))
             IconButton(onClick = { /* Do nothing */ }) {
                 Icon(
-                    imageVector = Icons.Default.Favorite,
+                    imageVector = AppIcons.FavoriteFilled,
                     contentDescription = "Favorite"
                 )
             }
             IconButton(onClick = { /* Do nothing */ }) {
                 Icon(
-                    imageVector = Icons.Default.Share,
+                    imageVector = ShareFilled,
                     contentDescription = "Share"
                 )
             }

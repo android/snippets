@@ -21,10 +21,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,6 +53,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.compose.snippets.components.AppIcons
+import com.example.compose.snippets.icons.ImageFilled
 import kotlinx.coroutines.launch
 
 // [START android_compose_layout_material_theme]
@@ -83,7 +81,7 @@ fun ButtonDemo() {
     ) {
         // Inner content including an icon and a text label
         Icon(
-            Icons.Filled.Favorite,
+            AppIcons.FavoriteFilled,
             contentDescription = "Favorite",
             modifier = Modifier.size(ButtonDefaults.IconSize)
         )
@@ -100,7 +98,7 @@ fun ExtendedFabDemo() {
         onClick = { /* ... */ },
         icon = {
             Icon(
-                Icons.Filled.Favorite,
+                AppIcons.FavoriteFilled,
                 contentDescription = "Favorite"
             )
         },
@@ -224,7 +222,7 @@ fun ScaffoldSnackbarDemo() {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 text = { Text("Show snackbar") },
-                icon = { Icon(Icons.Filled.Image, contentDescription = "") },
+                icon = { Icon(ImageFilled, contentDescription = "") },
                 onClick = {
                     scope.launch {
                         snackbarHostState.showSnackbar("Snackbar")
@@ -253,7 +251,7 @@ fun ScaffoldSnackbarResultDemo() {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 text = { Text("Show snackbar") },
-                icon = { Icon(Icons.Filled.Image, contentDescription = "") },
+                icon = { Icon(ImageFilled, contentDescription = "") },
                 onClick = {
                     scope.launch {
                         val result = snackbarHostState
@@ -337,7 +335,7 @@ fun DrawerStateDemo() {
             floatingActionButton = {
                 ExtendedFloatingActionButton(
                     text = { Text("Show drawer") },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = "") },
+                    icon = { Icon(AppIcons.Add, contentDescription = "") },
                     onClick = {
                         scope.launch {
                             drawerState.apply {
@@ -374,7 +372,7 @@ fun BottomSheetDemo() {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 text = { Text("Show bottom sheet") },
-                icon = { Icon(Icons.Filled.Add, contentDescription = "") },
+                icon = { Icon(AppIcons.Add, contentDescription = "") },
                 onClick = {
                     showBottomSheet = true
                 }

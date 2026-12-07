@@ -17,9 +17,6 @@
 package com.example.xr.glimmer
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -30,10 +27,12 @@ import androidx.xr.glimmer.GlimmerTheme
 import androidx.xr.glimmer.Icon
 import androidx.xr.glimmer.Text
 import androidx.xr.glimmer.rememberButtonGroupState
+import com.example.xr.icons.FavoriteFilled
+import com.example.xr.icons.SendFilled
 import kotlinx.coroutines.launch
 
-private val FavoriteIcon = Icons.Default.Favorite
-private val SendIcon = Icons.AutoMirrored.Filled.Send
+private val FavoriteIcon = FavoriteFilled
+private val SendIcon = SendFilled
 
 @Composable
 fun ButtonSample() {
