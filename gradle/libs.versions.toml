@@ -35,6 +35,7 @@ androidx-mediarouter = "1.9.0"
 androidx-navigation = "2.10.2"
 androidx-navigation3 = "1.2.2"
 androidx-paging = "3.5.3"
+androidx-print = "1.1.0"
 androidx-startup-runtime = "1.2.0"
 androidx-test = "1.7.0"
 androidx-test-core-ktx = "1.7.0"
@@ -276,6 +277,7 @@ androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", vers
 androidx-paging-common = { module = "androidx.paging:paging-common", version.ref = "androidx-paging" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
 androidx-paging-testing = { module = "androidx.paging:paging-testing", version.ref = "androidx-paging" }
+androidx-print = { module = "androidx.print:print", version.ref = "androidx-print" }
 androidx-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "protolayout" }
 androidx-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
 androidx-protolayout-material = { module = "androidx.wear.protolayout:protolayout-material", version.ref = "protolayout" }
