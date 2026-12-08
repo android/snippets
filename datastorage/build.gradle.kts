@@ -35,8 +35,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.androidx.print)
     ksp(libs.androidx.room3.compiler)
     kspTest(libs.androidx.room3.compiler)
     kspAndroidTest(libs.androidx.room3.compiler)
