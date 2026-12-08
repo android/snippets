@@ -36,6 +36,7 @@ androidx-navigation = "2.10.2"
 androidx-navigation3 = "1.2.2"
 androidx-paging = "3.5.3"
 androidx-photopicker = "1.0.0-alpha03"
+androidx-print = "1.1.0"
 androidx-startup-runtime = "1.2.0"
 androidx-test = "1.7.0"
 androidx-test-core-ktx = "1.7.0"
@@ -280,6 +281,7 @@ androidx-paging-common = { module = "androidx.paging:paging-common", version.ref
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
 androidx-paging-testing = { module = "androidx.paging:paging-testing", version.ref = "androidx-paging" }
 androidx-photopicker-embedded-compose = { module = "androidx.photopicker:photopicker-embedded-compose", version.ref = "androidx-photopicker" }
+androidx-print = { module = "androidx.print:print", version.ref = "androidx-print" }
 androidx-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "protolayout" }
 androidx-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
 androidx-protolayout-material = { module = "androidx.wear.protolayout:protolayout-material", version.ref = "protolayout" }
