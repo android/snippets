@@ -50,8 +50,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,7 +70,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import coil.compose.rememberAsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
 import com.example.compose.snippets.util.rememberRandomSampleImageUrl
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.delay
@@ -239,7 +239,7 @@ fun PagerWithTabsExample() {
         pages.size
     })
 
-    TabRow(
+    PrimaryTabRow(
         // Our selected tab is our current page
         selectedTabIndex = pagerState.currentPage,
     ) {

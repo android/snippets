@@ -17,34 +17,40 @@
 package com.example.xr.arcore
 
 import android.app.Activity
+import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.xr.arcore.Hand
+import androidx.xr.arcore.HandJointType
+import androidx.xr.arcore.HandSide
+import androidx.xr.arcore.TrackingState
 import androidx.xr.runtime.Config
-import androidx.xr.runtime.HandJointType
+import androidx.xr.runtime.HandTrackingMode
 import androidx.xr.runtime.Session
-import androidx.xr.runtime.SessionConfigureConfigurationNotSupported
 import androidx.xr.runtime.SessionConfigureSuccess
+import androidx.xr.runtime.SessionCreateSuccess
 import androidx.xr.runtime.math.Pose
 import androidx.xr.runtime.math.Quaternion
 import androidx.xr.runtime.math.Vector3
 import androidx.xr.runtime.math.toRadians
 import androidx.xr.scenecore.GltfModelEntity
 import androidx.xr.scenecore.scene
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
 fun ComponentActivity.configureSession(session: Session) {
     // [START androidxr_arcore_hand_configure]
-    val newConfig = session.config.copy(
-        handTracking = Config.HandTrackingMode.BOTH
-    )
+    val newConfig = Config.Builder(session.config)
+        .setHandTracking(HandTrackingMode.BOTH)
+        .build()
     when (val result = session.configure(newConfig)) {
-        is SessionConfigureConfigurationNotSupported ->
-            TODO(/* Some combinations of configurations are not valid. Handle this failure case. */)
         is SessionConfigureSuccess -> TODO(/* Success! */)
         else ->
-            TODO(/* A different unhandled exception was thrown. */)
+            TODO(/* The session could not be configured. See SessionConfigureResult for possible causes. */)
     }
     // [END androidxr_arcore_hand_configure]
 }
@@ -52,7 +58,7 @@ fun ComponentActivity.configureSession(session: Session) {
 fun ComponentActivity.collectHands(session: Session) {
     lifecycleScope.launch {
         // [START androidxr_arcore_hand_collect]
-        Hand.left(session)?.state?.collect { handState -> // or Hand.right(session)
+        Hand.left(session).state.collect { handState -> // or Hand.right(session)
             // Hand state has been updated.
             // Use the state of hand joints to update an entity's position.
             renderPlanetAtHandPalm(handState)
@@ -60,7 +66,7 @@ fun ComponentActivity.collectHands(session: Session) {
         // [END androidxr_arcore_hand_collect]
     }
     lifecycleScope.launch {
-        Hand.right(session)?.state?.collect { rightHandState ->
+        Hand.right(session).state.collect { rightHandState ->
             renderPlanetAtFingerTip(rightHandState)
         }
     }
@@ -70,9 +76,8 @@ fun secondaryHandDetection(activity: Activity, session: Session) {
     fun detectGesture(handState: Flow<Hand.State>) {}
     // [START androidxr_arcore_hand_handedness]
     val handedness = Hand.getPrimaryHandSide(activity.contentResolver)
-    val secondaryHand = if (handedness == Hand.HandSide.LEFT) Hand.right(session) else Hand.left(session)
-    val handState = secondaryHand?.state ?: return
-    detectGesture(handState)
+    val secondaryHand = if (handedness == HandSide.LEFT) Hand.right(session) else Hand.left(session)
+    detectGesture(secondaryHand.state)
     // [END androidxr_arcore_hand_handedness]
 }
 
@@ -128,7 +133,7 @@ private fun detectPinch(session: Session, handState: Hand.State): Boolean {
     // [END androidxr_arcore_hand_pinch_gesture]
 }
 
-private fun detectStop(session: Session, handState: Hand.State): Boolean {
+private fun detectStop(handState: Hand.State): Boolean {
     // [START androidxr_arcore_hand_stop_gesture]
     val threshold = toRadians(angleInDegrees = 30f)
     fun pointingInSameDirection(joint1: HandJointType, joint2: HandJointType): Boolean {
@@ -140,4 +145,58 @@ private fun detectStop(session: Session, handState: Hand.State): Boolean {
         pointingInSameDirection(HandJointType.MIDDLE_PROXIMAL, HandJointType.MIDDLE_TIP) &&
         pointingInSameDirection(HandJointType.RING_PROXIMAL, HandJointType.RING_TIP)
     // [END androidxr_arcore_hand_stop_gesture]
+}
+
+class GenerateHandJointData : ComponentActivity() {
+    @OptIn(FlowPreview::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        lifecycleScope.launch {
+            val session = (Session.create(context = this@GenerateHandJointData) as SessionCreateSuccess).session
+            val config = Config.Builder(session.config).setHandTracking(HandTrackingMode.BOTH).build()
+            session.configure(config)
+
+            Hand.right(session).state.sample(500.milliseconds).collect { rightHandState ->
+                val bufferString = buildString {
+                    append("mapOf(")
+                    rightHandState.handJoints.forEach { type, pose ->
+                        append("HandJointType.")
+                        append(type.name)
+                        append(" to Pose(Vector3(")
+                        append(pose.translation.x)
+                        append("f, ")
+                        append(pose.translation.y)
+                        append("f, ")
+                        append(pose.translation.z)
+                        append("f), Quaternion(")
+                        append(pose.rotation.x)
+                        append("f, ")
+                        append(pose.rotation.y)
+                        append("f, ")
+                        append(pose.rotation.z)
+                        append("f, ")
+                        append(pose.rotation.w)
+                        append("f)),")
+                    }
+                }
+                Log.i("HANDJOINTS", " ${detectThumbsUp(rightHandState)} " + bufferString)
+            }
+        }
+    }
+}
+
+fun detectThumbsUp(handState: Hand.State): Boolean {
+    if (handState.trackingState != TrackingState.TRACKING) return false
+    val thumbStraight =
+        (handState.handJoints[HandJointType.THUMB_METACARPAL]!!.forward - handState.handJoints[HandJointType.THUMB_TIP]!!.forward).length < 0.5
+
+    val fingerJointsCloseToPalm = listOf(
+        HandJointType.INDEX_TIP,
+        HandJointType.MIDDLE_TIP,
+        HandJointType.RING_TIP
+    ).all {
+        (handState.handJoints[it]!!.translation - handState.handJoints[HandJointType.PALM]!!.translation).length < 0.05
+    }
+    return thumbStraight && fingerJointsCloseToPalm
 }

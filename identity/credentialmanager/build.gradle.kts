@@ -1,14 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
-    // [START android_identity_fido2_migration_dependency]
-    alias(libs.plugins.kotlin.android)
-    // [END android_identity_fido2_migration_dependency]
     alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace = "com.example.identity.credentialmanager"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.identity.credentialmanager"
@@ -33,30 +31,27 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
     }
-    sourceSets {
-        named("main") {
-            java {
-                srcDir("src/main/java")
-            }
+    packaging {
+        resources {
+            excludes += "/META-INF/{INDEX.LIST,DEPENDENCIES}"
         }
     }
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.autofill)
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime)
 
     // [START android_identity_credman_dependency]
     implementation(libs.androidx.credentials)
@@ -69,15 +64,30 @@ dependencies {
     // Android 13 and below.
     implementation(libs.androidx.credentials.play.services.auth)
     // [END android_identity_gradle_dependencies]
+
+    // In your app module's build.gradle:
+    implementation(libs.androidx.registry.digitalcredentials.openid)
+    implementation(libs.androidx.registry.digitalcredentials.mdoc)
+    implementation(libs.androidx.registry.digitalcredentials.sdjwtvc)
+    implementation(libs.androidx.registry.provider)
+    implementation(libs.androidx.registry.provider.play.services)
+
+
     // [START android_identity_siwg_gradle_dependencies]
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.android.identity.googleid)
     // [END android_identity_siwg_gradle_dependencies]
+
+    implementation(libs.androidx.credentials.providerevents)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.google.api.services.drive)
+    implementation(libs.play.services.auth)
     implementation(libs.okhttp)
     implementation(libs.kotlin.coroutines.okhttp)
     implementation(libs.androidx.webkit)
     implementation(libs.appcompat)
+    implementation(libs.play.services.auth.blockstore)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

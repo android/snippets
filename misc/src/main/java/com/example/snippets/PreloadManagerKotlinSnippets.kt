@@ -30,13 +30,14 @@ import java.lang.Math.abs
 // constants to make the code snippets work
 const val currentPlayingIndex = 10
 
+@Suppress("unused_parameter")
 @UnstableApi
 // [START android_defaultpreloadmanager_MyTargetPreloadStatusControl]
 class MyTargetPreloadStatusControl(
     currentPlayingIndex: Int = C.INDEX_UNSET
 ) : TargetPreloadStatusControl<Int, DefaultPreloadManager.PreloadStatus> {
 
-    override fun getTargetPreloadStatus(index: Int): DefaultPreloadManager.PreloadStatus? {
+    override fun getTargetPreloadStatus(index: Int): DefaultPreloadManager.PreloadStatus {
         if (index - currentPlayingIndex == 1) { // next track
             // return a PreloadStatus that is labelled by STAGE_SPECIFIED_RANGE_LOADED and
             // suggest loading 3000ms from the default start position
@@ -47,16 +48,17 @@ class MyTargetPreloadStatusControl(
             return DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(3000L)
         } else if (abs(index - currentPlayingIndex) == 2) {
             // return a PreloadStatus that is labelled by STAGE_TRACKS_SELECTED
-            return DefaultPreloadManager.PreloadStatus.TRACKS_SELECTED
+            return DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_TRACKS_SELECTED
         } else if (abs(index - currentPlayingIndex) <= 4) {
             // return a PreloadStatus that is labelled by STAGE_SOURCE_PREPARED
-            return DefaultPreloadManager.PreloadStatus.SOURCE_PREPARED
+            return DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_SOURCE_PREPARED
         }
-        return null
+        return DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_NOT_PRELOADED
     }
 }
 // [END android_defaultpreloadmanager_MyTargetPreloadStatusControl]
 
+@Suppress("unused_parameter")
 class PreloadManagerSnippetsKotlin {
 
     class PreloadSnippetsActivity : AppCompatActivity() {
@@ -72,8 +74,6 @@ class PreloadManagerSnippetsKotlin {
                 DefaultPreloadManager.Builder(context, targetPreloadStatusControl)
             val preloadManager = preloadManagerBuilder.build()
             // [END android_defaultpreloadmanager_createPLM]
-
-            val player = preloadManagerBuilder.buildExoPlayer()
 
             // [START android_defaultpreloadmanager_addMedia]
             val initialMediaItems = pullMediaItemsFromService(/* count= */ 20)
@@ -130,7 +130,7 @@ class PreloadManagerSnippetsKotlin {
             // [END android_defaultpreloadmanager_releasePLM]
         }
 
-        // dummy methods to support the code snippets
+        // placeholder methods to support the code snippets
         private fun pullMediaItemsFromService(count: Int): List<MediaItem> {
             return listOf()
         }

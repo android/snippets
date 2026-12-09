@@ -1,4 +1,4 @@
-val snapshotVersion : String? = System.getenv("COMPOSE_SNAPSHOT_ID")
+val snapshotVersion: String? by settings
 
 pluginManagement {
     repositories {
@@ -8,10 +8,10 @@ pluginManagement {
     }
 }
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         snapshotVersion?.let {
             println("https://androidx.dev/snapshots/builds/$it/artifacts/repository/")
@@ -26,17 +26,47 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
     }
+    versionCatalogs {
+        create("xrLibs") {
+            from(files("xr/libs.versions.toml"))
+        }
+    }
 }
 rootProject.name = "snippets"
 include(
+    ":ai",
+    ":backgroundwork",
     ":bluetoothle",
-        ":compose:recomposehighlighter",
-        ":kotlin",
-        ":compose:snippets",
-        ":wear",
-        ":views",
-        ":misc",
-        ":identity:credentialmanager",
-        ":xr",
-        ":watchfacepush:validator"
+    ":connectivity",
+    ":compose:recomposehighlighter",
+    ":kotlin",
+    ":compose:snippets",
+    ":camera",
+    ":watchface",
+    ":wear",
+    ":wearcompanion",
+    ":views",
+    ":media",
+    ":misc",
+    ":security",
+    ":identity:credentialmanager",
+    ":xr",
+    ":watchfacepush:validator",
+    ":kmp:androidApp",
+    ":kmp:shared",
+    ":playbilling",
+    ":tv",
+    ":contacts",
+    ":healthconnect",
+    ":cars",
+    ":installprompt",
+    ":telecom",
+    ":datastorage",
+    ":performance",
+    ":location",
+    ":sensors",
+    ":preview:wasm",
+    ":preview:generator",
+    ":ink",
+    ":studio"
 )

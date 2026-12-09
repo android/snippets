@@ -30,7 +30,7 @@ import androidx.xr.runtime.Session
 import androidx.xr.scenecore.Entity
 import androidx.xr.scenecore.PointSourceParams
 import androidx.xr.scenecore.SoundFieldAttributes
-import androidx.xr.scenecore.SpatialCapabilities
+import androidx.xr.scenecore.SpatialCapability
 import androidx.xr.scenecore.SpatialMediaPlayer
 import androidx.xr.scenecore.SpatialSoundPool
 import androidx.xr.scenecore.SpatializerConstants
@@ -39,8 +39,7 @@ import androidx.xr.scenecore.scene
 private fun playSpatialAudioAtEntity(session: Session, appContext: Context, entity: Entity) {
     // [START androidxr_scenecore_playSpatialAudio]
     // Check spatial capabilities before using spatial audio
-    if (session.scene.spatialCapabilities
-        .hasCapability(SpatialCapabilities.SPATIAL_CAPABILITY_SPATIAL_AUDIO)
+    if (session.scene.spatialCapabilities.contains(SpatialCapability.SPATIAL_AUDIO)
     ) { // The session has spatial audio capabilities
         val maxVolume = 1F
         val lowPriority = 0
@@ -56,7 +55,7 @@ private fun playSpatialAudioAtEntity(session: Session, appContext: Context, enti
             )
             .build()
 
-        val pointSource = PointSourceParams(entity)
+        val pointSource = PointSourceParams()
 
         val soundEffect = appContext.assets.openFd("sounds/tiger_16db.mp3")
         val pointSoundId = soundPool.load(soundEffect, lowPriority)
@@ -66,6 +65,7 @@ private fun playSpatialAudioAtEntity(session: Session, appContext: Context, enti
             if (status == 0) {
                 SpatialSoundPool.play(
                     session = session,
+                    entity = entity,
                     soundPool = soundPool,
                     soundID = pointSoundId,
                     params = pointSource,
@@ -85,10 +85,10 @@ private fun playSpatialAudioAtEntity(session: Session, appContext: Context, enti
 private fun playSpatialAudioAtEntitySurround(session: Session, appContext: Context) {
     // [START androidxr_scenecore_playSpatialAudioSurround]
     // Check spatial capabilities before using spatial audio
-    if (session.scene.spatialCapabilities.hasCapability(SpatialCapabilities.SPATIAL_CAPABILITY_SPATIAL_AUDIO)) {
+    if (session.scene.spatialCapabilities.contains(SpatialCapability.SPATIAL_AUDIO)) {
         // The session has spatial audio capabilities
 
-        val pointSourceAttributes = PointSourceParams(session.scene.mainPanelEntity)
+        val pointSourceAttributes = PointSourceParams()
 
         val mediaPlayer = MediaPlayer()
 
@@ -105,7 +105,8 @@ private fun playSpatialAudioAtEntitySurround(session: Session, appContext: Conte
         SpatialMediaPlayer.setPointSourceParams(
             session,
             mediaPlayer,
-            pointSourceAttributes
+            pointSourceAttributes,
+            entity = session.scene.mainPanelEntity,
         )
 
         mediaPlayer.setAudioAttributes(audioAttributes)
@@ -120,11 +121,11 @@ private fun playSpatialAudioAtEntitySurround(session: Session, appContext: Conte
 private fun playSpatialAudioAtEntityAmbionics(session: Session, appContext: Context) {
     // [START androidxr_scenecore_playSpatialAudioAmbionics]
     // Check spatial capabilities before using spatial audio
-    if (session.scene.spatialCapabilities.hasCapability(SpatialCapabilities.SPATIAL_CAPABILITY_SPATIAL_AUDIO)) {
+    if (session.scene.spatialCapabilities.contains(SpatialCapability.SPATIAL_AUDIO)) {
         // The session has spatial audio capabilities
 
         val soundFieldAttributes =
-            SoundFieldAttributes(SpatializerConstants.AMBISONICS_ORDER_FIRST_ORDER)
+            SoundFieldAttributes(SpatializerConstants.AmbisonicsOrder.FIRST_ORDER)
 
         val mediaPlayer = MediaPlayer()
 
@@ -157,7 +158,13 @@ private fun playSpatialAudioAtEntityAmbionics(session: Session, appContext: Cont
 @OptIn(UnstableApi::class)
 private fun detectSupport(context: Context) {
     // [START androidxr_scenecore_dolby_detect_support]
-    val audioCapabilities = AudioCapabilities.getCapabilities(context, androidx.media3.common.AudioAttributes.DEFAULT, null)
+    val audioCapabilities = AudioCapabilities.getCapabilities(
+        context,
+        androidx.media3.common.AudioAttributes.DEFAULT,
+        null,
+        emptyList()
+    )
+
     if (audioCapabilities.supportsEncoding(C.ENCODING_AC3)) {
         // Device supports playback of the Dolby Digital media format.
     }

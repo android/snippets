@@ -32,13 +32,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -50,11 +53,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.viewinterop.AndroidViewBinding
 import androidx.fragment.app.Fragment
+import androidx.fragment.compose.AndroidFragment
+import androidx.lifecycle.Lifecycle
 import com.example.compose.snippets.MyActivity
 import com.example.compose.snippets.R
 import com.example.compose.snippets.databinding.ExampleLayoutBinding
 import com.example.compose.snippets.databinding.FragmentExampleBinding
-import com.example.compose.snippets.databinding.MyFragmentLayoutBinding
 
 // [START android_compose_interop_apis_compose_in_views]
 class ExampleActivity : ComponentActivity() {
@@ -191,10 +195,32 @@ class ExampleFragmentMultipleComposeView : Fragment() {
 }
 // [END android_compose_interop_apis_compose_in_fragment_multiple]
 
+// [START android_compose_interop_apis_android_view_reuse]
+@Composable
+fun AndroidViewInLazyList() {
+    LazyColumn {
+        items(100) { index ->
+            AndroidView(
+                modifier = Modifier.fillMaxSize(), // Occupy the max size in the Compose UI tree
+                factory = { context ->
+                    MyView(context)
+                },
+                update = { view ->
+                    view.selectedItem = index
+                },
+                onReset = { view ->
+                    view.clear()
+                }
+            )
+        }
+    }
+}
+// [END android_compose_interop_apis_android_view_reuse]
+
 // [START android_compose_interop_apis_views_in_compose]
 @Composable
 fun CustomView() {
-    var selectedItem by remember { mutableStateOf(0) }
+    var selectedItem by remember { mutableIntStateOf(0) }
 
     // Adds view to Compose
     AndroidView(
@@ -231,8 +257,10 @@ fun ContentExample() {
 // [START_EXCLUDE silent]
 class MyView(context: Context) : View(context) {
     var selectedItem: Int = 0
+
+    fun clear() { }
 }
-// [END_EXCLUDE silent]
+// [END_EXCLUDE]
 // [END android_compose_interop_apis_views_in_compose]
 
 // [START android_compose_interop_apis_android_view_binding]
@@ -247,16 +275,35 @@ fun AndroidViewBindingExample() {
 // [START android_compose_interop_apis_fragments_in_compose]
 @Composable
 fun FragmentInComposeExample() {
-    AndroidViewBinding(MyFragmentLayoutBinding::inflate) {
-        val myFragment = fragmentContainerView.getFragment<MyFragment>()
-        // ...
-    }
+    AndroidFragment<MyFragment>()
 }
 
 // [START_EXCLUDE silent]
 class MyFragment : Fragment()
+class HomeFragment : Fragment()
+class LibraryFragment : Fragment()
 // [END_EXCLUDE]
 // [END android_compose_interop_apis_fragments_in_compose]
+
+@Composable
+fun FragmentInPagerExample(pagerState: PagerState) {
+    // [START android_compose_interop_apis_fragments_in_compose_max_lifecycle]
+    HorizontalPager(state = pagerState) { page ->
+        // Dynamically cap the lifecycle state based on whether the page is selected
+        val maxLifecycle = if (pagerState.settledPage == page) {
+            Lifecycle.State.RESUMED
+        } else {
+            Lifecycle.State.STARTED
+        }
+
+        when (page) {
+            0 -> AndroidFragment<HomeFragment>(maxLifecycle = maxLifecycle)
+            1 -> AndroidFragment<LibraryFragment>(maxLifecycle = maxLifecycle)
+            /* Other pages and corresponding fragments */
+        }
+    }
+    // [END android_compose_interop_apis_fragments_in_compose_max_lifecycle]
+}
 
 // [START android_compose_interop_apis_composition_locals]
 @Composable

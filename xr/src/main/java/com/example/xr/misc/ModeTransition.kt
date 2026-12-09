@@ -17,21 +17,22 @@
 package com.example.xr.misc
 
 import androidx.compose.runtime.Composable
-import androidx.xr.compose.platform.LocalSpatialConfiguration
+import androidx.xr.compose.platform.LocalSession
 import androidx.xr.runtime.Session
 import androidx.xr.scenecore.scene
 
 @Composable
-fun modeTransitionCompose() {
+fun ModeTransitionCompose() {
     // [START androidxr_misc_modeTransitionCompose]
-    LocalSpatialConfiguration.current.requestHomeSpaceMode()
+    val session = LocalSession.current ?: return
+    session.scene.requestHomeSpace()
     // or
-    LocalSpatialConfiguration.current.requestFullSpaceMode()
+    session.scene.requestFullSpace()
     // [END androidxr_misc_modeTransitionCompose]
 }
 
 fun modeTransitionScenecore(xrSession: Session) {
     // [START androidxr_misc_modeTransitionScenecore]
-    xrSession.scene.requestHomeSpaceMode()
+    xrSession.scene.requestHomeSpace()
     // [END androidxr_misc_modeTransitionScenecore]
 }

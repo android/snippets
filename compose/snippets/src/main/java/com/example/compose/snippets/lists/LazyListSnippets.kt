@@ -73,8 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.Pager
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import coil.compose.AsyncImage
-import coil.compose.rememberAsyncImagePainter
+import coil3.compose.AsyncImage
+import coil3.compose.rememberAsyncImagePainter
 import com.example.compose.snippets.util.randomSampleImageUrl
 import kotlin.random.Random
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -203,7 +203,6 @@ private fun ListsSnippetsContentSpacing3(photos: List<Photo>) {
 
 private object ListsSnippetsStickyHeaders1 {
     // [START android_compose_layouts_lazy_column_sticky_header]
-    @OptIn(ExperimentalFoundationApi::class)
     @Composable
     fun ListWithHeader(items: List<Item>) {
         LazyColumn {
@@ -224,7 +223,6 @@ private object ListsSnippetsStickyHeaders2 {
     // This ideally would be done in the ViewModel
     val grouped = contacts.groupBy { it.firstName[0] }
 
-    @OptIn(ExperimentalFoundationApi::class)
     @Composable
     fun ContactsList(grouped: Map<Char, List<Contact>>) {
         LazyColumn {

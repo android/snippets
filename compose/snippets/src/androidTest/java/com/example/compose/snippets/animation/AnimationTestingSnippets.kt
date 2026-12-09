@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
@@ -77,7 +77,7 @@ class AnimationTestingSnippets {
         rule.mainClock.advanceTimeBy(50L)
 
         // Compare the result with the image showing the expected result.
-        // `assertAgainGolden` needs to be implemented in your code.
+        // `assertAgainstGolden` needs to be implemented in your code.
         rule.onRoot().captureToImage().assertAgainstGolden()
     }
     // [END android_compose_animations_testing_example]

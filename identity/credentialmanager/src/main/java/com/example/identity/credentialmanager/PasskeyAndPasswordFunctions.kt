@@ -17,11 +17,23 @@
 package com.example.identity.credentialmanager
 
 import android.content.Context
+import android.content.MutableContextWrapper
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.widget.EditText
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.AppCompatEditText
+import androidx.autofill.HintConstants
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.SecureTextField
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.autofill.contentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.credentials.CreatePasswordRequest
 import androidx.credentials.CreatePublicKeyCredentialRequest
 import androidx.credentials.CredentialManager
@@ -70,19 +82,23 @@ class PasskeyAndPasswordFunctions(
     ) {
         val requestJson = creationResult.toString()
         // [START android_identity_get_password_passkey_options]
-        // Retrieves the user's saved password for your app from their
-        // password provider.
+        // Get password logins from the credential provider on the user's device.
         val getPasswordOption = GetPasswordOption()
 
-        // Get passkey from the user's public key credential provider.
+        // Get passkeys from the credential provider on the user's device.
         val getPublicKeyCredentialOption = GetPublicKeyCredentialOption(
             requestJson = requestJson
         )
         // [END android_identity_get_password_passkey_options]
         var result: GetCredentialResponse
+        var preferImmediatelyAvailableCredentials: Boolean = false
         // [START android_identity_get_credential_request]
         val credentialRequest = GetCredentialRequest(
+            // Include all the sign-in options that your app supports.
             listOf(getPasswordOption, getPublicKeyCredentialOption),
+            // Defines whether you prefer to use only immediately available
+            // credentials or hybrid credentials.
+            preferImmediatelyAvailableCredentials = preferImmediatelyAvailableCredentials
         )
         // [END android_identity_get_credential_request]
         runBlocking {
@@ -92,7 +108,8 @@ class PasskeyAndPasswordFunctions(
                 val response = credentialManager.prepareGetCredential(
                     GetCredentialRequest(
                         listOf(
-                            getPublicKeyCredentialOption,
+                            // Include all the sign-in options that your app supports
+                            getPublicKeyCredentialOption, 
                             getPasswordOption
                         )
                     )
@@ -101,12 +118,14 @@ class PasskeyAndPasswordFunctions(
             // [END android_identity_prepare_get_credential]
             // getCredential request without handling exception.
             // [START android_identity_launch_sign_in_flow_1]
+            // Use an activity-based context to avoid undefined system UI
+            // launching behavior.
+            val context = MutableContextWrapper(activityContext)
             coroutineScope {
                 try {
                     result = credentialManager.getCredential(
-                        // Use an activity-based context to avoid undefined system UI
-                        // launching behavior.
-                        context = activityContext,
+                        // Use MutableContextWrapper to avoid memory leak during configuration changes
+                        context = context,
                         request = credentialRequest
                     )
                     handleSignIn(result)
@@ -130,6 +149,47 @@ class PasskeyAndPasswordFunctions(
             // [END android_identity_handle_exceptions_no_credential]
         }
     }
+
+    fun signInWithPassword() {
+        // [START android_identity_password_get_request]
+        val getPasswordOption = GetPasswordOption()
+
+        val credentialRequest = GetCredentialRequest.Builder()
+            .addCredentialOption(getPasswordOption)
+            .build()
+        // [END android_identity_password_get_request]
+
+        runBlocking {
+            // [START android_identity_password_get_credential]
+            // Use an activity-based context to avoid undefined system UI
+            // launching behavior.
+            val context = MutableContextWrapper(activityContext)
+            coroutineScope {
+                try {
+                    val result = credentialManager.getCredential(
+                        // Use MutableContextWrapper to avoid memory leak during configuration changes
+                        context = context,
+                        request = credentialRequest
+                    )
+                    handlePasswordSignIn(result)
+                } catch (e: GetCredentialException) {
+                    // Handle failure
+                }
+            }
+            // [END android_identity_password_get_credential]
+        }
+    }
+
+    // [START android_identity_password_handle_sign_in]
+    fun handlePasswordSignIn(result: GetCredentialResponse) {
+        val credential = result.credential
+        if (credential is PasswordCredential) {
+            val username = credential.id
+            val password = credential.password
+            // Use id and password to send to your server to validate and authenticate
+        }
+    }
+    // [END android_identity_password_handle_sign_in]
 
     fun autofillImplementation(
         requestJson: String
@@ -230,25 +290,27 @@ class PasskeyAndPasswordFunctions(
 
     // [START android_identity_create_passkey]
     suspend fun createPasskey(requestJson: String, preferImmediatelyAvailableCredentials: Boolean) {
+        var isConditional: Boolean = false
         val createPublicKeyCredentialRequest = CreatePublicKeyCredentialRequest(
-            // Contains the request in JSON format. Uses the standard WebAuthn
-            // web JSON spec.
+            // Contains the request in JSON format.
             requestJson = requestJson,
-            // Defines whether you prefer to use only immediately available
-            // credentials, not hybrid credentials, to fulfill this request.
-            // This value is false by default.
+            // Defines whether you prefer to use only locally-available
+            // credentials or hybrid credentials.
             preferImmediatelyAvailableCredentials = preferImmediatelyAvailableCredentials,
+            // Automatically create a passkey if the user does not have one.
+            isConditional = isConditional
         )
 
-        // Execute CreateCredentialRequest asynchronously to register credentials
-        // for a user account. Handle success and failure cases with the result and
-        // exceptions, respectively.
+        // Execute createCredential asynchronously to register credentials
+        // for a user account.
+        // Use an activity-based context to avoid undefined system UI
+        // launching behavior.
+        val context = MutableContextWrapper(activityContext)
         coroutineScope {
             try {
                 val result = credentialManager.createCredential(
-                    // Use an activity-based context to avoid undefined system
-                    // UI launching behavior
-                    context = activityContext,
+                    // Use MutableContextWrapper to avoid memory leak during configuration changes
+                    context = context,
                     request = createPublicKeyCredentialRequest,
                 )
                 //  Handle passkey creation result
@@ -300,13 +362,15 @@ class PasskeyAndPasswordFunctions(
             CreatePasswordRequest(id = username, password = password)
 
         // Create credential and handle result.
+        // Use an activity-based context to avoid undefined system UI
+        // launching behavior.
+        val context = MutableContextWrapper(activityContext)
         coroutineScope {
             try {
                 val result =
                     credentialManager.createCredential(
-                        // Use an activity based context to avoid undefined
-                        // system UI launching behavior.
-                        activityContext,
+                        // Use MutableContextWrapper to avoid memory leak during configuration changes
+                        context = context,
                         createPasswordRequest
                     )
                 // Handle register password result
@@ -316,6 +380,58 @@ class PasskeyAndPasswordFunctions(
         }
     }
     // [END android_identity_register_password]
+
+    @Composable
+    private fun AutofillSaveSuppressionSignUp() {
+        val usernameState = rememberTextFieldState()
+        val passwordState = rememberTextFieldState()
+
+        // [START android_identity_autofill_save_suppression_compose]
+        val saveSuppressionHint = ContentType("saveSuppressionCredential")
+
+        TextField(
+            state = usernameState,
+            modifier = Modifier.contentType(ContentType.NewUsername + saveSuppressionHint),
+        )
+        SecureTextField(
+            state = passwordState,
+            modifier = Modifier.contentType(ContentType.NewPassword + saveSuppressionHint),
+        )
+        // [END android_identity_autofill_save_suppression_compose]
+    }
+
+    @Composable
+    private fun AutofillSaveSuppressionComposeSemantics() {
+        val passwordState = rememberTextFieldState()
+        val saveSuppressionHint = ContentType("saveSuppressionCredential")
+
+        SecureTextField(
+            state = passwordState,
+            // [START android_identity_autofill_save_suppression_compose_semantics]
+            modifier = Modifier.semantics {
+                contentType = ContentType.NewPassword + saveSuppressionHint
+            }
+            // [END android_identity_autofill_save_suppression_compose_semantics]
+        )
+    }
+
+    private fun configureAutofillSaveSuppression(
+        usernameEditText: EditText,
+        passwordEditText: EditText,
+    ) {
+        // [START android_identity_autofill_save_suppression_views]
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            usernameEditText.setAutofillHints(
+                HintConstants.AUTOFILL_HINT_NEW_USERNAME,
+                "saveSuppressionCredential",
+            )
+            passwordEditText.setAutofillHints(
+                HintConstants.AUTOFILL_HINT_NEW_PASSWORD,
+                "saveSuppressionCredential",
+            )
+        }
+        // [END android_identity_autofill_save_suppression_views]
+    }
 }
 
 sealed class ExampleCustomCredential {

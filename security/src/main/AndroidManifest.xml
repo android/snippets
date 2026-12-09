@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright 2026 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--[START android_security_custom_permission_manifest]-->
+    <permission
+        android:name="com.example.snippets.permission.INTERNAL_COMMUNICATION"
+        android:protectionLevel="signature" />
+    <!--[END android_security_custom_permission_manifest]-->
+    
+    <!--[START android_security_content_provider_read_write_manifest]-->
+    <permission
+        android:name="com.example.snippets.permission.READ_DATA"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="com.example.snippets.permission.WRITE_DATA"
+        android:protectionLevel="signature" />
+    <!--[END android_security_content_provider_read_write_manifest]-->
+
+    <permission
+        android:name="com.example.snippets.permission.RECEIVE_SECRET_UPDATE"
+        android:protectionLevel="signature" />
+
+    <!--[START android_security_custom_permission_signature_manifest]-->
+    <permission
+        android:name="com.example.snippets.permission.ACCESS_SECURE_API"
+        android:protectionLevel="signature" />
+    <!--[END android_security_custom_permission_signature_manifest]-->
+
+    <!--[START android_security_custom_permission_known_signer_manifest]-->
+    <permission
+        android:name="com.example.snippets.permission.PARTNER_API"
+        android:protectionLevel="signature|knownSigner"
+        android:knownCerts="@array/trusted_partner_certs" />
+    <!--[END android_security_custom_permission_known_signer_manifest]-->
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <application>
+        <!--[START android_security_custom_permission_activity_manifest]-->
+        <activity
+            android:name=".intents.InternalSharingActivity"
+            android:exported="true"
+            android:permission="com.example.snippets.permission.INTERNAL_COMMUNICATION">
+            <intent-filter>
+                <action android:name="com.example.snippets.ACTION_SHARE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!--[END android_security_custom_permission_activity_manifest]-->
+
+        <!--[START android_security_contentprovider_manifest]-->
+        <provider
+            android:name=".intents.SecureDataProvider"
+            android:authorities="com.example.snippets.provider"
+            android:exported="true"
+            android:readPermission="com.example.snippets.permission.READ_DATA"
+            android:writePermission="com.example.snippets.permission.WRITE_DATA"
+            android:grantUriPermissions="false" />
+        <!--[END android_security_contentprovider_manifest]-->
+
+        <activity
+            android:name=".permissions.RuntimePermissionsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".permissions.LocationPermissionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".permissions.MediaPickerActivity"
+            android:exported="false" />
+
+        <!--[START android_security_custom_permission_service_manifest]-->
+        <service
+            android:name=".permissions.SecureDataService"
+            android:exported="true"
+            android:permission="com.example.snippets.permission.ACCESS_SECURE_API">
+            <intent-filter>
+                <action android:name="com.example.snippets.ACTION_GET_DATA" />
+            </intent-filter>
+        </service>
+        <!--[END android_security_custom_permission_service_manifest]-->
+
+        <!--[START android_security_known_signer_service_manifest]-->
+        <service
+            android:name=".permissions.PartnerDataService"
+            android:exported="true"
+            android:permission="com.example.snippets.permission.PARTNER_API">
+            <intent-filter>
+                <action android:name="com.example.snippets.ACTION_GET_PARTNER_DATA" />
+            </intent-filter>
+        </service>
+        <!--[END android_security_known_signer_service_manifest]-->
+
+        <!--[START android_security_protected_broadcast_receiver_manifest]-->
+        <receiver
+            android:name=".permissions.ProtectedReceiver"
+            android:exported="true"
+            android:permission="com.example.snippets.permission.RECEIVE_SECRET_UPDATE">
+            <intent-filter>
+                <action android:name="com.example.snippets.permission.ACTION_SECRET_UPDATE" />
+            </intent-filter>
+        </receiver>
+        <!--[END android_security_protected_broadcast_receiver_manifest]-->
+
+        <service
+            android:name=".permissions.SecureBoundService"
+            android:exported="true"
+            android:permission="com.example.snippets.permission.READ_DATA">
+            <intent-filter>
+                <action android:name="com.example.snippets.ACTION_BIND_SECURE_SERVICE" />
+            </intent-filter>
+        </service>
+
+        <!--[START android_security_provider_read_write_manifest]-->
+        <provider
+            android:name=".permissions.SecureDataProvider"
+            android:authorities="com.example.snippets.partnerprovider"
+            android:exported="true"
+            android:readPermission="com.example.snippets.permission.READ_DATA"
+            android:writePermission="com.example.snippets.permission.WRITE_DATA"
+            android:grantUriPermissions="true">
+            <grant-uri-permission android:pathPrefix="/shared/" />
+        </provider>
+        <!--[END android_security_provider_read_write_manifest]-->
+    </application>
+
+</manifest>

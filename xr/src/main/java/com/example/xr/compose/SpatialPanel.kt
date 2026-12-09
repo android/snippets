@@ -45,7 +45,7 @@ private fun SpatialPanelExample() {
                 .height(824.dp)
                 .width(1400.dp)
                 .movable()
-                .resizable()
+                .resizable(),
         ) {
             SpatialPanelContent()
         }
@@ -81,9 +81,7 @@ private fun ContentInSpatialPanel() {
     if (LocalSpatialCapabilities.current.isSpatialUiEnabled) {
         Subspace {
             SpatialPanel(
-                SubspaceModifier
-                    .resizable(true)
-                    .movable(true)
+                modifier = SubspaceModifier.movable().resizable(),
             ) {
                 AppContent()
             }

@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 group = "com.example.validator"
 version = "1.0"
@@ -22,16 +23,18 @@ plugins {
     application
 }
 
-application {
-    mainClass.set("com.example.validator.Main")
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
 }
 
-sourceSets {
-    named("main") {
-        java {
-            srcDir("src/main/java")
-        }
-    }
+kotlin {
+    jvmToolchain(17)
+}
+application {
+    mainClass.set("com.example.validator.Main")
+
 }
 
 dependencies {

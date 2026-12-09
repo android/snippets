@@ -36,9 +36,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.xr.compose.spatial.ContentEdge
 import androidx.xr.compose.spatial.Orbiter
-import androidx.xr.compose.spatial.OrbiterOffsetType
+import androidx.xr.compose.spatial.OrbiterAlignment
+import androidx.xr.compose.spatial.OrbiterEdgeOffsetType
+import androidx.xr.compose.spatial.OrbiterPosition
 import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialPanel
 import androidx.xr.compose.subspace.SpatialRow
@@ -48,6 +49,7 @@ import androidx.xr.compose.subspace.layout.height
 import androidx.xr.compose.subspace.layout.movable
 import androidx.xr.compose.subspace.layout.resizable
 import androidx.xr.compose.subspace.layout.width
+import androidx.xr.compose.unit.DpVolumeOffset
 import com.example.xr.R
 
 @Composable
@@ -58,8 +60,8 @@ private fun OrbiterExampleSubspace() {
             SubspaceModifier
                 .height(824.dp)
                 .width(1400.dp)
-                .movable()
                 .resizable()
+                .movable(),
         ) {
             SpatialPanelContent()
             OrbiterExample()
@@ -72,9 +74,10 @@ private fun OrbiterExampleSubspace() {
 @Composable
 fun OrbiterExample() {
     Orbiter(
-        position = ContentEdge.Bottom,
-        offset = 96.dp,
-        alignment = Alignment.CenterHorizontally
+        position = OrbiterPosition.BottomCenter(
+            verticalEdgeAlignment = OrbiterPosition.EdgeAlignment.Outside,
+            offset = DpVolumeOffset(y = 96.dp)
+        ),
     ) {
         Surface(Modifier.clip(CircleShape)) {
             Row(
@@ -102,9 +105,10 @@ fun OrbiterAnchoringExample() {
     Subspace {
         SpatialRow {
             Orbiter(
-                position = ContentEdge.Top,
-                offset = 8.dp,
-                offsetType = OrbiterOffsetType.InnerEdge,
+                position = OrbiterPosition.TopCenter(
+                    verticalEdgeAlignment = OrbiterPosition.EdgeAlignment.Outside,
+                    offset = DpVolumeOffset(y = 8.dp)
+                ),
                 shape = SpatialRoundedCornerShape(size = CornerSize(50))
             ) {
                 Text(
@@ -151,9 +155,10 @@ private fun Ui2DToOribiter() {
 
     // New XR differentiated approach
     Orbiter(
-        position = ContentEdge.Start,
-        offset = dimensionResource(R.dimen.start_orbiter_padding),
-        alignment = Alignment.Top
+        position = OrbiterPosition.TopStart(
+            horizontalEdgeAlignment = OrbiterPosition.EdgeAlignment.Outside,
+            offset = DpVolumeOffset(x = dimensionResource(R.dimen.start_orbiter_padding))
+        )
     ) {
         NavigationRail()
     }
