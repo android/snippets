@@ -64,6 +64,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.Serializable
 
 @Composable
 fun AppBarExamples(
@@ -408,6 +413,25 @@ fun TopBarNavigationExample(
     }
 }
 // [END android_compose_components_navigation]
+
+@Composable
+private fun TopBarNavigationNavDisplay() {
+    // [START android_compose_components_navigation_navdisplay]
+    val backStack = rememberNavBackStack(Home)
+
+    NavDisplay(
+        backStack = backStack,
+        entryProvider = entryProvider {
+            entry<TopBarNavigation> {
+                TopBarNavigationExample(
+                    navigateBack = { backStack.removeLastOrNull() }
+                )
+            }
+            // Other destinations...
+        }
+    )
+    // [END android_compose_components_navigation_navdisplay]
+}
 
 @Composable
 fun ScrollContent(innerPadding: PaddingValues) {
@@ -845,3 +869,9 @@ fun FlexibleBottomAppBarSample() {
 private fun FlexibleBottomAppBarSamplePreview() {
     FlexibleBottomAppBarSample()
 }
+
+@Serializable
+private data object Home : NavKey
+
+@Serializable
+private data object TopBarNavigation : NavKey
