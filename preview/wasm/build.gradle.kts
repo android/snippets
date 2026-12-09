@@ -51,7 +51,7 @@ val pullSnippets by tasks.registering(Sync::class) {
     val snippetsRoot = "${rootProject.projectDir}/compose/snippets/src/main/java/com/example/compose/snippets"
     from("$snippetsRoot/components") {
         include("*.kt")
-        exclude("ComponentsScreen.kt", "Snackbar.kt")
+        exclude("ComponentsScreen.kt", "Snackbar.kt", "AppBarNavigation.kt")
         into("com/example/compose/snippets/components")
     }
     from("$snippetsRoot/animations") {
