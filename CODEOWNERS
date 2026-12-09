@@ -1,21 +1,23 @@
 /*                                                                                  @android/devrel-snippets
 /ai/                                                                                @android/devrel-ai
+# /backgroundwork/                                                                    @android/
 # /bluetoothle/                                                                       @android/
-/camerax/                                                                           @android/devrel-camera-media
+/camera/                                                                            @android/devrel-camera-media
 /cars/                                                                              @android/devrel-car
 /compose/                                                                           @android/devrel-compose
 /compose/snippets/src/main/java/com/example/compose/snippets/adaptivelayouts/       @android/devrel-adaptive-apps
 # /contacts/                                                                          @android/
-# /datastore/                                                                         @android/
+/datastorage/src/**/com/example/snippets/room/                                      @android/eng-android-architecture
 # /healthconnect/                                                                     @android/
 /identity/                                                                          @android/devrel-identity
+/ink/                                                                               @android/devrel-adaptive-apps
 /installprompt/                                                                     @android/devrel-wear
 # /kmp/                                                                               @android/
 # /kotlin/                                                                            @android/
 /misc/                                                                              @android/devrel-snippets
 /security/                                                                          @android/devrel-security
 /playbilling/                                                                       @android/devrel-play-billing
-/room/                                                                              @android/eng-android-architecture
+/preview/                                                                           @android/devrel-compose
 # /telecom/                                                                           @android/
 /tv/                                                                                @android/devrel-tv
 # /views/                                                                             @android/
@@ -25,3 +27,4 @@
 /wearcompanion/                                                                     @android/devrel-wear
 /xr/                                                                                @android/devrel-xr
 /gradle/libs.versions.toml                                                          
+/gradle.properties

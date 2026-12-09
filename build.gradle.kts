@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.kotlin.parcelize) apply false
     alias(libs.plugins.compose.compiler) apply false
+    alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
@@ -18,8 +19,10 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
 }
 
+val spotlessPluginId = libs.plugins.spotless.get().pluginId
+
 allprojects {
-    apply(plugin = "com.diffplug.spotless")
+    apply(plugin = spotlessPluginId)
     extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
         kotlin {
             target("**/*.kt")
