@@ -48,7 +48,7 @@ import com.facebook.imagepipeline.core.ImagePipelineConfig
 import com.facebook.imagepipeline.request.ImageRequestBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
 
 // [START android_perf_bitmap_lottie_trim]
@@ -197,9 +197,20 @@ class PreviewTeardownHelper(
     private val controller: BitmapPreviewController,
 ) {
     fun onClose() {
-        uiScope.launch {
+        // Run synchronous teardown before canceling the scope so cleanup
+        // never depends on a newly launched coroutine starting first.
+        controller.unbindAndClear()
+        uiScope.cancel()
+    }
+
+    suspend fun runWithSafeCleanup(work: suspend () -> Unit) {
+        try {
+            work()
+        } finally {
+            // Use NonCancellable only inside an already-running coroutine
+            // for suspending cleanup that must complete on cancellation.
             withContext(NonCancellable) {
-                controller.unbindAndClear()
+                controller.flushPendingResources()
             }
         }
     }
@@ -209,5 +220,7 @@ class PreviewTeardownHelper(
 data class FeedImageItem(val id: String, val type: String, val imageUrl: String)
 
 interface BitmapPreviewController {
-    suspend fun unbindAndClear()
+    fun unbindAndClear()
+
+    suspend fun flushPendingResources()
 }
