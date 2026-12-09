@@ -179,6 +179,7 @@ private object MapsSdkViewSnippet {
     class MapsSdkSurfaceCallback(
         private val session: Session
     ) : SurfaceCallback, DefaultLifecycleObserver {
+        // [START_EXCLUDE]
         private val carContext: CarContext
             get() = session.carContext
         private var virtualDisplay: VirtualDisplay? = null
@@ -188,6 +189,7 @@ private object MapsSdkViewSnippet {
         private var surfaceWidth: Int = 0
         private var surfaceHeight: Int = 0
         private var visibleArea: Rect? = null
+        // [END_EXCLUDE]
 
         init {
             session.lifecycle.addObserver(this)
@@ -199,6 +201,8 @@ private object MapsSdkViewSnippet {
             carContext.getCarService(AppManager::class.java).setSurfaceCallback(this)
         }
 
+        // Forward onStart, onResume, onPause, and onStop to mapView
+        // [START_EXCLUDE]
         override fun onStart(owner: LifecycleOwner) {
             mapView?.onStart()
         }
@@ -214,6 +218,7 @@ private object MapsSdkViewSnippet {
         override fun onStop(owner: LifecycleOwner) {
             mapView?.onStop()
         }
+        // [END_EXCLUDE]
 
         override fun onDestroy(owner: LifecycleOwner) {
             tearDownSurface()
@@ -221,62 +226,33 @@ private object MapsSdkViewSnippet {
         }
 
         override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
-            val surface = surfaceContainer.surface ?: return
-            if (surfaceContainer.width == 0 ||
-                surfaceContainer.height == 0 ||
-                surfaceContainer.dpi == 0
-            ) {
-                surface.release()
-                return
-            }
+            val display = createVirtualDisplay(surfaceContainer) ?: return
 
-            // Release any prior VirtualDisplay when size or DPI changes without onSurfaceDestroyed.
-            tearDownSurface()
-            surfaceWidth = surfaceContainer.width
-            surfaceHeight = surfaceContainer.height
-
-            val displayManager = carContext.getSystemService(DisplayManager::class.java)
-            val display = displayManager.createVirtualDisplay(
-                VIRTUAL_DISPLAY_NAME,
-                surfaceContainer.width,
-                surfaceContainer.height,
-                surfaceContainer.dpi,
-                surface,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
-            )
-            if (display == null) {
-                surface.release()
-                return
-            }
-            virtualDisplay = display
-
-            val presentationWindow = Presentation(carContext, display.display)
-            val newMapView = MapView(presentationWindow.context, GoogleMapOptions()).apply {
-                onCreate(null)
-                if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                    onStart()
+            presentation = Presentation(carContext, display.display).apply {
+                setContentView(
+                    MapView(context, GoogleMapOptions()).apply {
+                        onCreate(null)
+                        if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                            onStart()
+                        }
+                        if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                            onResume()
+                        }
+                    }.also { mapView = it }
+                )
+                show()
+                mapView?.getMapAsync { map ->
+                    if (!isShowing) return@getMapAsync
+                    googleMap = map
+                    map.uiSettings.apply {
+                        isMapToolbarEnabled = false
+                        isZoomControlsEnabled = false
+                        isCompassEnabled = false
+                        isMyLocationButtonEnabled = false
+                    }
+                    updateDarkMode()
+                    applyVisibleAreaPadding()
                 }
-                if (session.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                    onResume()
-                }
-            }
-            mapView = newMapView
-
-            presentationWindow.setContentView(newMapView)
-            presentationWindow.show()
-            presentation = presentationWindow
-
-            newMapView.getMapAsync { map ->
-                if (mapView !== newMapView) return@getMapAsync
-                googleMap = map
-                map.uiSettings.apply {
-                    isMapToolbarEnabled = false
-                    isZoomControlsEnabled = false
-                    isCompassEnabled = false
-                    isMyLocationButtonEnabled = false
-                }
-                updateDarkMode()
-                applyVisibleAreaPadding()
             }
         }
 
@@ -286,9 +262,7 @@ private object MapsSdkViewSnippet {
             applyVisibleAreaPadding()
         }
 
-        override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
-            tearDownSurface()
-        }
+        override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) = tearDownSurface()
 
         override fun onScroll(distanceX: Float, distanceY: Float) {
             googleMap?.moveCamera(CameraUpdateFactory.scrollBy(distanceX, distanceY))
@@ -307,11 +281,43 @@ private object MapsSdkViewSnippet {
         }
 
         fun updateDarkMode() {
-            googleMap?.mapColorScheme = if (carContext.isDarkMode) {
-                MapColorScheme.DARK
-            } else {
-                MapColorScheme.LIGHT
+            googleMap?.mapColorScheme =
+                if (carContext.isDarkMode) MapColorScheme.DARK else MapColorScheme.LIGHT
+        }
+
+        // [START_EXCLUDE]
+        private fun createVirtualDisplay(surfaceContainer: SurfaceContainer): VirtualDisplay? {
+            val surface = surfaceContainer.surface ?: return null
+            if (surfaceContainer.width == 0 ||
+                surfaceContainer.height == 0 ||
+                surfaceContainer.dpi == 0
+            ) {
+                surface.release()
+                return null
             }
+
+            // Release any prior VirtualDisplay when size or DPI changes without onSurfaceDestroyed.
+            tearDownSurface()
+
+            return carContext
+                .getSystemService(DisplayManager::class.java)
+                .createVirtualDisplay(
+                    VIRTUAL_DISPLAY_NAME,
+                    surfaceContainer.width,
+                    surfaceContainer.height,
+                    surfaceContainer.dpi,
+                    surface,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
+                )
+                ?.also {
+                    virtualDisplay = it
+                    surfaceWidth = surfaceContainer.width
+                    surfaceHeight = surfaceContainer.height
+                }
+                ?: run {
+                    surface.release()
+                    null
+                }
         }
 
         private fun applyVisibleAreaPadding() {
@@ -346,19 +352,18 @@ private object MapsSdkViewSnippet {
             surfaceHeight = 0
             visibleArea = null
         }
-
-        companion object {
-            private const val VIRTUAL_DISPLAY_NAME = "CarMapVirtualDisplay"
-        }
+        // [END_EXCLUDE]
     }
     // [END android_cars_apps_library_draw_maps_maps_sdk_view]
 }
 
+abstract class CarMapSession : Session(), SavedStateRegistryOwner
+
 // [START android_cars_apps_library_draw_maps_maps_sdk_compose]
-class MapsSdkComposeSurfaceCallback<T>(
-    private val session: T
-) : SurfaceCallback, DefaultLifecycleObserver
-    where T : Session, T : SavedStateRegistryOwner {
+class MapsSdkComposeSurfaceCallback(
+    private val session: CarMapSession
+) : SurfaceCallback, DefaultLifecycleObserver {
+    // [START_EXCLUDE]
     private val carContext: CarContext
         get() = session.carContext
     private var virtualDisplay: VirtualDisplay? = null
@@ -369,6 +374,7 @@ class MapsSdkComposeSurfaceCallback<T>(
     private var surfaceHeight by mutableIntStateOf(0)
     private var visibleArea by mutableStateOf<Rect?>(null)
     private var isDarkMode by mutableStateOf(false)
+    // [END_EXCLUDE]
 
     init {
         session.lifecycle.addObserver(this)
@@ -381,84 +387,29 @@ class MapsSdkComposeSurfaceCallback<T>(
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(this)
     }
 
-    override fun onDestroy(owner: LifecycleOwner) {
-        tearDownSurface()
-        session.lifecycle.removeObserver(this)
-    }
-
     override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
-        val surface = surfaceContainer.surface ?: return
-        if (surfaceContainer.width == 0 ||
-            surfaceContainer.height == 0 ||
-            surfaceContainer.dpi == 0
-        ) {
-            surface.release()
-            return
-        }
-
-        tearDownSurface()
-        surfaceWidth = surfaceContainer.width
-        surfaceHeight = surfaceContainer.height
+        val display = createVirtualDisplay(surfaceContainer) ?: return
         isDarkMode = carContext.isDarkMode
+        val cameraState = CameraPositionState().also { cameraPositionState = it }
 
-        val display = carContext
-            .getSystemService(DisplayManager::class.java)
-            .createVirtualDisplay(
-                VIRTUAL_DISPLAY_NAME,
-                surfaceContainer.width,
-                surfaceContainer.height,
-                surfaceContainer.dpi,
-                surface,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
-            )
-        if (display == null) {
-            surface.release()
-            return
-        }
-        virtualDisplay = display
-
-        val cameraState = CameraPositionState()
-        cameraPositionState = cameraState
-
-        val presentationWindow = Presentation(carContext, display.display)
-        val view = ComposeView(presentationWindow.context).apply {
-            setViewTreeLifecycleOwner(session)
-            setViewTreeSavedStateRegistryOwner(session)
-            setContent {
-                CarMapContent(cameraPositionState = cameraState)
+        presentation = Presentation(carContext, display.display).apply {
+            window?.decorView?.apply {
+                setViewTreeLifecycleOwner(session)
+                setViewTreeSavedStateRegistryOwner(session)
             }
+            setContentView(
+                ComposeView(context).apply {
+                    setViewTreeLifecycleOwner(session)
+                    setViewTreeSavedStateRegistryOwner(session)
+                    setContent { CarMapContent(cameraState) }
+                }.also { composeView = it }
+            )
+            show()
         }
-        composeView = view
-
-        presentationWindow.window?.decorView?.let { decorView ->
-            decorView.setViewTreeLifecycleOwner(session)
-            decorView.setViewTreeSavedStateRegistryOwner(session)
-        }
-        presentationWindow.setContentView(view)
-        presentationWindow.show()
-        presentation = presentationWindow
     }
 
     @Composable
     private fun CarMapContent(cameraPositionState: CameraPositionState) {
-        val density = LocalDensity.current
-        val rect = visibleArea
-        val width = surfaceWidth
-        val height = surfaceHeight
-        val contentPadding = remember(rect, width, height, density) {
-            if (rect == null || rect.isEmpty || width == 0 || height == 0) {
-                PaddingValues(0.dp)
-            } else {
-                with(density) {
-                    PaddingValues.Absolute(
-                        left = rect.left.coerceAtLeast(0).toDp(),
-                        top = rect.top.coerceAtLeast(0).toDp(),
-                        right = (width - rect.right).coerceAtLeast(0).toDp(),
-                        bottom = (height - rect.bottom).coerceAtLeast(0).toDp()
-                    )
-                }
-            }
-        }
         val uiSettings = remember {
             MapUiSettings(
                 mapToolbarEnabled = false,
@@ -472,7 +423,7 @@ class MapsSdkComposeSurfaceCallback<T>(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
             uiSettings = uiSettings,
-            contentPadding = contentPadding,
+            contentPadding = rememberVisibleAreaPadding(),
             mapColorScheme = if (isDarkMode) {
                 ComposeMapColorScheme.DARK
             } else {
@@ -481,20 +432,29 @@ class MapsSdkComposeSurfaceCallback<T>(
         )
     }
 
+    override fun onScroll(distanceX: Float, distanceY: Float) {
+        cameraPositionState
+            ?.takeIf { it.projection != null }
+            ?.move(CameraUpdateFactory.scrollBy(distanceX, distanceY))
+    }
+
+    fun updateDarkMode() {
+        isDarkMode = carContext.isDarkMode
+    }
+
+    // Handle onDestroy, onVisibleAreaChanged, onSurfaceDestroyed, onScale, and teardown
+    // [START_EXCLUDE]
+    override fun onDestroy(owner: LifecycleOwner) {
+        tearDownSurface()
+        session.lifecycle.removeObserver(this)
+    }
+
     override fun onVisibleAreaChanged(visibleArea: Rect) {
         if (visibleArea.isEmpty) return
         this.visibleArea = visibleArea
     }
 
-    override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
-        tearDownSurface()
-    }
-
-    override fun onScroll(distanceX: Float, distanceY: Float) {
-        val cameraState = cameraPositionState ?: return
-        if (cameraState.projection == null) return
-        cameraState.move(CameraUpdateFactory.scrollBy(distanceX, distanceY))
-    }
+    override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) = tearDownSurface()
 
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         val cameraState = cameraPositionState ?: return
@@ -508,8 +468,59 @@ class MapsSdkComposeSurfaceCallback<T>(
         cameraState.move(update)
     }
 
-    fun updateDarkMode() {
-        isDarkMode = carContext.isDarkMode
+    @Composable
+    private fun rememberVisibleAreaPadding(): PaddingValues {
+        val density = LocalDensity.current
+        val rect = visibleArea
+        val width = surfaceWidth
+        val height = surfaceHeight
+        return remember(rect, width, height, density) {
+            if (rect == null || rect.isEmpty || width == 0 || height == 0) {
+                PaddingValues(0.dp)
+            } else {
+                with(density) {
+                    PaddingValues.Absolute(
+                        left = rect.left.coerceAtLeast(0).toDp(),
+                        top = rect.top.coerceAtLeast(0).toDp(),
+                        right = (width - rect.right).coerceAtLeast(0).toDp(),
+                        bottom = (height - rect.bottom).coerceAtLeast(0).toDp()
+                    )
+                }
+            }
+        }
+    }
+
+    private fun createVirtualDisplay(surfaceContainer: SurfaceContainer): VirtualDisplay? {
+        val surface = surfaceContainer.surface ?: return null
+        if (surfaceContainer.width == 0 ||
+            surfaceContainer.height == 0 ||
+            surfaceContainer.dpi == 0
+        ) {
+            surface.release()
+            return null
+        }
+
+        tearDownSurface()
+
+        return carContext
+            .getSystemService(DisplayManager::class.java)
+            .createVirtualDisplay(
+                VIRTUAL_DISPLAY_NAME,
+                surfaceContainer.width,
+                surfaceContainer.height,
+                surfaceContainer.dpi,
+                surface,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
+            )
+            ?.also {
+                virtualDisplay = it
+                surfaceWidth = surfaceContainer.width
+                surfaceHeight = surfaceContainer.height
+            }
+            ?: run {
+                surface.release()
+                null
+            }
     }
 
     private fun tearDownSurface() {
@@ -524,10 +535,7 @@ class MapsSdkComposeSurfaceCallback<T>(
         surfaceHeight = 0
         visibleArea = null
     }
-
-    companion object {
-        private const val VIRTUAL_DISPLAY_NAME = "CarMapVirtualDisplay"
-    }
+    // [END_EXCLUDE]
 }
 // [END android_cars_apps_library_draw_maps_maps_sdk_compose]
 
