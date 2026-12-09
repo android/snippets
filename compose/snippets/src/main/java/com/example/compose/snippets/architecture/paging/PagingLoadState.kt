@@ -25,9 +25,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +44,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 
@@ -205,6 +209,33 @@ private object PagingLoadStateSnippets {
                     }
             }
             // [END android_architecture_paging_load_state_scroll_top]
+        }
+
+        @Composable
+        fun ErrorSnackbarExample(pagingItems: LazyPagingItems<User>) {
+            // [START android_architecture_paging_load_state_error_snackbar]
+            val snackbarHostState = remember { SnackbarHostState() }
+
+            // Key on pagingItems rather than loadState so state updates do not restart the
+            // coroutine and reset distinctUntilChangedBy.
+            LaunchedEffect(pagingItems) {
+                snapshotFlow { pagingItems.loadState }
+                    // Ignore prepend and append updates so scrolling does not re-trigger the
+                    // refresh error Snackbar.
+                    .distinctUntilChangedBy { it.refresh }
+                    .filter { it.refresh is LoadState.Error }
+                    .collect { loadState ->
+                        val error = (loadState.refresh as LoadState.Error).error
+                        val result = snackbarHostState.showSnackbar(
+                            message = "Data failed to load: ${error.localizedMessage ?: "Unknown error"}",
+                            actionLabel = "Retry"
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            pagingItems.retry()
+                        }
+                    }
+            }
+            // [END android_architecture_paging_load_state_error_snackbar]
         }
     }
 }
