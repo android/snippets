@@ -39,20 +39,18 @@ import androidx.core.view.ViewCompat
 fun PrivacyIndicatorAwareScreen(modifier: Modifier = Modifier) {
     val view = LocalView.current
     val configuration = LocalConfiguration.current
-    var indicatorBounds by remember { mutableStateOf(IntRect.Zero) }
+    fun readBounds(): IntRect =
+        ViewCompat.getRootWindowInsets(view)
+            ?.privacyIndicatorBounds
+            ?.toComposeIntRect()
+            ?: IntRect.Zero
+
+    var indicatorBounds by remember(view, configuration) { mutableStateOf(readBounds()) }
 
     DisposableEffect(view, configuration) {
-        fun updateBounds() {
-            indicatorBounds =
-                ViewCompat.getRootWindowInsets(view)
-                    ?.privacyIndicatorBounds
-                    ?.toComposeIntRect()
-                    ?: IntRect.Zero
-        }
-
-        updateBounds()
+        indicatorBounds = readBounds()
         val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            updateBounds()
+            indicatorBounds = readBounds()
         }
         view.addOnLayoutChangeListener(listener)
 
