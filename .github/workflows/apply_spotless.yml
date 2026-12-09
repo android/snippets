@@ -39,7 +39,7 @@ jobs:
         fetch-depth: 0
 
     - name: set up Java 17
-      uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
       with:
         distribution: 'zulu'
         java-version: '17'
@@ -51,6 +51,6 @@ jobs:
       run: ./gradlew spotlessApply --stacktrace
 
     - name: Auto-commit if spotlessApply has changes
-      uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7
+      uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7
       with:
         commit_message: Apply Spotless
