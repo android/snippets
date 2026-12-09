@@ -16,8 +16,6 @@
 
 package com.example.snippets.security.privacy
 
-import android.graphics.Rect
-import android.os.Build
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,22 +27,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toComposeIntRect
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntRect
+import androidx.core.view.ViewCompat
 
 // [START android_security_privacy_indicator_bounds]
 @Composable
 fun PrivacyIndicatorAwareScreen(modifier: Modifier = Modifier) {
     val view = LocalView.current
-    var indicatorBounds by remember { mutableStateOf(Rect()) }
+    val configuration = LocalConfiguration.current
+    var indicatorBounds by remember { mutableStateOf(IntRect.Zero) }
 
-    DisposableEffect(view) {
+    DisposableEffect(view, configuration) {
         fun updateBounds() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                view.rootWindowInsets?.getPrivacyIndicatorBounds()?.let { bounds ->
-                    indicatorBounds = bounds
-                }
-            }
+            indicatorBounds =
+                ViewCompat.getRootWindowInsets(view)
+                    ?.privacyIndicatorBounds
+                    ?.toComposeIntRect()
+                    ?: IntRect.Zero
         }
 
         updateBounds()
@@ -58,11 +61,15 @@ fun PrivacyIndicatorAwareScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    val topPadding = with(LocalDensity.current) { indicatorBounds.bottom.toDp() }
+    // Use indicatorBounds (in window coordinates) to avoid placing interactive
+    // controls where the privacy indicator can appear (for example, in the top corner).
+    val topInset = with(LocalDensity.current) {
+        indicatorBounds.bottom.coerceAtLeast(0).toDp()
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(top = topPadding)
+            .padding(top = topInset)
     ) {
         // Place UI elements that shouldn't overlap with privacy indicators.
     }
