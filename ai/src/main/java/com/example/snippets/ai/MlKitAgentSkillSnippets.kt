@@ -17,6 +17,7 @@
 package com.example.snippets.ai
 
 import android.content.Context
+import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionAccessLevel
 import androidx.appfunctions.AppFunctionDeclaration
 import androidx.appfunctions.AppFunctionSerializable
@@ -159,6 +160,7 @@ private object AgentEventsSnippet {
 @AppFunctionSerializable(isDescribedByKDoc = true)
 data class CalendarEvents(val date: String, val events: List<String>)
 
+@RequiresApi(36)
 @AppFunctionServiceEntryPoint(
     serviceName = "CalendarAppFunctionService",
     appFunctionXmlFileName = "calendar_app_functions",
@@ -393,6 +395,7 @@ private suspend fun programmaticDiscoverRefSnippet() {
 }
 
 // [START android_mlkit_agent_tools_access_level_self]
+@RequiresApi(36)
 @AppFunctionServiceEntryPoint(
     serviceName = "SecureAccountAppFunctionService",
     appFunctionXmlFileName = "secure_account_app_functions",
