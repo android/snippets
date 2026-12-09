@@ -90,13 +90,14 @@ private fun Consuming() {
     Box(
         // [START android_compose_touchinput_pointerinput_consuming]
         Modifier.pointerInput(Unit) {
-
             awaitEachGesture {
-                while (true) {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                down.consume()
+                do {
                     val event = awaitPointerEvent()
                     // consume all changes
                     event.changes.forEach { it.consume() }
-                }
+                } while (event.changes.any { it.pressed })
             }
         }
         // [END android_compose_touchinput_pointerinput_consuming]
@@ -109,14 +110,20 @@ private fun CheckConsumption() {
         // [START android_compose_touchinput_pointerinput_check_consumption]
         Modifier.pointerInput(Unit) {
             awaitEachGesture {
-                while (true) {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (down.isConsumed) {
+                    // A pointer is consumed by another gesture handler
+                } else {
+                    // Handle unconsumed down event
+                }
+                do {
                     val event = awaitPointerEvent()
                     if (event.changes.any { it.isConsumed }) {
                         // A pointer is consumed by another gesture handler
                     } else {
                         // Handle unconsumed event
                     }
-                }
+                } while (event.changes.any { it.pressed })
             }
         }
         // [END android_compose_touchinput_pointerinput_check_consumption]
