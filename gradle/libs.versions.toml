@@ -9,6 +9,9 @@ androidx-appfunctions = "1.1.0-alpha01"
 androidx-autofill = "1.3.0"
 androidx-benchmark-macro = "1.3.4"
 androidx-cameraX = "1.6.2"
+# CameraX 1.7.0 for the :camera snippets, which show APIs added in 1.7.0. :xr stays on
+# androidx-cameraX because 1.7.0 deprecates APIs its snippets use.
+androidx-cameraX-latest = "1.7.0"
 androidx-car = "1.7.0"
 androidx-compose-bom = "2026.12.00"
 # Compose 1.13.0-rc01 and material3 1.5.0-rc01, for the snippets that DAC previews.
@@ -193,6 +196,16 @@ androidx-camera-mlkit-vision = { module = "androidx.camera:camera-mlkit-vision",
 androidx-camera-video = { module = "androidx.camera:camera-video", version.ref = "androidx-cameraX" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "androidx-cameraX" }
 androidx-camera-viewfinder-compose = { module = "androidx.camera.viewfinder:viewfinder-compose", version.ref = "androidx-cameraX" }
+androidx-camera-latest-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-core = { module = "androidx.camera:camera-core", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-effects = { module = "androidx.camera:camera-effects", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-extensions = { module = "androidx.camera:camera-extensions", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-mlkit-vision = { module = "androidx.camera:camera-mlkit-vision", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-video = { module = "androidx.camera:camera-video", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-view = { module = "androidx.camera:camera-view", version.ref = "androidx-cameraX-latest" }
+androidx-camera-latest-viewfinder-compose = { module = "androidx.camera.viewfinder:viewfinder-compose", version.ref = "androidx-cameraX-latest" }
 androidx-car = { module = "androidx.car.app:app", version.ref = "androidx-car" }
 androidx-compose-animation-graphics = { module = "androidx.compose.animation:animation-graphics" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "androidx-compose-bom" }
