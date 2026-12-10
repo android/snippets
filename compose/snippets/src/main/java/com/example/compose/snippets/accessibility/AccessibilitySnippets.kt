@@ -34,11 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -92,6 +87,9 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
+import com.example.compose.snippets.icons.AccountCircleFilled
+import com.example.compose.snippets.icons.ShareFilled
 
 @Preview
 // [START android_compose_accessibility_checkbox_expanded_touch_target]
@@ -227,7 +225,7 @@ private fun LowLevelClickLabel(openArticle: () -> Boolean) {
 private fun ShareButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
-            imageVector = Icons.Filled.Share,
+            imageVector = ShareFilled,
             contentDescription = stringResource(R.string.label_share)
         )
     }
@@ -265,7 +263,7 @@ private fun PostMetadata(metadata: Metadata) {
     // Merge elements below for accessibility purposes
     Row(modifier = Modifier.semantics(mergeDescendants = true) {}) {
         Image(
-            imageVector = Icons.Filled.AccountCircle,
+            imageVector = AccountCircleFilled,
             contentDescription = null // decorative
         )
         Column {
@@ -451,7 +449,7 @@ private object ClockFaceAfter {
 fun FloatingBox() {
     Box(modifier = Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }) {
         FloatingActionButton(onClick = {}) {
-            Icon(imageVector = Icons.Default.Add, contentDescription = "fab icon")
+            Icon(imageVector = AppIcons.Add, contentDescription = "fab icon")
         }
     }
 }
@@ -775,7 +773,7 @@ fun FavoriteToggle() {
             },
     ) {
         Icon(
-            imageVector = Icons.Default.Favorite,
+            imageVector = AppIcons.FavoriteFilled,
             contentDescription = null // not needed here
 
         )

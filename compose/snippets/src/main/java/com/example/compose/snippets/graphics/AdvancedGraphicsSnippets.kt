@@ -35,8 +35,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -64,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.startActivity
 import com.example.compose.snippets.R
+import com.example.compose.snippets.icons.ShareFilled
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import java.io.File
@@ -167,7 +166,7 @@ fun BitmapFromComposableFullSnippet() {
             FloatingActionButton(onClick = {
                 shareBitmapFromComposable()
             }) {
-                Icon(Icons.Default.Share, "share")
+                Icon(ShareFilled, "share")
             }
         }
     ) { padding ->

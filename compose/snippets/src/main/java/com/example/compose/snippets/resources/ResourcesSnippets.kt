@@ -25,8 +25,6 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -50,6 +48,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.os.ConfigurationCompat
 import com.example.compose.snippets.R
+import com.example.compose.snippets.icons.MenuRounded
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -156,7 +155,7 @@ fun AnimatedVectorDrawables() {
 @Composable
 fun Icons() {
     // [START android_compose_resources_icons]
-    Icon(Icons.Rounded.Menu, contentDescription = "Localized description")
+    Icon(MenuRounded, contentDescription = "Localized description")
     // [END android_compose_resources_icons]
 }
 

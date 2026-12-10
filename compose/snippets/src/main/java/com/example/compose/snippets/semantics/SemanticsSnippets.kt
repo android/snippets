@@ -20,8 +20,6 @@ package com.example.compose.snippets.semantics
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.compose.snippets.components.AppIcons
 
 @Preview
 @Composable
@@ -38,7 +37,7 @@ private fun Merging() {
     // [START android_compose_semantics_merging]
     Button(onClick = { /*TODO*/ }) {
         Icon(
-            imageVector = Icons.Filled.Favorite,
+            imageVector = AppIcons.FavoriteFilled,
             contentDescription = null
         )
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))

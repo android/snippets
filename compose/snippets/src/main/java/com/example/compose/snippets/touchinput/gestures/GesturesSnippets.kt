@@ -63,12 +63,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.FractionalThreshold
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Leaderboard
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.rememberSwipeableState
 import androidx.compose.material.swipeable
 import androidx.compose.material3.Button
@@ -126,6 +120,9 @@ import androidx.recyclerview.widget.RecyclerView.Adapter
 import androidx.recyclerview.widget.RecyclerView.VERTICAL
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
+import com.example.compose.snippets.icons.BedtimeFilled
+import com.example.compose.snippets.icons.LeaderboardFilled
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -821,25 +818,25 @@ fun HomeScreenDrawer(
     ) {
         Spacer(modifier = Modifier.height(16.dp))
         DrawerItem(
-            icon = Icons.Default.Home,
+            icon = AppIcons.HomeFilled,
             label = "Home",
             selected = selectedScreen == ScreenState.Home,
             onClick = { onScreenSelected(ScreenState.Home) }
         )
         DrawerItem(
-            icon = Icons.Default.Bedtime,
+            icon = BedtimeFilled,
             label = "Sleep",
             selected = selectedScreen == ScreenState.Sleep,
             onClick = { onScreenSelected(ScreenState.Sleep) }
         )
         DrawerItem(
-            icon = Icons.Default.Leaderboard,
+            icon = LeaderboardFilled,
             label = "Leaderboard",
             selected = selectedScreen == ScreenState.Leaderboard,
             onClick = { onScreenSelected(ScreenState.Leaderboard) }
         )
         DrawerItem(
-            icon = Icons.Default.Settings,
+            icon = AppIcons.SettingsFilled,
             label = "Settings",
             selected = selectedScreen == ScreenState.Settings,
             onClick = { onScreenSelected(ScreenState.Settings) }
@@ -904,7 +901,7 @@ fun ScreenContents(
             ) {
                 IconButton(onClick = onDrawerClicked) {
                     Icon(
-                        imageVector = Icons.Default.Menu,
+                        imageVector = AppIcons.Menu,
                         contentDescription = "Toggle Drawer"
                     )
                 }

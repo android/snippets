@@ -44,8 +44,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.ripple
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -78,6 +76,7 @@ import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.compose.snippets.icons.ShoppingCartFilled
 import kotlin.math.abs
 import kotlin.math.sign
 import kotlinx.coroutines.Job
@@ -303,7 +302,7 @@ fun PressIconButtonUsage() {
 // [START android_compose_interactions_press_icon_button_usage]
     PressIconButton(
         onClick = {},
-        icon = { Icon(Icons.Filled.ShoppingCart, contentDescription = null) },
+        icon = { Icon(ShoppingCartFilled, contentDescription = null) },
         text = { Text("Add to cart") }
     )
 // [END android_compose_interactions_press_icon_button_usage]
@@ -427,7 +426,7 @@ fun ScaleButton(
 fun ScaleButtonExample() {
 // [START android_compose_interactions_scale_button_example]
     ScaleButton(onClick = {}) {
-        Icon(Icons.Filled.ShoppingCart, "")
+        Icon(ShoppingCartFilled, "")
         Spacer(Modifier.padding(10.dp))
         Text(text = "Add to cart!")
     }

@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -65,6 +63,7 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
 import com.example.compose.snippets.ui.theme.Typography
 
 private object Material3Snippets {
@@ -347,7 +346,7 @@ private object MaterialComponentsExamples {
             modifier = Modifier
         ) {
             Icon(
-                imageVector = Icons.Default.Edit,
+                imageVector = AppIcons.EditFilled,
                 contentDescription = stringResource(id = R.string.edit),
             )
             Text(

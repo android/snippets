@@ -19,8 +19,6 @@ package com.example.xr.glimmer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,8 +27,9 @@ import androidx.xr.glimmer.Icon
 import androidx.xr.glimmer.Text
 import androidx.xr.glimmer.TitleChip
 import androidx.xr.glimmer.TitleChipDefaults
+import com.example.xr.icons.FavoriteFilled
 
-private val FavoriteIcon = Icons.Default.Favorite
+private val FavoriteIcon = FavoriteFilled
 
 // [START androidxr_glimmer_title_chip]
 @Composable

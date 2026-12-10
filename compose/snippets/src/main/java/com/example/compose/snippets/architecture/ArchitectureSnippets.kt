@@ -18,8 +18,6 @@ package com.example.compose.snippets.architecture
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.example.compose.snippets.components.AppIcons
 
 private object ArchitectureSnippets1 {
     @Composable
@@ -88,7 +87,7 @@ private object ArchitectureSnippets3 {
             navigationIcon = {
                 IconButton(onClick = onBackPressed) {
                     Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
+                        AppIcons.ArrowBack,
                         contentDescription = localizedString
                     )
                 }

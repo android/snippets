@@ -38,9 +38,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -90,6 +87,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.compose.snippets.icons.VisibilityFilled
+import com.example.compose.snippets.icons.VisibilityOffFilled
 
 /**
  * This file lets DevRel track changes to snippets present in
@@ -784,9 +783,9 @@ fun PasswordTextField() {
                 }
                 Icon(
                     if (showPassword) {
-                        Icons.Filled.Visibility
+                        VisibilityFilled
                     } else {
-                        Icons.Filled.VisibilityOff
+                        VisibilityOffFilled
                     },
                     contentDescription = "Toggle password visibility",
                     modifier = Modifier

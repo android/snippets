@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +40,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.compose.snippets.R
+import com.example.compose.snippets.components.AppIcons
 
 // [START android_compose_layout_basics_1]
 @Composable
@@ -87,7 +86,7 @@ class Artist {
 fun ArtistAvatar(artist: Artist) {
     Box {
         Image(bitmap = artist.image, contentDescription = "Artist image")
-        Icon(Icons.Filled.Check, contentDescription = "Check mark")
+        Icon(AppIcons.Check, contentDescription = "Check mark")
     }
 }
 // [END android_compose_layout_basics_4]

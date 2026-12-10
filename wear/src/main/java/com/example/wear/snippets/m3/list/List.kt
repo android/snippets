@@ -20,8 +20,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberOverscrollEffect
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -48,6 +46,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.material3.EdgeButton
+import com.example.wear.snippets.icons.BuildFilled
 import com.example.wear.snippets.list.ComposeList
 import com.example.wear.snippets.list.LARGE_DISPLAY_BREAKPOINT
 import com.example.wear.snippets.list.SnapAndFlingComposeList
@@ -88,7 +87,7 @@ fun ComposeList() {
                     onClick = { /* ... */ },
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.Build,
+                            imageVector = BuildFilled,
                             contentDescription = "build",
                         )
                     },
@@ -133,7 +132,7 @@ fun SnapAndFlingComposeList() {
             item {
                 IconButton(modifier = Modifier.transformedHeight(this, transformationSpec), onClick = { }) {
                     Icon(
-                        imageVector = Icons.Default.Build,
+                        imageVector = BuildFilled,
                         contentDescription = "Example Button"
                     )
                 }
@@ -187,7 +186,7 @@ fun EdgeButtonComposeList() {
             item {
                 IconButton(modifier = Modifier.transformedHeight(this, transformationSpec), onClick = { }) {
                     Icon(
-                        imageVector = Icons.Default.Build,
+                        imageVector = BuildFilled,
                         contentDescription = "Example Button"
                     )
                 }

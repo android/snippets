@@ -22,10 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -40,6 +36,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.unit.dp
+import com.example.compose.snippets.components.AppIcons
 
 @Composable
 private fun FocusRestorationLazySample(items: List<String>) {
@@ -129,21 +126,21 @@ private fun FocusRestorationNavigationRailSample(
         NavigationRailItem(
             selected = currentDestination == "home",
             onClick = { onNavigate("home") },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
+            icon = { Icon(AppIcons.HomeFilled, contentDescription = "Home") },
             label = { Text("Home") },
             modifier = Modifier.focusRequester(homeRequester)
         )
         NavigationRailItem(
             selected = currentDestination == "search",
             onClick = { onNavigate("search") },
-            icon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+            icon = { Icon(AppIcons.Search, contentDescription = "Search") },
             label = { Text("Search") },
             modifier = Modifier.focusRequester(searchRequester)
         )
         NavigationRailItem(
             selected = currentDestination == "settings",
             onClick = { onNavigate("settings") },
-            icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+            icon = { Icon(AppIcons.SettingsFilled, contentDescription = "Settings") },
             label = { Text("Settings") },
             modifier = Modifier.focusRequester(settingsRequester)
         )

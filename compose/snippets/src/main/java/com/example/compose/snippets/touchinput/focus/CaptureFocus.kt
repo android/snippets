@@ -18,8 +18,6 @@ package com.example.compose.snippets.touchinput.focus
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -28,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import com.example.compose.snippets.components.AppIcons
 
 @Composable
 private fun CaptureFocusSample() {
@@ -57,7 +56,7 @@ private fun FreeFocusSample() {
             focusRequester.freeFocus()
         }
     ) {
-        Icon(Icons.Default.Close, contentDescription = "Exit focus lock")
+        Icon(AppIcons.Close, contentDescription = "Exit focus lock")
     }
     // [END android_compose_touchinput_focus_free_focus]
 }
