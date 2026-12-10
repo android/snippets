@@ -110,9 +110,8 @@ private object ArchitectureSnippets4 {
     // [START android_compose_architecture_architecture4]
 
     class MyViewModel : ViewModel() {
-        private val _uiState = mutableStateOf<UiState>(UiState.SignedOut)
         val uiState: State<UiState>
-            get() = _uiState
+            field = mutableStateOf<UiState>(UiState.SignedOut)
 
         // ...
     }
@@ -122,9 +121,8 @@ private object ArchitectureSnippets4 {
 private object ArchitectureSnippets5 {
     // [START android_compose_architecture_architecture5]
     class MyViewModel : ViewModel() {
-        private val _uiState = MutableLiveData<UiState>(UiState.SignedOut)
         val uiState: LiveData<UiState>
-            get() = _uiState
+            field = MutableLiveData<UiState>(UiState.SignedOut)
 
         // ...
     }
