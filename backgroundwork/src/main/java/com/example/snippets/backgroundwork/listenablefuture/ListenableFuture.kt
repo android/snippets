@@ -16,12 +16,16 @@
 
 package com.example.snippets.backgroundwork.listenablefuture
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
+import io.reactivex.rxjava3.core.Single
+import java.util.concurrent.Executor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.guava.await
@@ -112,4 +116,57 @@ private object CoroutineFutureSnippet {
         }
     }
     // [END android_backgroundwork_listenablefuture_coroutine_future]
+}
+
+private class RxJavaCreateSingleSnippet(private val executor: Executor) {
+    fun createSingle(queryResultFuture: ListenableFuture<QueryResult>): Single<QueryResult> {
+        // [START android_backgroundwork_listenablefuture_rxjava_single]
+        // [START_EXCLUDE silent]
+        /*
+        // [END_EXCLUDE]
+        val future: ListenableFuture<QueryResult> = ...
+        // [START_EXCLUDE silent]
+         */
+        val future = queryResultFuture
+        // [END_EXCLUDE]
+        val single = Single.create<QueryResult> {
+            Futures.addCallback(
+                future,
+                object : FutureCallback<QueryResult> {
+                    override fun onSuccess(result: QueryResult) {
+                        it.onSuccess(result)
+                    }
+
+                    override fun onFailure(t: Throwable) {
+                        it.onError(t)
+                    }
+                },
+                executor
+            )
+        }
+        // [END android_backgroundwork_listenablefuture_rxjava_single]
+        return single
+    }
+}
+
+private object RxJavaSingleToFutureSnippet {
+    private val queryResultSingle: Single<QueryResult> = Single.never()
+
+    @SuppressLint("CheckResult")
+    // [START android_backgroundwork_listenablefuture_from_rxjava_single]
+    fun getResult(): ListenableFuture<QueryResult> {
+        // [START_EXCLUDE silent]
+        /*
+        // [END_EXCLUDE]
+        val single: Single<QueryResult> = ...
+        // [START_EXCLUDE silent]
+         */
+        val single = queryResultSingle
+        // [END_EXCLUDE]
+
+        val future = SettableFuture.create<QueryResult>()
+        single.subscribe(future::set, future::setException)
+        return future
+    }
+    // [END android_backgroundwork_listenablefuture_from_rxjava_single]
 }
