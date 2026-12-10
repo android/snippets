@@ -16,8 +16,12 @@
 
 package com.example.compose.snippets.touchinput.pointerinput
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -39,7 +43,15 @@ class GesturesTest {
         // Start the app
         composeTestRule.setContent {
             MyTheme {
-                Text("Hello world!")
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("MyList")
+                ) {
+                    items(100) { index ->
+                        Text("Item $index")
+                    }
+                }
             }
         }
 
