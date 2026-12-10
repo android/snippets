@@ -32,6 +32,7 @@ android {
 dependencies {
     implementation(libs.androidx.concurrent.futures.ktx)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.work.multiprocess)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.work.rxjava3)
