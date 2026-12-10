@@ -7,6 +7,7 @@ androidx-activity-compose = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-appfunctions = "1.1.0-alpha01"
 androidx-autofill = "1.3.0"
+androidx-benchmark-macro = "1.3.4"
 androidx-cameraX = "1.6.2"
 androidx-car = "1.9.0-alpha03"
 androidx-compose-bom = "2026.12.00"
@@ -33,6 +34,7 @@ androidx-lifecycle-compose = "2.11.1"
 androidx-lifecycle-runtime-compose = "2.11.1"
 androidx-lifecycle-viewmodel-navigation3 = "2.11.1"
 androidx-media = "1.8.0"
+androidx-lifecycle-viewmodel-savedstate = "2.12.0-alpha07"
 androidx-mediarouter = "1.9.0"
 androidx-navigation = "2.10.2"
 androidx-navigation3 = "1.2.2"
@@ -74,9 +76,11 @@ firebase-ai = "18.2.0"
 firebase-bom = "35.2.0"
 firebase-ondevice = "16.0.0-beta08"
 fragment-testing = "1.9.1"
+fresco = "3.6.0"
 genaiSchemaCompiler = "1.0.0-alpha2"
 glance-wear = "1.0.0-alpha24"
 glide = "1.0.0-beta11"
+glide-core = "4.16.0"
 google-adk = "0.1.0"
 google-ar-core = "1.57.0"
 google-maps = "20.1.0"
@@ -101,6 +105,7 @@ ktlint = "1.5.0"
 ktor = "3.6.2"
 lifecycleService = "2.11.1"
 litert = "2.4.1"
+lottie = "6.6.2"
 maps-compose = "9.0.1"
 material = "1.14.0"
 material3 = "1.5.0"
@@ -176,6 +181,7 @@ androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "a
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
 androidx-autofill = { module = "androidx.autofill:autofill", version.ref = "androidx-autofill" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark-macro" }
 androidx-biometric-ktx = { module = "androidx.biometric:biometric", version.ref = "biometricKtx" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-cameraX" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-cameraX" }
@@ -259,6 +265,7 @@ androidx-ink-nativeloader = { module = "androidx.ink:ink-nativeloader", version.
 androidx-ink-rendering = { module = "androidx.ink:ink-rendering", version.ref = "androidx-ink" }
 androidx-ink-storage = { module = "androidx.ink:ink-storage", version.ref = "androidx-ink" }
 androidx-ink-strokes = { module = "androidx.ink:ink-strokes", version.ref = "androidx-ink" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle-runtime-compose" }
 androidx-lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycleService" }
@@ -266,6 +273,7 @@ androidx-lifecycle-viewModelCompose = { module = "androidx.lifecycle:lifecycle-v
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle-compose" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle-compose" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle-viewmodel-navigation3" }
+androidx-lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "androidx-lifecycle-viewmodel-savedstate" }
 androidx-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-media = { module = "androidx.media:media", version.ref = "androidx-media" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
@@ -371,9 +379,11 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-ondevice = { module = "com.google.firebase:firebase-ai-ondevice", version.ref = "firebase-ondevice" }
 fragment-testing = { module = "androidx.fragment:fragment-testing", version.ref = "fragment-testing" }
 fragment-testing-manifest = { module = "androidx.fragment:fragment-testing-manifest", version.ref = "fragment-testing" }
+fresco = { module = "com.facebook.fresco:fresco", version.ref = "fresco" }
 genai-schema-compiler = { module = "com.google.mlkit:genai-schema-compiler", version.ref = "genaiSchemaCompiler" }
 glance-appwidget-preview = { module = "androidx.glance:glance-appwidget-preview", version.ref = "androidx-glance-appwidget" }
 glance-preview = { module = "androidx.glance:glance-preview", version.ref = "androidx-glance-appwidget" }
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide-core" }
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glide" }
 google-adk-core-android = { module = "com.google.adk:google-adk-kotlin-core-android", version.ref = "google-adk" }
 google-adk-processor = { module = "com.google.adk:google-adk-kotlin-processor", version.ref = "google-adk" }
@@ -415,6 +425,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 litert = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 litert-gpu = { module = "com.google.ai.edge.litert:litert-gpu", version.ref = "litert" }
+lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode-scanning" }
 mlkit-face-detection = { module = "com.google.mlkit:face-detection", version.ref = "mlkit-face-detection" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
