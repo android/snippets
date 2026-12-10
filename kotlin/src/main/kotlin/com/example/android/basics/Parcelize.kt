@@ -20,8 +20,10 @@ import android.os.Parcel
 import android.os.Parcelable
 import kotlinx.parcelize.DataClass
 import kotlinx.parcelize.IgnoredOnParcel
+import kotlinx.parcelize.ParcelTag
 import kotlinx.parcelize.Parceler
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.PolymorphicSealed
 import kotlinx.parcelize.RawValue
 import kotlinx.parcelize.TypeParceler
 import kotlinx.parcelize.WriteWith
@@ -202,4 +204,45 @@ private object InheritanceBaseSnippet {
         override val s: String
     ) : Base(s)
     // [END android_kotlin_parcelize_inheritance_base]
+}
+
+private object PolymorphicSealedSnippet {
+    // [START android_kotlin_parcelize_polymorphic_sealed]
+    @OptIn(kotlinx.parcelize.Experimental::class)
+    @Parcelize
+    @PolymorphicSealed
+    sealed class ScreenState : Parcelable {
+        data object Loading : ScreenState()
+        data class Content(val data: String) : ScreenState()
+        data class Error(val message: String) : ScreenState()
+    }
+    // [END android_kotlin_parcelize_polymorphic_sealed]
+
+    // [START android_kotlin_parcelize_polymorphic_sealed_creator]
+    fun writeHistory(parcel: Parcel, history: List<ScreenState>) {
+        parcel.writeTypedList(history)
+    }
+
+    fun readHistory(parcel: Parcel): List<ScreenState>? {
+        return parcel.createTypedArrayList(parcelableCreator<ScreenState>())
+    }
+    // [END android_kotlin_parcelize_polymorphic_sealed_creator]
+}
+
+private object PolymorphicSealedParcelTagSnippet {
+    // [START android_kotlin_parcelize_polymorphic_sealed_parcel_tag]
+    @OptIn(kotlinx.parcelize.Experimental::class)
+    @Parcelize
+    @PolymorphicSealed
+    sealed class ScreenState : Parcelable {
+        @ParcelTag(0)
+        data object Loading : ScreenState()
+
+        @ParcelTag(1)
+        data class Content(val data: String) : ScreenState()
+
+        @ParcelTag(2)
+        data class Error(val message: String) : ScreenState()
+    }
+    // [END android_kotlin_parcelize_polymorphic_sealed_parcel_tag]
 }
