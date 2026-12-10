@@ -114,6 +114,8 @@ private object ViewModelApisSnippet3 {
     class SharedViewModel : ViewModel()
 
     // [START android_architecture_viewmodel_apis_nav_graph]
+    // import androidx.lifecycle.viewmodel.compose.viewModel
+
     @Composable
     fun MyAppNavHost() {
         val navController = rememberNavController()
@@ -139,6 +141,8 @@ private object ViewModelApisSnippet4 {
     class SharedViewModel : ViewModel()
 
     // [START android_architecture_viewmodel_apis_nav_graph_hilt]
+    // import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
     @Composable
     fun MyAppNavHost() {
         val navController = rememberNavController()
