@@ -22,14 +22,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Binder
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.os.RemoteException
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.example.snippets.backgroundwork.R
 import java.util.Random
 
 // [START android_backgroundwork_bound_services_local_service]
@@ -144,3 +150,129 @@ private class BindServiceSnippet : ComponentActivity() {
         // [END android_backgroundwork_bound_services_bind_service]
     }
 }
+
+// [START android_backgroundwork_bound_services_binding_activity]
+class BindingActivity : ComponentActivity() {
+    private var mService: LocalService? = null
+    private var mBound: Boolean = false
+
+    /** Defines callbacks for service binding, passed to bindService().  */
+    private val connection = object : ServiceConnection {
+
+        override fun onServiceConnected(className: ComponentName, service: IBinder) {
+            // We've bound to LocalService, cast the IBinder and get LocalService instance.
+            val binder = service as LocalService.LocalBinder
+            mService = binder.getService()
+            mBound = true
+        }
+
+        override fun onServiceDisconnected(arg0: ComponentName) {
+            mService = null
+            mBound = false
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) {
+                    // Bind to LocalService.
+                    Intent(this@BindingActivity, LocalService::class.java).also { intent ->
+                        bindService(intent, connection, Context.BIND_AUTO_CREATE)
+                    }
+                }
+
+                override fun onStop(owner: LifecycleOwner) {
+                    unbindService(connection)
+                    // Release the reference so the service can be garbage-collected once it's
+                    // destroyed. onServiceDisconnected() isn't called when the client unbinds.
+                    mService = null
+                    mBound = false
+                }
+            }
+        )
+    }
+
+    /** Called when a button is clicked (the button in the layout file attaches to
+     * this method with the android:onClick attribute).  */
+    fun onButtonClick(v: View) {
+        if (mBound) {
+            // Call a method from the LocalService.
+            // However, if this call is something that might hang, then put this request
+            // in a separate thread to avoid slowing down the activity performance.
+            val num: Int = mService?.randomNumber ?: return
+            Toast.makeText(this, "number: $num", Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+// [END android_backgroundwork_bound_services_binding_activity]
+
+// [START android_backgroundwork_bound_services_activity_messenger]
+class ActivityMessenger : ComponentActivity() {
+    /** Messenger for communicating with the service.  */
+    private var mService: Messenger? = null
+
+    /** Flag indicating whether the service is currently bound.  */
+    private var bound: Boolean = false
+
+    /**
+     * Class for interacting with the main interface of the service.
+     */
+    private val mConnection = object : ServiceConnection {
+
+        override fun onServiceConnected(className: ComponentName, service: IBinder) {
+            // This is called when the connection with the service has been
+            // established, giving us the object we can use to
+            // interact with the service.  We are communicating with the
+            // service using a Messenger, so here we get a client-side
+            // representation of that from the raw IBinder object.
+            mService = Messenger(service)
+            bound = true
+        }
+
+        override fun onServiceDisconnected(className: ComponentName) {
+            // This is called when the connection with the service has been
+            // unexpectedly disconnected—that is, its process crashed.
+            mService = null
+            bound = false
+        }
+    }
+
+    fun sayHello(v: View) {
+        if (!bound) return
+        // Create and send a message to the service, using a supported 'what' value.
+        val msg: Message = Message.obtain(null, MSG_SAY_HELLO, 0, 0)
+        try {
+            mService?.send(msg)
+        } catch (e: RemoteException) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) {
+                    // Bind to the service.
+                    Intent(this@ActivityMessenger, MessengerService::class.java).also { intent ->
+                        bindService(intent, mConnection, Context.BIND_AUTO_CREATE)
+                    }
+                }
+
+                override fun onStop(owner: LifecycleOwner) {
+                    // Unbind from the service.
+                    unbindService(mConnection)
+                    mService = null
+                    bound = false
+                }
+            }
+        )
+    }
+}
+// [END android_backgroundwork_bound_services_activity_messenger]
