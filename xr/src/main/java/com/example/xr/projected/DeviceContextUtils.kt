@@ -91,3 +91,21 @@ fun monitorProjectedDeviceConnectivity(
     }
 }
 // [END androidxr_get_projected_device_context]
+
+/**
+ * Demonstrates how to obtain a context for the host device (the phone) to access
+ * phone-specific hardware and system services (such as the phone's camera
+ * or the phone's AudioManager).
+ *
+ * You must use this method when running inside a projected Activity or Service,
+ * because their default [Context] is bound to the projected device (the glasses),
+ * restricting direct access to the host phone's hardware.
+ */
+// [START androidxr_get_host_device_context]
+@OptIn(ExperimentalProjectedApi::class)
+fun getHostDeviceContext(context: Context): Context {
+    // Obtain the host device (phone) context.
+    // The `context` argument passed in can be any context (projected, host, Service, or App).
+    return ProjectedContext.createHostDeviceContext(context)
+}
+// [END androidxr_get_host_device_context]
