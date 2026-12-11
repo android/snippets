@@ -15,13 +15,12 @@
  */
 
 @file:OptIn(
-    ExperimentalGridApi::class, ExperimentalMediaQueryApi::class,
+    ExperimentalMediaQueryApi::class,
     ExperimentalComposeUiApi::class
 )
 
 package com.example.compose.snippets.layouts.grid
 
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridConfigurationScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -220,7 +219,8 @@ private fun PreviewMediaQuery(content: @Composable () -> Unit) {
         object : UiMediaScope {
             override val windowWidth: Dp = windowInfo.containerDpSize.width
             override val windowHeight: Dp = windowInfo.containerDpSize.height
-            override val windowPosture: UiMediaScope.Posture = UiMediaScope.Posture.Flat
+            override val windowPosture: UiMediaScope.WindowPosture =
+                UiMediaScope.WindowPosture(listOf(UiMediaScope.WindowFold(UiMediaScope.FoldState.Flat, UiMediaScope.FoldOrientation.Horizontal)))
             override val viewingDistance: UiMediaScope.ViewingDistance =
                 UiMediaScope.ViewingDistance.Medium
             override val hasMicrophone: Boolean = true

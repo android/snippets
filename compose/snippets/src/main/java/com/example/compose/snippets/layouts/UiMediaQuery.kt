@@ -82,7 +82,7 @@ fun VideoPlayer(
     EnableMediaQueryIntegration {
         OverrideUiMediaScope(windowPosture = posture.value) {
     // [END_EXCLUDE]
-            if (mediaQuery { windowPosture == UiMediaScope.Posture.Tabletop }) {
+            if (mediaQuery { windowPosture.isTabletop }) {
                 TabletopLayout()
             } else {
                 FlatLayout()
@@ -125,9 +125,9 @@ fun WindowPosture(
         OverrideUiMediaScope(windowPosture = posture.value) {
             // [START android_compose_layout_mediaQuery_window_posture]
             when {
-                mediaQuery { windowPosture == UiMediaScope.Posture.Tabletop } -> TabletopLayout()
-                mediaQuery { windowPosture == UiMediaScope.Posture.Book } -> BookLayout()
-                mediaQuery { windowPosture == UiMediaScope.Posture.Flat } -> FlatLayout()
+                mediaQuery { windowPosture.isTabletop } -> TabletopLayout()
+                mediaQuery { windowPosture.folds.any { it.orientation == UiMediaScope.FoldOrientation.Vertical } } -> BookLayout()
+                else -> FlatLayout()
             }
             // [END android_compose_layout_mediaQuery_window_posture]
         }
@@ -219,7 +219,7 @@ fun PreviewLayout() {
     ComposeUiFlags.isMediaQueryIntegrationEnabled = true
     // [END_EXCLUDE]
     when {
-        mediaQuery { windowPosture == UiMediaScope.Posture.Tabletop } -> TabletopLayout()
+        mediaQuery { windowPosture.isTabletop } -> TabletopLayout()
         else -> FlatLayout()
     }
 }
@@ -238,7 +238,14 @@ fun PreviewLayoutForTabletop() {
     // The resolution of the remaining parameters is deferred to the currentUiMediaScope object.
     val uiMediaScope = remember(currentUiMediaScope) {
         object : UiMediaScope by currentUiMediaScope {
-            override val windowPosture: UiMediaScope.Posture = UiMediaScope.Posture.Tabletop
+            override val windowPosture: UiMediaScope.WindowPosture = UiMediaScope.WindowPosture(
+                listOf(
+                    UiMediaScope.WindowFold(
+                        UiMediaScope.FoldState.HalfOpened,
+                        UiMediaScope.FoldOrientation.Horizontal
+                    )
+                )
+            )
         }
     }
 
@@ -246,9 +253,9 @@ fun PreviewLayoutForTabletop() {
     CompositionLocalProvider(LocalUiMediaScope provides uiMediaScope) {
         // Step 4: Call the composable to preview.
         when {
-            mediaQuery { windowPosture == UiMediaScope.Posture.Tabletop } -> TabletopLayout()
-            mediaQuery { windowPosture == UiMediaScope.Posture.Book } -> BookLayout()
-            mediaQuery { windowPosture == UiMediaScope.Posture.Flat } -> FlatLayout()
+            mediaQuery { windowPosture.isTabletop } -> TabletopLayout()
+            mediaQuery { windowPosture.folds.any { it.orientation == UiMediaScope.FoldOrientation.Vertical } } -> BookLayout()
+            else -> FlatLayout()
         }
     }
 }
@@ -374,7 +381,7 @@ private fun CameraButton() {
 private fun OverrideUiMediaScope(
     windowWidth: Dp = LocalUiMediaScope.current.windowWidth,
     windowHeight: Dp = LocalUiMediaScope.current.windowHeight,
-    windowPosture: UiMediaScope.Posture = LocalUiMediaScope.current.windowPosture,
+    windowPosture: UiMediaScope.WindowPosture = LocalUiMediaScope.current.windowPosture,
     viewingDistance: UiMediaScope.ViewingDistance = LocalUiMediaScope.current.viewingDistance,
     hasMicrophone: Boolean = LocalUiMediaScope.current.hasMicrophone,
     hasCamera: Boolean = LocalUiMediaScope.current.hasCamera,
@@ -415,7 +422,7 @@ private fun EnableMediaQueryIntegration(content: @Composable () -> Unit) {
 private fun rememberUiMediaScope(
     windowWidth: Dp,
     windowHeight: Dp,
-    windowPosture: UiMediaScope.Posture,
+    windowPosture: UiMediaScope.WindowPosture,
     viewingDistance: UiMediaScope.ViewingDistance,
     hasMicrophone: Boolean,
     hasCamera: Boolean,
@@ -433,7 +440,7 @@ private fun rememberUiMediaScope(
         keyboardKind
     ) {
         object : UiMediaScope {
-            override val windowPosture: UiMediaScope.Posture = windowPosture
+            override val windowPosture: UiMediaScope.WindowPosture = windowPosture
             override val windowWidth: Dp = windowWidth
             override val windowHeight: Dp = windowHeight
             override val pointerPrecision: UiMediaScope.PointerPrecision = pointerPrecision
@@ -446,14 +453,41 @@ private fun rememberUiMediaScope(
 }
 
 // Workaround for the issue where PreviewParameterProvider doesn't work with UiMediaScope.Posture.
-sealed class Posture(val value: UiMediaScope.Posture) {
+sealed class Posture(val value: UiMediaScope.WindowPosture) {
 
     override fun toString(): String {
         return value.toString()
     }
-    object Tabletop : Posture(UiMediaScope.Posture.Tabletop)
-    object Book : Posture(UiMediaScope.Posture.Book)
-    object Flat : Posture(UiMediaScope.Posture.Flat)
+    object Tabletop : Posture(
+        UiMediaScope.WindowPosture(
+            listOf(
+                UiMediaScope.WindowFold(
+                    UiMediaScope.FoldState.HalfOpened,
+                    UiMediaScope.FoldOrientation.Horizontal
+                )
+            )
+        )
+    )
+    object Book : Posture(
+        UiMediaScope.WindowPosture(
+            listOf(
+                UiMediaScope.WindowFold(
+                    UiMediaScope.FoldState.HalfOpened,
+                    UiMediaScope.FoldOrientation.Vertical
+                )
+            )
+        )
+    )
+    object Flat : Posture(
+        UiMediaScope.WindowPosture(
+            listOf(
+                UiMediaScope.WindowFold(
+                    UiMediaScope.FoldState.Flat,
+                    UiMediaScope.FoldOrientation.Horizontal
+                )
+            )
+        )
+    )
 }
 
 class PostureProvider : PreviewParameterProvider<Posture> {
