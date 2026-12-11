@@ -17,6 +17,7 @@
 package com.example.xr.projected
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.focusable
@@ -29,17 +30,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.xr.glimmer.ActionCard
 import androidx.xr.glimmer.Button
 import androidx.xr.glimmer.GlimmerTheme
 import androidx.xr.glimmer.Text
 import androidx.xr.glimmer.surface
-import androidx.xr.projected.ProjectedDisplayController
 import androidx.xr.projected.ProjectedDeviceController
 import androidx.xr.projected.ProjectedDeviceController.Capability.Companion.CAPABILITY_VISUAL_UI
+import androidx.xr.projected.ProjectedDisplayController
+import androidx.xr.projected.ProjectedDisplayController.PresentationMode
 import androidx.xr.projected.experimental.ExperimentalProjectedApi
+import java.util.function.Consumer
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
 // [START androidxr_projected_ai_glasses_activity]
@@ -83,14 +89,51 @@ class ProjectedMainActivity : ComponentActivity() {
 
             val controller = ProjectedDisplayController.create(this@ProjectedMainActivity)
             displayController = controller
+
+            keepScreenOn(controller)
+
             val observer = GlassesLifecycleObserver(
                 context = this@ProjectedMainActivity,
                 controller = controller,
                 onVisualsChanged = { visualsOn -> areVisualsOn = visualsOn }
             )
             lifecycle.addObserver(observer)
+
+            observePresentationMode(controller)
         }
     }
+
+    // [START androidxr_projected_presentation_mode_listener]
+    private val presentationModeListener =
+        Consumer<ProjectedDisplayController.PresentationModeFlags> { presentationModeFlags ->
+            areVisualsOn = presentationModeFlags.hasPresentationMode(PresentationMode.VISUALS_ON)
+            // Tune visual UI and audio verbosity based on areVisualsOn.
+        }
+
+    private suspend fun observePresentationMode(controller: ProjectedDisplayController) {
+        repeatOnLifecycle(Lifecycle.State.STARTED) {
+            controller.addPresentationModeChangedListener(listener = presentationModeListener)
+            try {
+                awaitCancellation()
+            } finally {
+                controller.removePresentationModeChangedListener(presentationModeListener)
+            }
+        }
+    }
+    // [END androidxr_projected_presentation_mode_listener]
+
+    // [START androidxr_projected_keep_screen_on]
+    private fun keepScreenOn(controller: ProjectedDisplayController) {
+        controller.addLayoutParamsFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun onActiveInteractionFinished() {
+        // Clear FLAG_KEEP_SCREEN_ON as soon as it is no longer needed to save battery.
+        displayController?.removeLayoutParamsFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        )
+    }
+    // [END androidxr_projected_keep_screen_on]
 }
 // [END androidxr_projected_ai_glasses_activity]
 
