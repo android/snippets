@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.litert)
     implementation(libs.litert.gpu)
+    implementation(libs.litertlm.android)
     ksp(libs.genai.schema.compiler)
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))

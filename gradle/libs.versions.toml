@@ -106,6 +106,7 @@ ktlint = "1.5.0"
 ktor = "3.6.2"
 lifecycleService = "2.11.1"
 litert = "2.4.1"
+litertlm = "0.20.0"
 lottie = "6.6.2"
 maps-compose = "9.0.1"
 material = "1.14.0"
@@ -427,6 +428,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 litert = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 litert-gpu = { module = "com.google.ai.edge.litert:litert-gpu", version.ref = "litert" }
+litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode-scanning" }
 mlkit-face-detection = { module = "com.google.mlkit:face-detection", version.ref = "mlkit-face-detection" }
