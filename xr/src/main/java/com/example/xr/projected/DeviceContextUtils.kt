@@ -48,6 +48,7 @@ fun monitorProjectedDeviceConnectivity(
     val lifecycleScope = (context as? LifecycleOwner)?.lifecycleScope
         ?: CoroutineScope(Dispatchers.Main + SupervisorJob())
 
+    // [START androidxr_is_projected_device_connected]
     lifecycleScope.launch {
         var cleanupAction: (() -> Unit)? = null
 
@@ -58,6 +59,8 @@ fun monitorProjectedDeviceConnectivity(
             ProjectedContext.isProjectedDeviceConnected(context, coroutineContext)
                 .distinctUntilChanged()
                 .collectLatest { isConnected ->
+                    // Update your app's UI on the phone (for example, enable a "Launch on glasses" button)
+                    // [END androidxr_is_projected_device_connected]
                     // Clean up any previous session resources prior to state transitions.
                     cleanupAction?.invoke()
                     cleanupAction = null
@@ -88,21 +91,3 @@ fun monitorProjectedDeviceConnectivity(
     }
 }
 // [END androidxr_get_projected_device_context]
-
-/**
- * Demonstrates how to obtain a context for the host device (the phone) to access
- * phone-specific hardware and system services (such as the phone's camera
- * or the phone's AudioManager).
- *
- * You must use this method when running inside a projected Activity or Service,
- * because their default [Context] is bound to the projected device (the glasses),
- * restricting direct access to the host phone's hardware.
- */
-// [START androidxr_get_host_device_context]
-@OptIn(ExperimentalProjectedApi::class)
-fun getHostDeviceContext(context: Context): Context {
-    // Obtain the host device (phone) context.
-    // The `context` argument passed in can be any context (projected, host, Service, or App).
-    return ProjectedContext.createHostDeviceContext(context)
-}
-// [END androidxr_get_host_device_context]
