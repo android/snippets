@@ -33,6 +33,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.media)
     implementation(libs.androidx.biometric.ktx)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
