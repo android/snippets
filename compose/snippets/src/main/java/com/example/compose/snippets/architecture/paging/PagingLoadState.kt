@@ -30,6 +30,8 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -190,6 +192,29 @@ private object PagingLoadStateSnippets {
                 }
             }
             // [END android_architecture_paging_load_state_source_mediator]
+        }
+
+        @Composable
+        fun FullScreenLoadingExample(pagingItems: LazyPagingItems<User>) {
+            // [START android_architecture_paging_load_state_full_screen_loading]
+            val showFullScreenLoading by remember(pagingItems) {
+                derivedStateOf {
+                    // Avoid recomposing on prepend or append updates while scrolling, and
+                    // avoid covering existing items during a background refresh.
+                    pagingItems.loadState.source.refresh is LoadState.Loading &&
+                        pagingItems.itemCount == 0
+                }
+            }
+
+            if (showFullScreenLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            // [END android_architecture_paging_load_state_full_screen_loading]
         }
 
         @Composable
