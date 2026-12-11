@@ -14,12 +14,9 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalGridApi::class)
-
 package com.example.compose.snippets.layouts.grid
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.height
@@ -68,41 +65,7 @@ fun GridTrackSize() {
     // [END android_compose_layout_grid_track_size]
 }
 
-@Preview(showBackground = true)
-@Composable
-fun GridTrackSize() {
-    // [START android_compose_layout_grid_track_size]
-    Grid(
-        config = {
-            column(1f)
 
-            row(100.dp)
-            row(0.2f)
-            row(1.fr)
-            row(GridTrackSize.Auto)
-        },
-        modifier = Modifier.height(480.dp)
-    ) {
-        PastelRedCard("Fixed(100.dp)")
-        // [START_EXCLUDE silent]
-        EnableAlternativePattern {
-            // [END_EXCLUDE]
-            PastelGreenCard("Percentage(0.2f)")
-            // [START_EXCLUDE silent]
-        }
-        // [END_EXCLUDE]
-        PastelBlueCard("Flex(1.fr)")
-        // [START_EXCLUDE silent]
-        EnableAlternativePattern {
-            // [END_EXCLUDE]
-            PastelYellowCard("Auto")
-            // [START_EXCLUDE silent]
-        }
-        // [END_EXCLUDE]
-
-    }
-    // [END android_compose_layout_grid_track_size]
-}
 
 @Preview(showBackground = true)
 @Composable

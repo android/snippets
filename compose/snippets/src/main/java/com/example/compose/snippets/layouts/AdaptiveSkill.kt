@@ -17,7 +17,6 @@
 package com.example.compose.snippets.layouts
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -32,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.android.tools.screenshot.PreviewTest
 import com.example.compose.snippets.ui.theme.SnippetsTheme
 
 // [START android_compose_layouts_adaptive_skill_previews]
@@ -42,7 +40,6 @@ import com.example.compose.snippets.ui.theme.SnippetsTheme
 @Preview(name = "Desktop", device = Devices.DESKTOP, showBackground = true)
 annotation class FormFactorPreviews
 
-@PreviewTest
 @FormFactorPreviews
 @Composable
 fun FeedScreenPreview() {
@@ -82,7 +79,6 @@ fun AdaptiveNavigationArea(){
 // [END android_compose_layouts_adaptive_skill_navigation_area]
 }
 
-@OptIn(ExperimentalGridApi::class)
 @Composable
 fun GridWithDynamicColumnWidth(){
 // [START android_compose_layouts_adaptive_skill_dynamic_grid]

@@ -14,14 +14,11 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalGridApi::class)
-
 package com.example.compose.snippets.layouts.grid
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridConfigurationScope
 import androidx.compose.foundation.layout.GridTrackSize
@@ -39,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalMediaQueryApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.UiMediaScope.Posture
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.mediaQuery
@@ -310,9 +306,10 @@ object PlayerGridConfig {
 private fun GridTabletop() {
     // [START android_compose_grid_tabletop]
     val config = mediaQuery {
-        when (windowPosture) {
-            Posture.Tabletop -> PlayerGridConfig.tabletopConfig
-            else -> PlayerGridConfig.defaultConfig
+        if (windowPosture.isTabletop) {
+            PlayerGridConfig.tabletopConfig
+        } else {
+            PlayerGridConfig.defaultConfig
         }
     }
 
