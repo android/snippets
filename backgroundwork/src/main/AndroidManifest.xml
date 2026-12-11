@@ -31,7 +31,9 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
-    <application tools:ignore="MissingApplicationIcon">
+    <application
+        android:name=".MyApplication"
+        tools:ignore="MissingApplicationIcon">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -51,6 +53,17 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="location|microphone"
             tools:node="merge" />
+        <!-- MyApplication implements Configuration.Provider, so WorkManager initializes on demand. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>
