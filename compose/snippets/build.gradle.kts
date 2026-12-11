@@ -84,14 +84,16 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.media3.session)
     implementation(libs.glance.preview)
-    // Use the stable BOM (2026.11.01) bringing Compose 1.13.0 and material3 1.5.0.
-    val composeBom = platform(libs.androidx.compose.bom)
+    // Use the alpha BOM bringing experimental Compose APIs (Grid, FlexBox, UiMediaQuery Posture, etc).
+    val composeBom = platform(libs.androidx.compose.bom.alpha)
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.util)
     implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.ui.viewbinding)
