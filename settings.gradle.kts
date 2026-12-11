@@ -49,6 +49,7 @@ include(
     ":media",
     ":misc",
     ":security",
+    ":identity:agesignals",
     ":identity:credentialmanager",
     ":xr",
     ":watchfacepush:validator",
