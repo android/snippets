@@ -96,6 +96,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.ui.viewbinding)
     implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.photopicker.embedded.compose)
     implementation(libs.androidx.compose.animation.graphics)
 
     implementation(libs.androidx.compose.material3)
@@ -146,6 +147,7 @@ dependencies {
 
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.lifecycle.viewModelCompose)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
 
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.exoplayer)
@@ -179,15 +181,19 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 
     androidTestImplementation(composeBom)
 
     androidTestImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.test.espresso.device)
+    androidTestImplementation(libs.androidx.test.ext.junit.ktx)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.uiautomator)
+    androidTestImplementation(libs.androidx.window.testing)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.truth)
     debugImplementation(libs.androidx.compose.ui.tooling)
