@@ -220,4 +220,19 @@ val SnippetRecordings: Map<String, PreviewRecording> = mapOf(
     // One full basicMarquee cycle: the initial delay, about 35 seconds of scrolling, then the
     // pause back at the starting position, so the video loops cleanly.
     "android_compose_text_marquee" to PreviewRecording(listOf(PreviewStep.Wait(37_400))),
+    // Value-based animations (AnimationSnippets.kt).
+    "android_compose_animations_animate_as_state" to ToggleTwice,
+    "android_compose_animations_transitions_animated_visibility" to ToggleTwice,
+    "android_compose_animations_infinite_transition_simple" to OneInfiniteCycle,
+    // Replay first, so the video starts on the gray Animatable before it animates to green.
+    "android_compose_animations_animatable_simple" to PreviewRecording(
+        listOf(
+            PreviewStep.Click("Replay"),
+            PreviewStep.Wait(1_200),
+            PreviewStep.Click("Toggle ok"),
+            PreviewStep.Wait(1_200),
+            PreviewStep.Click("Toggle ok"),
+            PreviewStep.Wait(1_200),
+        )
+    ),
 )
