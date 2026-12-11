@@ -55,6 +55,7 @@ android {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.media)
     implementation(libs.androidx.biometric.ktx)
     implementation(libs.androidx.car)
     implementation(libs.androidx.compose.foundation.layout)
