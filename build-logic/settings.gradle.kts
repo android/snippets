@@ -14,20 +14,12 @@
  * limitations under the License.
  */
 
-plugins {
-    `kotlin-dsl`
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
 }
 
-repositories {
-    gradlePluginPortal()
-    mavenCentral()
-}
-
-dependencies {
-    testImplementation(kotlin("test"))
-    testImplementation("junit:junit:4.13.2")
-}
-
-tasks.test {
-    useJUnit()
-}
+rootProject.name = "build-logic"
