@@ -18,4 +18,6 @@
     <string name="app_name">Cars Snippets</string>
     <string name="auth_title">Authenticate using device credentials</string>
     <string name="sync_data_to_car_notice">Authenticate to allow your data to be synced to the car</string>
+    <string name="queue_button_title">Queue</string>
+    <string name="media_playback_view_title">Now Playing</string>
 </resources>
