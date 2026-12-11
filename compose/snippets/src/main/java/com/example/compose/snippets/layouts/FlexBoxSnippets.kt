@@ -17,6 +17,8 @@
 package com.example.compose.snippets.layouts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlexAlignContent
 import androidx.compose.foundation.layout.FlexAlignItems
 import androidx.compose.foundation.layout.FlexAlignSelf
@@ -25,9 +27,16 @@ import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexDirection
 import androidx.compose.foundation.layout.FlexJustifyContent
 import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +46,10 @@ import com.example.compose.snippets.layouts.content.OrangeRoundedBox
 import com.example.compose.snippets.layouts.content.PinkRoundedBox
 import com.example.compose.snippets.layouts.content.RedRoundedBox
 import com.example.compose.snippets.ui.theme.PastelBlue
+import com.example.compose.snippets.ui.theme.PastelGreen
+import com.example.compose.snippets.ui.theme.PastelMauve
+import com.example.compose.snippets.ui.theme.PastelOrange
+import com.example.compose.snippets.ui.theme.PastelPurple
 import com.example.compose.snippets.ui.theme.PastelRed
 
 @Preview(showBackground = true)
@@ -276,5 +289,165 @@ fun OrderDefault() {
         )
     }
     // [END android_compose_layouts_flexbox_item_order_1]
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FlexWrapVsShrink() {
+    // [START android_compose_layouts_flexbox_item_wrap_vs_shrink]
+    FlexBox(
+        config = {
+            wrap(FlexWrap.Wrap)
+            gap(8.dp)
+        },
+        modifier = Modifier
+            .width(250.dp)
+            .padding(16.dp)
+            .border(1.dp, Color.Blue)
+    ) {
+        Box(
+            modifier = Modifier
+                .flex {
+                    basis(150.dp)
+                    shrink(1f)
+                }
+                .height(100.dp)
+                .background(PastelPurple),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Box 1")
+        }
+        Box(
+            modifier = Modifier
+                .flex {
+                    basis(150.dp)
+                    shrink(1f)
+                }
+                .height(100.dp)
+                .background(PastelMauve),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Box 2")
+        }
+    }
+    // [END android_compose_layouts_flexbox_item_wrap_vs_shrink]
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FlexWidthVsBasis() {
+    // [START android_compose_layouts_flexbox_item_width_vs_basis]
+    FlexBox(
+        config = { gap(8.dp) },
+        modifier = Modifier
+            .width(250.dp)
+            .padding(16.dp)
+            .border(1.dp, Color.Red)
+    ) {
+        // Rigid: Does not shrink below 150dp, forcing Blue to absorb the deficit
+        Box(
+            modifier = Modifier
+                .width(150.dp)
+                .flex { shrink(1f) }
+                .height(100.dp)
+                .background(PastelRed),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Red")
+        }
+        // Cooperative: Prefers 150dp but shrinks to fit the remaining space
+        Box(
+            modifier = Modifier
+                .flex {
+                    basis(150.dp)
+                    shrink(1f)
+                }
+                .height(100.dp)
+                .background(PastelBlue),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Blue")
+        }
+    }
+    // [END android_compose_layouts_flexbox_item_width_vs_basis]
+}
+
+@Preview(showBackground = true, widthDp = 450)
+@Composable
+private fun FlexFillMaxWidthVsGrow() {
+    // [START android_compose_layouts_flexbox_item_fillmaxwidth_vs_grow]
+    FlexBox(
+        config = { gap(8.dp) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .border(1.dp, Color.Gray)
+    ) {
+        // Acts as an implicit grow(1f) when grow isn't set
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .background(PastelRed)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Red")
+        }
+        // Explicitly sets grow(1f), splitting remaining space equally with Red
+        Box(
+            modifier = Modifier
+                .flex { grow(1f) }
+                .height(100.dp)
+                .background(PastelOrange),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Orange")
+        }
+    }
+    // [END android_compose_layouts_flexbox_item_fillmaxwidth_vs_grow]
+}
+
+@Preview(showBackground = true, widthDp = 450)
+@Preview(showBackground = true, widthDp = 250)
+@Composable
+private fun FlexWidthInBounds() {
+    // [START android_compose_layouts_flexbox_item_width_in]
+    FlexBox(
+        config = { gap(8.dp) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .border(1.dp, Color.Gray)
+    ) {
+        // Respects min (150dp) as a hard shrink floor, while grow can expand beyond max
+        Box(
+            modifier = Modifier
+                .widthIn(min = 150.dp, max = 250.dp)
+                .flex {
+                    basis(200.dp)
+                    shrink(1f)
+                    grow(1f)
+                }
+                .height(100.dp)
+                .background(PastelGreen),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Bounded")
+        }
+        Box(
+            modifier = Modifier
+                .flex {
+                    basis(150.dp)
+                    shrink(1f)
+                }
+                .height(100.dp)
+                .background(PastelBlue),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Flexible")
+        }
+    }
+    // [END android_compose_layouts_flexbox_item_width_in]
 }
 
