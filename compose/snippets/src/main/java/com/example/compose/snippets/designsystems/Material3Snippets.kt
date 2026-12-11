@@ -82,9 +82,15 @@ private object Material3Snippets {
 private fun Material3ThemeStart() {
     // [START android_compose_material3_theme_definition]
     MaterialTheme(
-        colorScheme = /* [START_EXCLUDE] */lightColorScheme()/* [END_EXCLUDE] */,
-        typography = /* [START_EXCLUDE] */Typography/* [END_EXCLUDE] */,
-        shapes = /* [START_EXCLUDE] */Shapes()/* [END_EXCLUDE] */
+        colorScheme = // [START_EXCLUDE]
+        lightColorScheme(),
+        // [END_EXCLUDE]
+        typography = // [START_EXCLUDE]
+        Typography,
+        // [END_EXCLUDE]
+        shapes = // [START_EXCLUDE]
+        Shapes()
+        // [END_EXCLUDE]
     ) {
         // M3 app content
     }
@@ -321,8 +327,12 @@ private fun ElevationSnippets(content: @Composable ColumnScope.() -> Unit) {
     // [START android_compose_material3_elevation]
     Surface(
         modifier = Modifier,
-        tonalElevation = /*[START_EXCLUDE] */ 2.dp/*[END_EXCLUDE]*/,
-        shadowElevation = /*[START_EXCLUDE] */ 2.dp/*[END_EXCLUDE]*/
+        tonalElevation = // [START_EXCLUDE]
+        2.dp,
+        // [END_EXCLUDE]
+        shadowElevation = // [START_EXCLUDE]
+        2.dp
+        // [END_EXCLUDE]
     ) {
         Column(content = content)
     }
