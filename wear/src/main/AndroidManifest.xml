@@ -454,12 +454,14 @@
                 android:resource="@drawable/tile_preview" />
 
             <!-- Required for Tile compatibility mode (renderer 1.6 or higher). -->
+            <!-- [START android_wear_widget_schema_version_metadata] -->
             <meta-data
                 android:name="tiles_schema_major_version"
                 android:value="1" />
             <meta-data
                 android:name="tiles_schema_minor_version"
                 android:value="600" />
+            <!-- [END android_wear_widget_schema_version_metadata] -->
         </service>
         <!-- [END android_wear_widget_manifest] -->
 
