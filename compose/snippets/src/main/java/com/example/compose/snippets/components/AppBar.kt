@@ -81,7 +81,7 @@ fun AppBarExamples(
             "topBarCenter" -> CenterAlignedTopAppBarExample()
             "topBarMedium" -> MediumTopAppBarExample()
             "topBarLarge" -> LargeTopAppBarExample()
-            "topBarNavigation" -> DetailsScreen { navigateBack() }
+            "topBarNavigation" -> TopBarNavigationExample { navigateBack() }
             "multiSelection" -> AppBarMultiSelectionExample()
             "topBarSubtitle" -> SimpleCenterAlignedTopAppBarWithSubtitle()
             "topBarEnterAlways" -> EnterAlwaysTopAppBar()
@@ -379,25 +379,32 @@ fun LargeTopAppBarExample() {
 @OptIn(ExperimentalMaterial3Api::class)
 // [START android_compose_components_navigation]
 @Composable
-fun DetailsScreen(navigateBack: () -> Unit) {
+fun TopBarNavigationExample(
+    navigateBack: () -> Unit,
+) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Details") },
+                title = {
+                    Text(
+                        "Navigation example",
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(AppIcons.ArrowBack, contentDescription = "Navigate back")
+                        Icon(
+                            painter = rememberVectorPainter(AppIcons.ArrowBack),
+                            contentDescription = "Localized description"
+                        )
                     }
                 },
             )
         },
     ) { innerPadding ->
-        // [START_EXCLUDE]
         Text(
             "Click the back button to pop from the back stack.",
             modifier = Modifier.padding(innerPadding),
         )
-        // [END_EXCLUDE]
     }
 }
 // [END android_compose_components_navigation]

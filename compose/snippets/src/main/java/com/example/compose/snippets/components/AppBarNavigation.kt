@@ -43,7 +43,7 @@ private fun AppBarNavigationNavDisplay() {
                 )
             }
             entry<Details> {
-                DetailsScreen(
+                TopBarNavigationExample(
                     navigateBack = { backStack.removeLastOrNull() }
                 )
             }
