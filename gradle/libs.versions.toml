@@ -9,7 +9,7 @@ androidx-appfunctions = "1.1.0-alpha01"
 androidx-autofill = "1.3.0"
 androidx-benchmark-macro = "1.3.4"
 androidx-cameraX = "1.6.2"
-androidx-car = "1.7.0"
+androidx-car = "1.9.0-alpha03"
 androidx-compose-bom = "2026.12.00"
 # Compose 1.13.0-rc01 and material3 1.5.0-rc01, for the snippets that DAC previews.
 androidx-compose-bom-alpha = "2026.12.00"
@@ -33,6 +33,7 @@ androidx-ink = "1.1.0-alpha13"
 androidx-lifecycle-compose = "2.11.1"
 androidx-lifecycle-runtime-compose = "2.11.1"
 androidx-lifecycle-viewmodel-navigation3 = "2.11.1"
+androidx-media = "1.8.0"
 androidx-lifecycle-viewmodel-savedstate = "2.12.0-alpha07"
 androidx-mediarouter = "1.9.0"
 androidx-navigation = "2.10.2"
@@ -52,6 +53,7 @@ androidx-window = "1.6.0-alpha05"
 androidx-window-core = "1.5.1"
 androidx-window-java = "1.5.1"
 androidx-work-runtime = "2.12.0"
+androidxHiltLifecycleViewmodelCompose = "1.4.0"
 androidxHiltNavigationCompose = "1.4.0"
 appcompat = "1.8.0"
 biometricKtx = "1.4.0"
@@ -252,6 +254,7 @@ androidx-glance-wear-core = { module = "androidx.glance.wear:wear-core", version
 androidx-glance-wear-tooling-preview = { module = "androidx.glance.wear:wear-tooling-preview", version.ref = "glance-wear" }
 androidx-graphics-shapes = "androidx.graphics:graphics-shapes:1.1.0"
 androidx-health-connect = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
+androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "androidxHiltLifecycleViewmodelCompose" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "androidxHiltNavigationCompose" }
 androidx-ink-authoring = { module = "androidx.ink:ink-authoring", version.ref = "androidx-ink" }
 androidx-ink-authoring-android = { module = "androidx.ink:ink-authoring-android", version.ref = "androidx-ink" }
@@ -274,6 +277,7 @@ androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-view
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle-viewmodel-navigation3" }
 androidx-lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "androidx-lifecycle-viewmodel-savedstate" }
 androidx-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
+androidx-media = { module = "androidx.media:media", version.ref = "androidx-media" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
 androidx-media3-common-ktx = { module = "androidx.media3:media3-common-ktx", version.ref = "media3CommonKtx" }
 androidx-media3-effect = { module = "androidx.media3:media3-effect", version.ref = "media3" }
