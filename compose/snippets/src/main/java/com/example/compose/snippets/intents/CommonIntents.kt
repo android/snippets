@@ -22,7 +22,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
-import android.os.Build
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
@@ -30,7 +29,7 @@ import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds
 import android.provider.MediaStore
 import android.provider.Settings
-import androidx.annotation.RequiresApi
+import androidx.core.content.IntentCompat
 import com.google.android.gms.actions.NoteIntents
 import com.google.android.gms.actions.ReserveIntents
 
@@ -290,7 +289,6 @@ private class ComposeMmsSmstoActivity : Activity() {
     // [END android_intents_common_compose_mms_smsto]
 }
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private object ImageCaptureScope : Activity() {
     // [START android_intents_common_image_capture]
     const val REQUEST_IMAGE_CAPTURE = 1
@@ -314,7 +312,9 @@ private object ImageCaptureScope : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_IMAGE_CAPTURE && resultCode == Activity.RESULT_OK) {
-            val thumbnail: Bitmap? = data?.getParcelableExtra("data", Bitmap::class.java)
+            val thumbnail: Bitmap? = data?.let {
+                IntentCompat.getParcelableExtra(it, "data", Bitmap::class.java)
+            }
             // Do other work with full size photo saved in locationForPhotos.
             // ...
         }
@@ -378,7 +378,6 @@ private object PickContactDataScope : Activity() {
     // [END android_intents_common_pick_contact_data]
 }
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private object GetFileScope : Activity() {
     // [START android_intents_common_get_file]
     const val REQUEST_IMAGE_GET = 1
@@ -394,7 +393,9 @@ private object GetFileScope : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_IMAGE_GET && resultCode == Activity.RESULT_OK) {
-            val thumbnail: Bitmap? = data?.getParcelableExtra("data", Bitmap::class.java)
+            val thumbnail: Bitmap? = data?.let {
+                IntentCompat.getParcelableExtra(it, "data", Bitmap::class.java)
+            }
             val fullPhotoUri: Uri? = data?.data
             // Do work with photo saved at fullPhotoUri.
             // ...

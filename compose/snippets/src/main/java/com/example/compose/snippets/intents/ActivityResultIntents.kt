@@ -22,13 +22,12 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.media.RingtoneManager
 import android.net.Uri
-import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
-import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityOptionsCompat
+import androidx.core.content.IntentCompat
 
 private class RegisterActivityResultExample : ComponentActivity() {
     // [START android_intents_result_register]
@@ -53,7 +52,6 @@ private fun createTestRegistry(expectedResult: Bitmap) {
     // [END android_intents_result_test_registry]
 }
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 // [START android_intents_result_custom_contract]
 class PickRingtone : ActivityResultContract<Int, Uri?>() {
     override fun createIntent(context: Context, ringtoneType: Int) =
@@ -65,7 +63,13 @@ class PickRingtone : ActivityResultContract<Int, Uri?>() {
         if (resultCode != Activity.RESULT_OK) {
             return null
         }
-        return result?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+        return result?.let {
+            IntentCompat.getParcelableExtra(
+                it,
+                RingtoneManager.EXTRA_RINGTONE_PICKED_URI,
+                Uri::class.java
+            )
+        }
     }
 }
 // [END android_intents_result_custom_contract]
