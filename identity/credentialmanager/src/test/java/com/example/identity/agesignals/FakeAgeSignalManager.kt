@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.android.identity.agesignals
+package com.example.identity.agesignals
 
 // [START android_identity_agesignals_fake_manager]
 import android.content.Context

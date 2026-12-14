@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.android.identity.agesignals
+package com.example.identity.agesignals
 
 import android.app.Service
 import android.content.Context

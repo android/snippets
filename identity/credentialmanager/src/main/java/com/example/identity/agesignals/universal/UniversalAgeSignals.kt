@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-package com.example.android.identity.agesignals.universal
+package com.example.identity.agesignals.universal
 
 // [START android_identity_agesignals_universal_router]
 import android.app.Activity
 import android.content.Context
 import android.os.Build
 // [START_EXCLUDE silent]
-import com.example.android.identity.agesignals.AndroidUnifiedAgeSignals
-import com.example.android.identity.agesignals.PlayUnifiedAgeSignals
-import com.example.android.identity.agesignals.UnifiedAgeSignals
-import com.example.android.identity.agesignals.UnifiedAgeSignalsResponse
+import com.example.identity.agesignals.AndroidUnifiedAgeSignals
+import com.example.identity.agesignals.PlayUnifiedAgeSignals
+import com.example.identity.agesignals.UnifiedAgeSignals
+import com.example.identity.agesignals.UnifiedAgeSignalsResponse
 // [END_EXCLUDE]
 import com.google.android.play.agesignals.AgeSignalsException as PlayAgeSignalsException
 import com.google.android.play.agesignals.model.AgeSignalsErrorCode
