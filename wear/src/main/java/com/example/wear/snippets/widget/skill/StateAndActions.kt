@@ -14,15 +14,10 @@
  * limitations under the License.
  */
 
-@file:SuppressLint("RestrictedApi")
-
 package com.example.wear.snippets.widget.skill
 
 // [START android_wear_widget_skill_state_adjuster]
-// [START_EXCLUDE silent]
-import android.annotation.SuppressLint
-// [END_EXCLUDE]
-import androidx.compose.remote.creation.compose.action.valueChange
+import androidx.compose.remote.creation.compose.action.valueChangeAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteColumn
@@ -30,17 +25,18 @@ import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.layout.RemoteRow
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
+import androidx.compose.remote.creation.compose.state.MutableRemoteInt
 import androidx.compose.remote.creation.compose.state.rdp
-import androidx.compose.remote.creation.compose.state.rememberMutableRemoteInt
 import androidx.compose.remote.creation.compose.state.rs
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.wear.compose.remote.material3.RemoteButton
 import androidx.wear.compose.remote.material3.RemoteText
 
 @RemoteComposable
 @Composable
 fun StatefulAdjusterSection() {
-    val value = rememberMutableRemoteInt(0)
+    val value = remember { MutableRemoteInt(0) }
 
     RemoteColumn(
         modifier = RemoteModifier.fillMaxSize(),
@@ -50,10 +46,10 @@ fun StatefulAdjusterSection() {
         // Call value.toRemoteString() as a member method (no extension import)
         RemoteText(text = "Value: ".rs + value.toRemoteString())
         RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
-            RemoteButton(onClick = valueChange(value, value - 1)) {
+            RemoteButton(onClick = valueChangeAction(value, value - 1)) {
                 RemoteText("-".rs)
             }
-            RemoteButton(onClick = valueChange(value, value + 1)) {
+            RemoteButton(onClick = valueChangeAction(value, value + 1)) {
                 RemoteText("+".rs)
             }
         }

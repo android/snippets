@@ -48,6 +48,7 @@ fun monitorProjectedDeviceConnectivity(
     val lifecycleScope = (context as? LifecycleOwner)?.lifecycleScope
         ?: CoroutineScope(Dispatchers.Main + SupervisorJob())
 
+    // [START androidxr_is_projected_device_connected]
     lifecycleScope.launch {
         var cleanupAction: (() -> Unit)? = null
 
@@ -58,6 +59,8 @@ fun monitorProjectedDeviceConnectivity(
             ProjectedContext.isProjectedDeviceConnected(context, coroutineContext)
                 .distinctUntilChanged()
                 .collectLatest { isConnected ->
+                    // Update your app's UI on the phone (for example, enable a "Launch on glasses" button)
+                    // [END androidxr_is_projected_device_connected]
                     // Clean up any previous session resources prior to state transitions.
                     cleanupAction?.invoke()
                     cleanupAction = null
