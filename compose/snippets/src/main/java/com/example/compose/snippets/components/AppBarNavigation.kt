@@ -19,7 +19,6 @@ package com.example.compose.snippets.components
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -37,9 +36,7 @@ private fun AppBarNavigationNavDisplay() {
             entry<Home> {
                 HomeScreen(
                     onNavigateToDetails = { backStack.add(Details) },
-                    // [START_EXCLUDE]
-                    modifier = Modifier,
-                    // [END_EXCLUDE]
+                    // ...
                 )
             }
             entry<Details> {
@@ -55,12 +52,8 @@ private fun AppBarNavigationNavDisplay() {
 @Composable
 private fun HomeScreen(
     onNavigateToDetails: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Button(
-        onClick = onNavigateToDetails,
-        modifier = modifier,
-    ) {
+    Button(onClick = onNavigateToDetails) {
         Text("View details")
     }
 }
