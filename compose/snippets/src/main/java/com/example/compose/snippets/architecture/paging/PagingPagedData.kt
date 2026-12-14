@@ -95,6 +95,20 @@ private object PagingPagedDataSnippets {
     }
     // [END android_architecture_paging_paged_data_source]
 
+    abstract class OffsetPagingSource : PagingSource<Int, User>() {
+        // [START android_architecture_paging_paged_data_offset_refresh_key]
+        // Only for positional or offset PagingSources where Key is a 0-based item index
+        // rather than a page number.
+        override fun getRefreshKey(state: PagingState<Int, User>): Int? {
+            // Center the refreshed load around the user's current viewport so the list
+            // does not jump back to the top on invalidation.
+            return state.anchorPosition?.let { anchorPosition ->
+                (anchorPosition - state.config.initialLoadSize / 2).coerceAtLeast(0)
+            }
+        }
+        // [END android_architecture_paging_paged_data_offset_refresh_key]
+    }
+
     abstract class ErrorHandlingPagingSource(
         val backend: ExampleBackendService,
         val query: String

@@ -121,6 +121,32 @@ private object ViewModelSavedStateSnippet4 {
     // [END android_architecture_viewmodel_savedstate_saveable]
 }
 
+private object ViewModelSavedStateSnippetNested {
+    // [START android_architecture_viewmodel_savedstate_nested]
+    class FilterStateHolder(private val savedStateHandle: SavedStateHandle) {
+        // Uses the key "selectedCategory" inside its own scoped SavedStateHandle.
+        private val _selectedCategory =
+            savedStateHandle.getMutableStateFlow("selectedCategory", "All")
+        val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
+
+        fun selectCategory(category: String) {
+            _selectedCategory.value = category
+        }
+    }
+
+    class CatalogViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+        // Each FilterStateHolder receives an isolated child SavedStateHandle, so
+        // both can safely use the "selectedCategory" key without colliding.
+        val primaryFilter = FilterStateHolder(
+            savedStateHandle.getOrCreateSavedStateHandle("primaryFilter")
+        )
+        val secondaryFilter = FilterStateHolder(
+            savedStateHandle.getOrCreateSavedStateHandle("secondaryFilter")
+        )
+    }
+    // [END android_architecture_viewmodel_savedstate_nested]
+}
+
 private object ViewModelSavedStateSnippet5 {
     // [START android_architecture_viewmodel_savedstate_temp_file_basic]
     class TempFileViewModel : ViewModel() {
