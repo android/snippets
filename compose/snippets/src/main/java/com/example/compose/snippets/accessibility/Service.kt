@@ -30,23 +30,10 @@ import android.text.style.LocaleSpan
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.RequiresApi
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import java.util.Locale
 
 // [START android_compose_accessibility_service_create]
-// package com.example.android.apis.accessibility
-
-// import android.accessibilityservice.AccessibilityService
-// import android.accessibilityservice.AccessibilityServiceInfo
-// import android.accessibilityservice.FingerprintGestureController
-// import android.accessibilityservice.AccessibilityButtonController
-// import android.accessibilityservice.GestureDescription
-// import android.view.accessibility.AccessibilityEvent
-// import android.view.accessibility.AccessibilityNodeInfo
-// import android.graphics.Path
-// import android.os.Build
-// import android.media.AudioManager
-// import android.content.Context
-
 class MyAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -84,7 +71,6 @@ private abstract class RuntimeConfigAccessibilityService : AccessibilityService(
     // [END android_compose_accessibility_service_runtime_config]
 }
 
-@RequiresApi(Build.VERSION_CODES.BAKLAVA)
 private abstract class InterpretUiAccessibilityService : AccessibilityService() {
     // [START android_compose_accessibility_service_interpret_ui]
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -95,7 +81,8 @@ private abstract class InterpretUiAccessibilityService : AccessibilityService() 
 
         // Inspect properties.
         if (sourceNode.isCheckable) {
-            val state = if (sourceNode.checked == AccessibilityNodeInfo.CHECKED_STATE_TRUE) {
+            val nodeCompat = AccessibilityNodeInfoCompat.wrap(sourceNode)
+            val state = if (nodeCompat.checked == AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE) {
                 "Checked"
             } else {
                 "Unchecked"
@@ -248,11 +235,6 @@ private abstract class AccessibilityButtonAccessibilityService : AccessibilitySe
 
 private fun multilingualTts() {
     // [START android_compose_accessibility_service_multilingual_tts]
-    // import android.text.Spannable
-    // import android.text.SpannableStringBuilder
-    // import android.text.style.LocaleSpan
-    // import java.util.Locale
-
     // Wrap text in LocaleSpan to indicate language.
     val spannable = SpannableStringBuilder("Bonjour")
     spannable.setSpan(
