@@ -292,14 +292,7 @@ private class ComposeMmsSmstoActivity : Activity() {
 private object ImageCaptureScope : Activity() {
     // [START android_intents_common_image_capture]
     const val REQUEST_IMAGE_CAPTURE = 1
-    // [START_EXCLUDE silent]
-    /*
-    // [END_EXCLUDE]
-    val locationForPhotos: Uri = ...
-    // [START_EXCLUDE silent]
-     */
-    val locationForPhotos: Uri = Uri.EMPTY
-    // [END_EXCLUDE]
+    lateinit var locationForPhotos: Uri
 
     fun capturePhoto(targetFilename: String) {
         val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
