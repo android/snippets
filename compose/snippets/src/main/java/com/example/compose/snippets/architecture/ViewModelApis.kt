@@ -20,13 +20,19 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
 
 private object ViewModelApisSnippet1 {
     class MyViewModel : ViewModel()
@@ -103,3 +109,59 @@ fun RememberViewModelStoreProviderSample() {
     }
 }
 // [END android_architecture_viewmodel_apis_remember_provider]
+
+private object ViewModelApisSnippet3 {
+    class SharedViewModel : ViewModel()
+
+    // [START android_architecture_viewmodel_apis_nav_graph]
+    // import androidx.lifecycle.viewmodel.compose.viewModel
+
+    @Composable
+    fun MyAppNavHost() {
+        val navController = rememberNavController()
+        NavHost(navController = navController, startDestination = "parentNavigationRoute") {
+            navigation(startDestination = "myScreen", route = "parentNavigationRoute") {
+                // ...
+                composable("myScreen") { backStackEntry ->
+                    // Retrieve the NavBackStackEntry of "parentNavigationRoute".
+                    val parentEntry = remember(backStackEntry) {
+                        navController.getBackStackEntry("parentNavigationRoute")
+                    }
+                    // Get the ViewModel scoped to the `parentNavigationRoute` Nav graph.
+                    val parentViewModel: SharedViewModel = viewModel(parentEntry)
+                    // ...
+                }
+            }
+        }
+    }
+    // [END android_architecture_viewmodel_apis_nav_graph]
+}
+
+private object ViewModelApisSnippet4 {
+    class SharedViewModel : ViewModel()
+
+    // [START android_architecture_viewmodel_apis_nav_graph_hilt]
+    // import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
+    @Composable
+    fun MyAppNavHost() {
+        val navController = rememberNavController()
+        NavHost(navController = navController, startDestination = "parentNavigationRoute") {
+            navigation(startDestination = "myScreen", route = "parentNavigationRoute") {
+                // ...
+                composable("myScreen") { backStackEntry ->
+                    val parentEntry = remember(backStackEntry) {
+                        navController.getBackStackEntry("parentNavigationRoute")
+                    }
+
+                    // ViewModel API available in hilt.hilt-lifecycle-viewmodel-compose.
+                    // The ViewModel is scoped to the `parentNavigationRoute` Navigation graph
+                    // and is provided using the Hilt-generated ViewModel factory.
+                    val parentViewModel: SharedViewModel = hiltViewModel(parentEntry)
+                    // ...
+                }
+            }
+        }
+    }
+    // [END android_architecture_viewmodel_apis_nav_graph_hilt]
+}
