@@ -16,6 +16,7 @@
 
 package com.example.compose.snippets.test
 
+import android.view.View
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,13 +32,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRootWithViewInteraction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso
+import androidx.test.espresso.action.ViewActions.swipeLeft
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.contrib.RecyclerViewActions
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.test.uiautomator.By
@@ -46,6 +54,7 @@ import androidx.test.uiautomator.UiObject2
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
+import org.hamcrest.CoreMatchers.allOf
 import org.junit.Rule
 import org.junit.Test
 
@@ -150,3 +159,51 @@ class Interoperability {
         // [END android_compose_testing_interop_uiautomator_findobject]
     }
 }
+
+@OptIn(ExperimentalTestApi::class)
+class OnRootWithViewInteractionApiSnippets {
+    private val recyclerViewId = View.generateViewId()
+    private val rootViewId = View.generateViewId()
+    private val viewPagerViewId = View.generateViewId()
+    private val fragmentRootViewId = View.generateViewId()
+
+// [START android_compose_test_onRootWithViewInteraction_api_1]
+    @Test
+    fun testComposeButtonInsideRecyclerViewItem() = runComposeUiTest {
+        // Scroll to the desired position using Espresso
+        Espresso.onView(withId(recyclerViewId))
+            .perform(RecyclerViewActions.scrollToPosition<MyViewHolder>(3))
+
+        // Define an Espresso ViewInteraction that uniquely identifies the row
+        val rowView = Espresso.onView(
+            allOf(
+                withId(rootViewId),
+                hasDescendant(withText("Item #3"))
+            )
+        )
+
+        // Scope the Compose search strictly to that specific row View
+        onRootWithViewInteraction(rowView)
+            .onNode(hasText("Like"))
+            .performClick()
+    }
+// [END android_compose_test_onRootWithViewInteraction_api_1]
+
+// [START android_compose_test_onRootWithViewInteraction_api_2]
+    @Test
+    fun testComposeButtonInsideViewPagerItem() = runComposeUiTest {
+        // Swipe to the desired page using Espresso
+        Espresso.onView(withId(viewPagerViewId)).perform(swipeLeft())
+
+        // Identify the specific container view using Espresso
+        val fragmentB = Espresso.onView(withId(fragmentRootViewId))
+
+        // The generic text "Save" is now unique within this view scope
+        onRootWithViewInteraction(fragmentB)
+            .onNode(hasText("Save"))
+            .assertIsDisplayed()
+    }
+// [END android_compose_test_onRootWithViewInteraction_api_2]
+}
+
+private class MyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
