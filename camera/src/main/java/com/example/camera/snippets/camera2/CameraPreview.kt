@@ -18,7 +18,12 @@ package com.example.camera.snippets.camera2
 
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
+import android.util.Size
 import android.view.SurfaceView
+import androidx.camera.viewfinder.core.ViewfinderSurfaceRequest
+import androidx.camera.viewfinder.core.camera2.Camera2TransformationInfo
+import androidx.camera.viewfinder.view.ViewfinderView
+import androidx.camera.viewfinder.view.requestSurfaceSession
 import kotlin.math.min
 
 private class AutoFitSurfaceView(
@@ -95,4 +100,23 @@ private object CameraPreviewSnippets {
         return (sensorOrientationDegrees - surfaceRotationDegrees * sign + 360) % 360
     }
     // [END android_camera2_camera_preview_compute_relative_rotation]
+}
+
+private class ViewfinderSnippets(
+    private val viewfinderView: ViewfinderView,
+    private val characteristics: CameraCharacteristics,
+    private val width: Int,
+    private val height: Int,
+) {
+    // [START android_camera2_camera_preview_viewfinder]
+    suspend fun startCamera() {
+        val previewResolution = Size(width, height)
+        val viewfinderSurfaceRequest =
+            ViewfinderSurfaceRequest(previewResolution.width, previewResolution.height)
+        viewfinderView.transformationInfo =
+            Camera2TransformationInfo.createFromCharacteristics(characteristics)
+        val surfaceSession = viewfinderView.requestSurfaceSession(viewfinderSurfaceRequest)
+        /* create a CaptureSession using surfaceSession.surface as usual */
+    }
+    // [END android_camera2_camera_preview_viewfinder]
 }
