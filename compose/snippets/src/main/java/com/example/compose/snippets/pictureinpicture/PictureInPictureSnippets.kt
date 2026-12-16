@@ -16,6 +16,7 @@
 
 package com.example.compose.snippets.pictureinpicture
 
+import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.BroadcastReceiver
@@ -23,10 +24,13 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Build.VERSION_CODES_FULL.CINNAMON_BUN_2
 import android.util.Log
 import android.util.Rational
 import androidx.activity.ComponentActivity
+import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
@@ -50,6 +54,7 @@ import androidx.core.util.Consumer
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
+import com.example.compose.snippets.R
 
 var shouldEnterPipMode by mutableStateOf(false)
 private const val PIP_TAG = "PiP info"
@@ -386,4 +391,105 @@ fun EnterPiPPre12(shouldEnterPipMode: Boolean) {
         Log.i("PiP info", "API does not support PiP")
     }
     // [END android_compose_pip_pre12_should_enter_pip]
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    @Composable
+    fun primaryAction() {
+        // Remote actions that are for demonstrative purposes only.
+        val context = LocalContext.current
+        val playPauseAction = buildRemoteAction(
+            context = context,
+            iconResId = R.drawable.play_pause,
+            title = "Play/Pause",
+            contentDescription = "play/pause"
+        )
+        val rewindAction = buildRemoteAction(
+            context = context,
+            iconResId = R.drawable.fast_rewind,
+            title = "Rewind",
+            contentDescription = "rewind"
+        )
+        val fastForwardAction = buildRemoteAction(
+            context = context,
+            iconResId = R.drawable.fast_forward,
+            title = "Fast Forward",
+            contentDescription = "fast forward"
+        )
+        // [START android_compose_pip_primary_action]
+        val menuActions = listOf(playPauseAction, rewindAction, fastForwardAction)
+        val builder = PictureInPictureParams.Builder()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+            Build.VERSION.SDK_INT_FULL >= CINNAMON_BUN_2
+        ) {
+            // Pass playPauseAction to use the modern PiP menu UI.
+            builder.setActions(menuActions, playPauseAction)
+        } else {
+            builder.setActions(menuActions)
+        }
+        context.findActivity().setPictureInPictureParams(builder.build())
+        // [END android_compose_pip_primary_action]
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    @Composable
+    fun overlayActionsAndClear() {
+        val context = LocalContext.current
+        // Remote actions that are for demonstrative purposes only.
+        val ctaAction = buildRemoteAction(
+            context = context,
+            iconResId = R.drawable.play,
+            title = "Click",
+            contentDescription = "click through action"
+        )
+        val skipAdAction = buildRemoteAction(
+            context = context,
+            iconResId = R.drawable.skip_next,
+            title = "Skip",
+            contentDescription = "skip ad"
+        )
+        // [START android_compose_pip_overlay_actions]
+        if (Build.VERSION.SDK_INT_FULL >= CINNAMON_BUN_2) {
+            val maxOverlayActions = context.findActivity().getMaxNumPictureInPictureOverlayActions()
+            val overlayActions = listOf(ctaAction, skipAdAction).take(maxOverlayActions)
+            val primaryOverlay = ctaAction.takeIf { it in overlayActions }
+
+            val params = PictureInPictureParams.Builder()
+                .setOverlayActions(overlayActions, primaryOverlay)
+                .build()
+            context.findActivity().setPictureInPictureParams(params)
+            // [END android_compose_pip_overlay_actions]
+        }
+
+        // [START android_compose_pip_clear_clear_actions]
+        if (Build.VERSION.SDK_INT_FULL >= CINNAMON_BUN_2) {
+            // Pass an empty list (not null) to clear existing overlay actions.
+            val params = PictureInPictureParams.Builder()
+                .setOverlayActions(emptyList(), null)
+                .build()
+            context.findActivity().setPictureInPictureParams(params)
+        }
+        // [END android_compose_pip_clear_clear_actions]
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun buildRemoteAction(
+    context: Context,
+    @DrawableRes iconResId: Int,
+    title: String,
+    contentDescription: String,
+    pendingIntent: PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(),
+        PendingIntent.FLAG_IMMUTABLE
+    ),
+): RemoteAction {
+    return RemoteAction(
+        Icon.createWithResource(context, iconResId),
+        title,
+        contentDescription,
+        pendingIntent
+    )
 }
