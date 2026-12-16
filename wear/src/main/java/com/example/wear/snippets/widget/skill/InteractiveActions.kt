@@ -35,7 +35,11 @@ import androidx.wear.compose.remote.material3.RemoteText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @RemoteComposable
 @Composable
@@ -81,20 +85,45 @@ fun InteractiveHeaderAndRefreshSection(
 
 const val ACTION_REFRESH_WIDGET = "com.example.wear.ACTION_REFRESH_WIDGET"
 
-class WidgetUpdateReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
+object WidgetRefreshCoordinator {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val updateMutex = Mutex()
+    private val widget = MyWidget()
+
+    suspend fun refresh(context: Context) {
+        val appContext = context.applicationContext
+        updateMutex.withLock {
             try {
-                MyWidget().triggerUpdateAll(context)
+                widget.triggerUpdateAll(appContext)
+            } catch (e: TimeoutCancellationException) {
+                Log.w("WidgetRefresh", "Widget update timed out", e)
             } catch (e: CancellationException) {
                 throw e
-            } catch (t: Throwable) {
-                Log.e("WidgetUpdateReceiver", "Failed to update widget", t)
+            } catch (e: Exception) {
+                Log.e("WidgetRefresh", "Failed to update widget", e)
+            }
+        }
+    }
+
+    fun refreshFromReceiver(
+        context: Context,
+        pendingResult: BroadcastReceiver.PendingResult,
+    ) {
+        val appContext = context.applicationContext
+        scope.launch {
+            try {
+                refresh(appContext)
             } finally {
                 pendingResult.finish()
             }
         }
+    }
+}
+
+class WidgetUpdateReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val pendingResult = goAsync()
+        WidgetRefreshCoordinator.refreshFromReceiver(context, pendingResult)
     }
 }
 // [END android_wear_widget_skill_interactive_actions]
