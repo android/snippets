@@ -9,6 +9,7 @@ kotlin {
 android {
     namespace = "com.example.media"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.media"
