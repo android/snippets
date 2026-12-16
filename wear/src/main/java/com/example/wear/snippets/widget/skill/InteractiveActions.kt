@@ -37,6 +37,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -96,6 +98,7 @@ object WidgetRefreshCoordinator {
             try {
                 widget.triggerUpdateAll(appContext)
             } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
                 Log.w("WidgetRefresh", "Widget update timed out", e)
             } catch (e: CancellationException) {
                 throw e
