@@ -23,7 +23,6 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import android.util.Base64
 import androidx.credentials.ClearCredentialStateRequest
-import androidx.credentials.ClearCredentialStateRequest.Companion.TYPE_CLEAR_RESTORE_CREDENTIAL
 import androidx.credentials.CreateRestoreCredentialRequest
 import androidx.credentials.CreateRestoreCredentialResponse
 import androidx.credentials.CredentialManager
@@ -32,11 +31,13 @@ import androidx.credentials.GetCredentialResponse
 import androidx.credentials.GetRestoreCredentialOption
 import androidx.credentials.PublicKeyCredential
 import androidx.credentials.RestoreCredential
+import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.credentials.exceptions.restorecredential.E2eeUnavailableException
 import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
 class RestoreCredentialsFunctions(
@@ -45,30 +46,44 @@ class RestoreCredentialsFunctions(
 ) {
     suspend fun createRestoreKey(
         requestJson: String,
-    ) {
+    ): CreateRestoreCredentialResponse {
         // [START android_identity_restore_cred_create]
         // requestJson contains the credential creation options sent by the server
         val createRestoreRequest = CreateRestoreCredentialRequest(requestJson)
         val response = try {
-            credentialManager.createCredential(context, createRestoreRequest)
+            credentialManager.createCredential(
+                context,
+                createRestoreRequest,
+            ) as CreateRestoreCredentialResponse
         } catch (e: E2eeUnavailableException) {
             // Fall back to local device-to-device (D2D) restore if cloud E2EE is unavailable
             credentialManager.createCredential(
                 context,
                 CreateRestoreCredentialRequest(requestJson, isCloudBackupEnabled = false),
-            )
+            ) as CreateRestoreCredentialResponse
         }
         // [END android_identity_restore_cred_create]
+        return response
     }
 
     suspend fun deleteRestoreKey() {
         // [START android_identity_restore_cred_delete]
         // Clear active credential provider session state
-        credentialManager.clearCredentialState(ClearCredentialStateRequest())
+        try {
+            credentialManager.clearCredentialState(ClearCredentialStateRequest())
+        } catch (e: ClearCredentialException) {
+            // Log or handle if no credential provider is active; still clear the restore key below
+        }
 
         // When the user logs out, delete the restore key
-        val clearRequest = ClearCredentialStateRequest(TYPE_CLEAR_RESTORE_CREDENTIAL)
-        val response = credentialManager.clearCredentialState(clearRequest)
+        try {
+            val clearRequest = ClearCredentialStateRequest(
+                ClearCredentialStateRequest.TYPE_CLEAR_RESTORE_CREDENTIAL,
+            )
+            credentialManager.clearCredentialState(clearRequest)
+        } catch (e: ClearCredentialException) {
+            // Log or handle failure to clear the restore key
+        }
         // [END android_identity_restore_cred_delete]
     }
 
@@ -187,6 +202,7 @@ class RestoreCredentialsFunctions(
         val blobBase64Url = JSONObject(responseJson)
             .optJSONObject("clientExtensionResults")
             ?.optJSONObject("largeBlob")
+            ?.takeUnless { it.isNull("blob") }
             ?.optString("blob", "")
             .orEmpty()
 
@@ -201,36 +217,39 @@ class RestoreCredentialsFunctions(
         )
     }
     // [END android_identity_restore_cred_large_blob_read]
-
-    // [START android_identity_restore_cred_get]
-    suspend fun getRestoreKey(
-        fetchAuthenticationJson: () -> String,
-    ) {
-        // Fetch the options required to get the restore key
-        val authenticationJson = fetchAuthenticationJson()
-
-        // Create the GetRestoreCredentialOption object
-        val options = GetRestoreCredentialOption(authenticationJson)
-        val getRequest = GetCredentialRequest(listOf(options))
-
-        try {
-            val response = credentialManager.getCredential(context, getRequest)
-
-            // Type-check and extract the restore credential
-            val credential = response.credential
-            if (credential is RestoreCredential) {
-                val responseJson = credential.authenticationResponseJson
-            }
-        } catch (e: NoCredentialException) {
-            // No restore key is present on this device
-        }
-    }
-    // [START_EXCLUDE silent]
 }
-// [END_EXCLUDE]
+
+// [START android_identity_restore_cred_get]
+suspend fun getRestoreKey(
+    context: Context,
+    credentialManager: CredentialManager,
+    fetchAuthenticationJson: suspend () -> String,
+): String? {
+    // Fetch the options required to get the restore key
+    val authenticationJson = fetchAuthenticationJson()
+
+    // Create the GetRestoreCredentialOption object
+    val options = GetRestoreCredentialOption(authenticationJson)
+    val getRequest = GetCredentialRequest(listOf(options))
+
+    return try {
+        val response = credentialManager.getCredential(context, getRequest)
+
+        // Type-check and extract the restore credential
+        val credential = response.credential
+        if (credential is RestoreCredential) {
+            credential.authenticationResponseJson
+        } else {
+            null
+        }
+    } catch (e: NoCredentialException) {
+        // No restore key is present on this device
+        null
+    }
+}
 
 class MyBackupAgent : BackupAgent() {
-    // [START_EXCLUDE silent]
+    // Required abstract methods; unused when android:fullBackupOnly="true"
     override fun onBackup(
         oldState: ParcelFileDescriptor?,
         data: BackupDataOutput?,
@@ -242,20 +261,32 @@ class MyBackupAgent : BackupAgent() {
         appVersionCode: Int,
         newState: ParcelFileDescriptor?,
     ) = Unit
-    // [END_EXCLUDE]
 
     override fun onRestoreFinished() {
         super.onRestoreFinished()
         val credentialManager = CredentialManager.create(this)
-        val restoreFunctions = RestoreCredentialsFunctions(this, credentialManager)
 
         runBlocking(Dispatchers.IO) {
-            restoreFunctions.getRestoreKey(
-                fetchAuthenticationJson = {
-                    /* Fetch challenge JSON from server */ ""
+            try {
+                // Stay well under Android's 30-second restoreFinished timeout
+                withTimeoutOrNull(15_000L) {
+                    val responseJson = getRestoreKey(
+                        context = this@MyBackupAgent,
+                        credentialManager = credentialManager,
+                        fetchAuthenticationJson = { fetchAuthenticationJsonFromServer() },
+                    )
+                    if (responseJson != null) {
+                        verifyRestoreResponseOnServer(responseJson)
+                    }
                 }
-            )
+            } catch (e: Exception) {
+                // Log and let Tier 2 foreground fallback retry on first app launch
+            }
         }
     }
 }
 // [END android_identity_restore_cred_get]
+
+private suspend fun fetchAuthenticationJsonFromServer(): String = ""
+
+private suspend fun verifyRestoreResponseOnServer(responseJson: String) = Unit
