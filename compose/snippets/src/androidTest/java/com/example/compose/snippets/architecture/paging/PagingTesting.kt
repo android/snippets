@@ -17,8 +17,12 @@
 package com.example.compose.snippets.architecture.paging
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -30,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -38,6 +43,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.paging.ExperimentalPagingApi
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.LoadType
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -47,6 +54,8 @@ import androidx.paging.PagingSource.LoadResult
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.paging.RemoteMediator.MediatorResult
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.insertSeparators
 import androidx.paging.testing.TestPager
 import androidx.paging.testing.asPagingSourceFactory
@@ -54,11 +63,13 @@ import androidx.paging.testing.asSnapshot
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
@@ -159,6 +170,82 @@ fun test_separators_are_added_every_10_items() = runTest {
     // has the expected separators.
 }
 // [END android_architecture_paging_test_separators]
+
+private data class User(val id: String, val label: String)
+
+@Composable
+private fun UserListScreen(lazyPagingItems: LazyPagingItems<User>) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn {
+            items(lazyPagingItems.itemCount) { index ->
+                lazyPagingItems[index]?.let { user ->
+                    Text(text = user.label)
+                }
+            }
+        }
+        when (val refreshState = lazyPagingItems.loadState.refresh) {
+            is LoadState.Loading -> {
+                CircularProgressIndicator(modifier = Modifier.testTag("LoadingSpinner"))
+            }
+            is LoadState.Error -> {
+                Text(text = refreshState.error.message.orEmpty())
+            }
+            is LoadState.NotLoading -> Unit
+        }
+    }
+}
+
+private class ComposeLoadStateTest {
+    // [START android_architecture_paging_test_compose_load_states]
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun userListScreen_displaysLoadingDataAndErrorStates() {
+        val idle = LoadState.NotLoading(endOfPaginationReached = false)
+        // Emit static PagingData snapshots to test UI state transitions without a
+        // Pager or ViewModel.
+        val pagingDataFlow = MutableStateFlow(PagingData.empty<User>())
+
+        composeTestRule.setContent {
+            val lazyPagingItems = pagingDataFlow.collectAsLazyPagingItems()
+            UserListScreen(lazyPagingItems = lazyPagingItems)
+        }
+
+        // Verify the initial loading UI before any items arrive.
+        pagingDataFlow.value = PagingData.empty(
+            sourceLoadStates = LoadStates(
+                refresh = LoadState.Loading,
+                prepend = idle,
+                append = idle
+            )
+        )
+        composeTestRule.onNodeWithTag("LoadingSpinner").assertIsDisplayed()
+
+        // Verify that loaded items replace the loading indicator.
+        pagingDataFlow.value = PagingData.from(
+            data = listOf(User(id = "1", label = "User A")),
+            sourceLoadStates = LoadStates(
+                refresh = idle,
+                prepend = idle,
+                append = idle
+            )
+        )
+        composeTestRule.onNodeWithTag("LoadingSpinner").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("User A").assertIsDisplayed()
+
+        // Verify that a refresh failure surfaces the error message in the UI.
+        pagingDataFlow.value = PagingData.empty(
+            sourceLoadStates = LoadStates(
+                refresh = LoadState.Error(IOException("Network unavailable")),
+                prepend = idle,
+                append = idle
+            )
+        )
+        composeTestRule.onNodeWithText("Network unavailable").assertIsDisplayed()
+    }
+    // [END android_architecture_paging_test_compose_load_states]
+}
 
 private const val DEFAULT_SUBREDDIT = "androiddev"
 private val CONFIG = PagingConfig(pageSize = 10)
