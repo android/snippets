@@ -109,105 +109,107 @@ private fun configureAgent() {
     // [END android_mlkit_agent_api_configure_agent]
 }
 
-// [START android_mlkit_agent_api_chat_viewmodel]
-data class AgentUiState(
-    val messages: List<String> = emptyList(),
-    val currentResponse: String = "",
-    val activeToolStatus: String? = null,
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null
-)
+private object MlKitAgentApiChatSnippet {
+    // [START android_mlkit_agent_api_chat_viewmodel]
+    data class AgentUiState(
+        val messages: List<String> = emptyList(),
+        val currentResponse: String = "",
+        val activeToolStatus: String? = null,
+        val isLoading: Boolean = false,
+        val errorMessage: String? = null
+    )
 
-class ChatViewModel(
-    private val runner: AgentRunner,
-    private val sessionId: String = "chat_session"
-) : ViewModel() {
+    class ChatViewModel(
+        private val runner: AgentRunner,
+        private val sessionId: String = "chat_session"
+    ) : ViewModel() {
 
-    // Scoped session preserves conversation history across configuration changes (screen rotations)
-    private val session: AgentSession = runner.getOrCreateSession(sessionId)
+        // Scoped session preserves conversation history across configuration changes (screen rotations)
+        private val session: AgentSession = runner.getOrCreateSession(sessionId)
 
-    private val _uiState = MutableStateFlow(AgentUiState())
-    val uiState: StateFlow<AgentUiState> = _uiState.asStateFlow()
+        private val _uiState = MutableStateFlow(AgentUiState())
+        val uiState: StateFlow<AgentUiState> = _uiState.asStateFlow()
 
-    fun sendMessage(userText: String) {
-        _uiState.update {
-            it.copy(
-                messages = it.messages + userText,
-                currentResponse = "",
-                activeToolStatus = null,
-                isLoading = true,
-                errorMessage = null
-            )
-        }
-
-        viewModelScope.launch {
-            val content = Content.builder().text(userText).build()
-            session.runAsync(content)
-                .catch { e ->
-                    val message = when {
-                        e is GenAiException && e.errorCode == GenAiException.ErrorCode.MAX_TURNS_EXCEEDED ->
-                            "Agent exceeded the maximum reasoning turns allowed."
-                        e is GenAiException && e.errorCode == GenAiException.ErrorCode.NOT_AVAILABLE ->
-                            "On-device AI is currently unavailable."
-                        e is GenAiException && e.errorCode == GenAiException.ErrorCode.BUSY ->
-                            "On-device AI is busy. Please try again."
-                        else -> e.localizedMessage ?: "Agent error"
-                    }
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            activeToolStatus = null,
-                            errorMessage = message
-                        )
-                    }
-                }
-                .collect { event ->
-                    when (event) {
-                        is AgentEvent.TextMessage -> {
-                            _uiState.update {
-                                it.copy(
-                                    currentResponse = if (event.isPartial) {
-                                        it.currentResponse + event.text
-                                    } else {
-                                        event.text.ifEmpty { it.currentResponse }
-                                    },
-                                    activeToolStatus = null
-                                )
-                            }
-                        }
-                        is AgentEvent.FunctionCall -> {
-                            _uiState.update {
-                                it.copy(activeToolStatus = "Executing ${event.name}...")
-                            }
-                        }
-                        is AgentEvent.FunctionResponse -> {
-                            _uiState.update {
-                                it.copy(activeToolStatus = "Received data from ${event.name}")
-                            }
-                        }
-                        else -> {}
-                    }
-                }
-
-            // Finalize message once stream completes
+        fun sendMessage(userText: String) {
             _uiState.update {
                 it.copy(
-                    messages = it.messages + it.currentResponse,
+                    messages = it.messages + userText,
                     currentResponse = "",
                     activeToolStatus = null,
-                    isLoading = false
+                    isLoading = true,
+                    errorMessage = null
                 )
             }
+
+            viewModelScope.launch {
+                val content = Content.builder().text(userText).build()
+                session.runAsync(content)
+                    .catch { e ->
+                        val message = when {
+                            e is GenAiException && e.errorCode == GenAiException.ErrorCode.MAX_TURNS_EXCEEDED ->
+                                "Agent exceeded the maximum reasoning turns allowed."
+                            e is GenAiException && e.errorCode == GenAiException.ErrorCode.NOT_AVAILABLE ->
+                                "On-device AI is currently unavailable."
+                            e is GenAiException && e.errorCode == GenAiException.ErrorCode.BUSY ->
+                                "On-device AI is busy. Please try again."
+                            else -> e.localizedMessage ?: "Agent error"
+                        }
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                activeToolStatus = null,
+                                errorMessage = message
+                            )
+                        }
+                    }
+                    .collect { event ->
+                        when (event) {
+                            is AgentEvent.TextMessage -> {
+                                _uiState.update {
+                                    it.copy(
+                                        currentResponse = if (event.isPartial) {
+                                            it.currentResponse + event.text
+                                        } else {
+                                            event.text.ifEmpty { it.currentResponse }
+                                        },
+                                        activeToolStatus = null
+                                    )
+                                }
+                            }
+                            is AgentEvent.FunctionCall -> {
+                                _uiState.update {
+                                    it.copy(activeToolStatus = "Executing ${event.name}...")
+                                }
+                            }
+                            is AgentEvent.FunctionResponse -> {
+                                _uiState.update {
+                                    it.copy(activeToolStatus = "Received data from ${event.name}")
+                                }
+                            }
+                            else -> {}
+                        }
+                    }
+
+                // Finalize message once stream completes
+                _uiState.update {
+                    it.copy(
+                        messages = it.messages + it.currentResponse,
+                        currentResponse = "",
+                        activeToolStatus = null,
+                        isLoading = false
+                    )
+                }
+            }
+        }
+
+        override fun onCleared() {
+            super.onCleared()
+            // Cleanly evicts conversation memory from RAM when ViewModel is destroyed
+            session.close()
         }
     }
-
-    override fun onCleared() {
-        super.onCleared()
-        // Cleanly evicts conversation memory from RAM when ViewModel is destroyed
-        session.close()
-    }
+    // [END android_mlkit_agent_api_chat_viewmodel]
 }
-// [END android_mlkit_agent_api_chat_viewmodel]
 
 private suspend fun streamTextTokens(session: AgentSession) {
     // [START android_mlkit_agent_api_stream_text_tokens]
