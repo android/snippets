@@ -38,6 +38,7 @@ import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONArray
 import org.json.JSONObject
 
 class RestoreCredentialsFunctions(
@@ -100,6 +101,33 @@ class RestoreCredentialsFunctions(
     }
 
     // [START android_identity_restore_cred_large_blob_create]
+    // Use this helper if your app doesn't have a WebAuthn server and builds creation JSON locally.
+    fun buildLocalLargeBlobCreationOptions(
+        rpId: String,
+        rpName: String,
+        userId: ByteArray,
+        userName: String,
+        userDisplayName: String = userName,
+    ): JSONObject {
+        require(userId.size in 1..64) { "user.id must be 1 to 64 bytes." }
+        val base64UrlFlags = Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+        val challengeBytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        return JSONObject()
+            .put("challenge", Base64.encodeToString(challengeBytes, base64UrlFlags))
+            .put("rp", JSONObject().put("id", rpId).put("name", rpName))
+            .put(
+                "user",
+                JSONObject()
+                    .put("id", Base64.encodeToString(userId, base64UrlFlags))
+                    .put("name", userName)
+                    .put("displayName", userDisplayName),
+            )
+            .put(
+                "pubKeyCredParams",
+                JSONArray().put(JSONObject().put("type", "public-key").put("alg", -7)),
+            )
+    }
+
     suspend fun createRestoreKeyWithLargeBlobSupport(
         creationOptionsJson: JSONObject,
     ): CreateRestoreCredentialResponse {
@@ -181,6 +209,15 @@ class RestoreCredentialsFunctions(
         val authenticationResponseJson: String,
         val largeBlobBytes: ByteArray?,
     )
+
+    // Use this helper if your app doesn't have a WebAuthn server and builds read JSON locally.
+    fun buildLocalLargeBlobReadOptions(rpId: String): JSONObject {
+        val base64UrlFlags = Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+        val challengeBytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        return JSONObject()
+            .put("challenge", Base64.encodeToString(challengeBytes, base64UrlFlags))
+            .put("rpId", rpId)
+    }
 
     suspend fun getRestoreKeyAndLargeBlob(
         authenticationOptionsJson: JSONObject,
