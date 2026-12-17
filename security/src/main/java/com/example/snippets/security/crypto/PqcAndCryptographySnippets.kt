@@ -202,9 +202,10 @@ fun createPlatformTlsClient(): OkHttpClient {
 class PartnerTlsConnector {
 
     companion object {
-        // Temporary workaround while partner WAF upgrades to >= 4 KB TLS 1.3 ClientHello.
-        private val TEMPORARY_CLASSICAL_GROUPS = arrayOf("P-384", "X25519", "P-256")
-        private const val TEMPORARY_CLASSICAL_GROUPS_PROP = "P-384,X25519,P-256"
+        // Temporary pre-change classical baseline while partner WAF/CDN upgrades
+        // for >= 4 KB multi-segment ClientHello and Bot Management ML / WAF rules.
+        private val TEMPORARY_CLASSICAL_GROUPS = arrayOf("X25519", "P-256", "P-384")
+        private const val TEMPORARY_CLASSICAL_GROUPS_PROP = "X25519,P-256,P-384"
     }
 
     fun openConnection(url: URL): HttpsURLConnection {
