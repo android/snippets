@@ -63,7 +63,7 @@
             android:exported="false">
             <meta-data
                 android:name="androidx.credentials.agesignals.AGE_SIGNAL_PROVIDER_KEY"
-                android:value="com.example.agesignals.simulated.SimulatedAgeSignalProvider" />
+                android:value="com.example.identity.agesignals.SimulatedAgeSignalProvider" />
         </service>
         <!-- [END android_identity_agesignals_simulated_manifest] -->
 
