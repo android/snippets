@@ -28,7 +28,6 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.LocalRippleConfiguration
 import androidx.compose.material.RippleConfiguration
 import androidx.compose.material.ripple
@@ -239,7 +238,6 @@ private class ScaleIndicationNode(
 fun App() {
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun MyComposableDisabledRippleConfig() {
     // [START android_compose_userinteractions_disabled_ripple_configuration]
@@ -252,12 +250,10 @@ private fun MyComposableDisabledRippleConfig() {
 }
 
 // [START android_compose_userinteractions_my_ripple_configuration]
-@OptIn(ExperimentalMaterialApi::class)
 private val MyRippleConfiguration =
     RippleConfiguration(color = Color.Red, rippleAlpha = MyRippleAlpha)
 
 // [START_EXCLUDE]
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun MyComposableMyRippleConfig() {
 // [END_EXCLUDE]
