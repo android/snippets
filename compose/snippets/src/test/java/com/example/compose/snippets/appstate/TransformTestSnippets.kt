@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 
-// [START_EXCLUDE]
 private interface SearchApi {
     suspend fun search(query: String): List<String>
 }
@@ -79,7 +78,6 @@ class TransformTestSnippets {
             }
         }
     }
-    // [END_EXCLUDE]
 
     // [START android_compose_appstate_transform_unit_test]
     @Test

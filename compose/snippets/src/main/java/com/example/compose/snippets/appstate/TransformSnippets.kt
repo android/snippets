@@ -36,6 +36,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
@@ -53,7 +54,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
-// [START_EXCLUDE]
 private interface SearchApi {
     suspend fun search(query: String): List<String>
 }
@@ -62,7 +62,6 @@ private class DebounceSnippetScope(
     private val coroutineScope: CoroutineScope,
     private val api: SearchApi,
 ) {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_debounce]
     var query: String by mutableStateOf("")
     val searchResults: List<String> by transform<List<String>>(
@@ -81,14 +80,12 @@ private class DebounceSnippetScope(
         results
     }
     // [END android_compose_appstate_transform_debounce]
-// [START_EXCLUDE]
 }
 
 data class LogEntry(val id: String) {
     fun matchesQuery(query: String): Boolean = true
 }
 
-// [END_EXCLUDE]
 // [START android_compose_appstate_transform_composable]
 @Composable
 fun LogViewerScreen(
@@ -115,21 +112,19 @@ fun LogViewerScreen(
 }
 // [END android_compose_appstate_transform_composable]
 
-// [START_EXCLUDE]
 private const val NOTIFICATION_ID = 1
 private fun buildSessionCompleteNotification(taskId: String): Notification = Notification()
 
 private object ListenerSnippetScope {
     private data object FocusSessionKey :
         androidx.appstate.statestore.StateStoreKey<FocusSession>(defaultValue = FocusSession.Idle)
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_listener]
     class FocusSessionManager(
         private val stateStore: StateStore,
         private val notificationManager: NotificationManager,
         scope: CoroutineScope,
     ) {
-        val session: State<FocusSession> = stateStore.getState(FocusSessionKey)
+        val session: State<FocusSession> = stateStore[FocusSessionKey]
 
         init {
             scope.launch {
@@ -142,7 +137,7 @@ private object ListenerSnippetScope {
                                 if (remainingMillis > 0) {
                                     delay(remainingMillis)
                                 }
-                                stateStore.setState(FocusSessionKey, FocusSession.Idle)
+                                stateStore[FocusSessionKey] = FocusSession.Idle
                                 notificationManager.notify(
                                     NOTIFICATION_ID,
                                     buildSessionCompleteNotification(current.taskId),
@@ -158,7 +153,6 @@ private object ListenerSnippetScope {
         // startFocus, pauseFocus, resumeFocus, endFocus...
     }
     // [END android_compose_appstate_transform_listener]
-// [START_EXCLUDE]
 }
 
 data class Task(val id: String = "", val title: String = "", val isCompleted: Boolean = false, val category: Category? = null)
@@ -175,7 +169,6 @@ private class ConditionalSnippetScope(
     private val coroutineScope: CoroutineScope,
     private val tasksRepository: TasksRepository,
 ) {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_conditional]
     var searchQuery by mutableStateOf("")
 
@@ -196,7 +189,6 @@ private class ConditionalSnippetScope(
         }
     }
     // [END android_compose_appstate_transform_conditional]
-// [START_EXCLUDE]
 }
 
 enum class Category { WORK, PERSONAL }
@@ -225,7 +217,6 @@ private class MultipleStreamsSnippetScope(
     private val focusSessionManager: FocusSessionManager,
     private val networkMonitor: NetworkMonitor,
 ) {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_multiple_streams]
     var showCompleted by mutableStateOf(false)
     var selectedCategory by mutableStateOf<Category?>(null)
@@ -256,7 +247,6 @@ private class MultipleStreamsSnippetScope(
         )
     }
     // [END android_compose_appstate_transform_multiple_streams]
-// [START_EXCLUDE]
 }
 
 interface MediaRepository {
@@ -272,7 +262,6 @@ sealed interface HomeUiState {
 }
 
 private object ViewModelTransformScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_viewmodel]
     class HomeViewModel(
         private val mediaRepository: MediaRepository,
@@ -297,7 +286,6 @@ private object ViewModelTransformScope {
         }
     }
     // [END android_compose_appstate_transform_viewmodel]
-// [START_EXCLUDE]
 }
 
 interface TaskPreferencesManager {
@@ -310,7 +298,6 @@ sealed interface TaskListUiState {
 }
 
 private object DerivedVsTransformScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_derived_vs_transform]
     class TaskListViewModel(
         private val tasksRepository: TasksRepository,
@@ -342,10 +329,8 @@ private object DerivedVsTransformScope {
         }
     }
     // [END android_compose_appstate_transform_derived_vs_transform]
-// [START_EXCLUDE]
 }
 
-// [END_EXCLUDE]
 // [START android_compose_appstate_state_beyond_ui_viewmodel]
 sealed interface TaskListState {
     data object Loading : TaskListState
@@ -437,7 +422,6 @@ class LiveNetworkMonitor @Inject constructor(
 }
 // [END android_compose_appstate_transform_network_monitor]
 
-// [START_EXCLUDE]
 private class ViewModelOnlineScope(
     private val searchQuery: String,
     private val tasksRepository: TasksRepository,
@@ -445,7 +429,6 @@ private class ViewModelOnlineScope(
     private val networkMonitor: NetworkMonitor,
     private val viewModelScope: CoroutineScope,
 ) {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_transform_viewmodel_online]
     val tasksState: State<TaskListState> = transform<TaskListState>(
         initialValue = TaskListState.Loading,
@@ -463,6 +446,38 @@ private class ViewModelOnlineScope(
         )
     }
     // [END android_compose_appstate_transform_viewmodel_online]
-// [START_EXCLUDE]
 }
-// [END_EXCLUDE]
+
+// [START android_compose_appstate_transform_saveable]
+enum class ConnectionStatus { Connected, Offline, Reconnected }
+
+@Composable
+fun rememberHasOccurred(condition: Boolean): Boolean {
+    var occurred by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(condition) {
+        if (condition) occurred = true
+    }
+    return occurred
+}
+
+class SessionStatusViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val networkMonitor: NetworkMonitor,
+) : ViewModel() {
+    val status: State<ConnectionStatus> = transform(
+        initialValue = ConnectionStatus.Connected,
+        scope = viewModelScope,
+        container = savedStateHandle.getOrCreateContainer("session_status"),
+    ) {
+        val isOnline = networkMonitor.isOnline.value
+        val droppedOnce = rememberHasOccurred(!isOnline)
+        when {
+            !isOnline -> ConnectionStatus.Offline
+            droppedOnce -> ConnectionStatus.Reconnected
+            else -> ConnectionStatus.Connected
+        }
+    }
+}
+// [END android_compose_appstate_transform_saveable]
+
+
