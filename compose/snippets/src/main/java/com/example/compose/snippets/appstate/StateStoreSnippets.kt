@@ -33,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 
 // [START android_compose_appstate_statestore_define_key]
@@ -59,9 +60,7 @@ private data object FocusSessionKey :
     StateStoreKey<FocusSession>(defaultValue = FocusSession.Idle)
 // [END android_compose_appstate_statestore_define_key]
 
-// [START_EXCLUDE]
 private object CreateInstanceScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_statestore_create_instance]
     // Instantiate at the application or DI module level
     val stateStore = StateStore()
@@ -71,16 +70,15 @@ private object CreateInstanceScope {
         private val stateStore: StateStore,
     )
     // [END android_compose_appstate_statestore_create_instance]
-// [START_EXCLUDE]
 }
 
 private object ReadStateScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_statestore_read_state]
     class FocusSessionManager(
         private val stateStore: StateStore,
     ) {
-        val session: State<FocusSession> = stateStore.getState(FocusSessionKey)
+        // Initializes with FocusSessionKey.defaultValue if absent
+        val session: State<FocusSession> = stateStore[FocusSessionKey]
     }
 
     class FocusTimerViewModel(
@@ -99,45 +97,38 @@ private object ReadStateScope {
         }
     }
     // [END android_compose_appstate_statestore_read_state]
-// [START_EXCLUDE]
 }
 
 private object WriteStateScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_statestore_write_state]
     class FocusSessionManager(
         private val stateStore: StateStore,
     ) {
-        val session: State<FocusSession> = stateStore.getState(FocusSessionKey)
+        val session: State<FocusSession> = stateStore[FocusSessionKey]
 
         fun startFocus(taskId: String, endTimeMillis: Long) {
-            stateStore.setState(
-                FocusSessionKey,
-                FocusSession.Running(
-                    taskId = taskId,
-                    endTimeMillis = endTimeMillis,
-                ),
+            stateStore[FocusSessionKey] = FocusSession.Running(
+                taskId = taskId,
+                endTimeMillis = endTimeMillis,
             )
         }
 
         fun endFocus() {
-            stateStore.setState(FocusSessionKey, FocusSession.Idle)
+            stateStore[FocusSessionKey] = FocusSession.Idle
         }
     }
     // [END android_compose_appstate_statestore_write_state]
-// [START_EXCLUDE]
 }
 
 private object UpdateStateScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_statestore_update_state]
     class FocusSessionManager(
         private val stateStore: StateStore,
     ) {
-        val session: State<FocusSession> = stateStore.getState(FocusSessionKey)
+        val session: State<FocusSession> = stateStore[FocusSessionKey]
 
         fun pauseFocus(nowMillis: Long) {
-            stateStore.updateState(FocusSessionKey) { current ->
+            stateStore.update(FocusSessionKey) { current ->
                 if (current is FocusSession.Running) {
                     FocusSession.Paused(
                         taskId = current.taskId,
@@ -151,7 +142,7 @@ private object UpdateStateScope {
         }
 
         fun resumeFocus(nowMillis: Long) {
-            stateStore.updateState(FocusSessionKey) { current ->
+            stateStore.update(FocusSessionKey) { current ->
                 if (current is FocusSession.Paused) {
                     FocusSession.Running(
                         taskId = current.taskId,
@@ -164,25 +155,24 @@ private object UpdateStateScope {
         }
     }
     // [END android_compose_appstate_statestore_update_state]
-// [START_EXCLUDE]
 }
 
 private object PersistKeyScope {
-    // [END_EXCLUDE]
     // [START android_compose_appstate_statestore_persist_key]
     @Serializable
     private data object FocusSessionKey :
         StateStoreKey<FocusSession>(defaultValue = FocusSession.Idle),
-        PersistToDataStore
+        PersistToDataStore<FocusSession> {
+        override val name: String = "focus_session"
+        override val serializer: KSerializer<FocusSession> = FocusSession.serializer()
+    }
     // [END android_compose_appstate_statestore_persist_key]
-// [START_EXCLUDE]
 }
 
 private object SyncDataStoreScope {
     class FocusSessionManager(
         private val stateStore: StateStore,
     )
-    // [END_EXCLUDE]
     // [START android_compose_appstate_statestore_sync_datastore]
     class ProductivityApplication : Application() {
         val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -201,6 +191,4 @@ private object SyncDataStoreScope {
         val focusSessionManager = FocusSessionManager(stateStore)
     }
     // [END android_compose_appstate_statestore_sync_datastore]
-// [START_EXCLUDE]
 }
-// [END_EXCLUDE]
