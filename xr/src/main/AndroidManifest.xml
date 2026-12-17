@@ -44,6 +44,10 @@
         </activity>
 
         <activity android:name=".arcore.GenerateHandJointData" android:exported="true" />
+        <activity
+            android:name=".godot.GodotSpatialContainerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.GodotSpatialContainer.Translucent" />
     </application>
 
 </manifest>

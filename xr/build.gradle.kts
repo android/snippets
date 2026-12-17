@@ -52,6 +52,7 @@ dependencies {
     implementation(xrLibs.androidx.xr.projected.asProvider())
     implementation(xrLibs.androidx.xr.scenecore.asProvider() orSnapshot "1.1.0")
     implementation(xrLibs.androidx.xr.compose orSnapshot "1.0.0")
+    implementation(xrLibs.godot)
 
     // Don't update the Projected dependency until the emulator supports the latest APIs: b/544045508
     // testImplementation(xrLibs.androidx.xr.projected.testing orSnapshot "1.0.0")
@@ -110,6 +111,8 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.fragment.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.test.ext.junit)

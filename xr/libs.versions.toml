@@ -5,6 +5,7 @@ androidx-xr-compose = "1.0.0-beta02"
 androidx-xr-glimmer = "1.0.0-alpha22"
 androidx-xr-projected = "1.0.0-alpha14"
 androidx-xr-scenecore = "1.0.0"
+godot = "4.8.0.stable"
 
 [libraries]
 androidx-xr-arcore = { module = "androidx.xr.arcore:arcore", version.ref = "androidx-xr-arcore" }
@@ -17,3 +18,4 @@ androidx-xr-projected = { module = "androidx.xr.projected:projected", version.re
 androidx-xr-projected-testing = { module = "androidx.xr.projected:projected-testing", version.ref = "androidx-xr-projected" }
 androidx-xr-scenecore = { module = "androidx.xr.scenecore:scenecore", version.ref = "androidx-xr-scenecore" }
 androidx-xr-scenecore-testing = { module = "androidx.xr.scenecore:scenecore-testing", version.ref = "androidx-xr-scenecore" }
+godot = { module = "org.godotengine:godot", version.ref = "godot" }
