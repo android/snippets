@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# // [START android_compose_testing_common_patterns_test_mode_r8]
+-assumevalues class androidx.compose.ui.platform.TestModeKt {
+    boolean isTestModeForceEnabled return true;
+}
+# // [END android_compose_testing_common_patterns_test_mode_r8]
