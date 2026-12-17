@@ -1,6 +1,7 @@
 val snapshotVersion: String? by settings
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         gradlePluginPortal()
         google()
@@ -9,6 +10,7 @@ pluginManagement {
 }
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    id("com.android.snippets.extract-snippets")
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
@@ -37,10 +39,10 @@ include(
     ":ai",
     ":backgroundwork",
     ":bluetoothle",
+    ":connectivity",
     ":compose:recomposehighlighter",
     ":kotlin",
     ":compose:snippets",
-    ":datastore",
     ":camera",
     ":watchface",
     ":wear",
@@ -61,10 +63,12 @@ include(
     ":cars",
     ":installprompt",
     ":telecom",
-    ":room",
+    ":datastorage",
     ":performance",
     ":location",
+    ":sensors",
     ":preview:wasm",
     ":preview:generator",
-    ":ink"
+    ":ink",
+    ":studio"
 )

@@ -83,6 +83,12 @@
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
         <!-- [END android_wear_standalone] -->
+
+        <!-- [START android_wear_status_bar_manifest] -->
+        <meta-data
+            android:name="com.google.wear.ENABLE_GLOBAL_STATUS_BAR"
+            android:value="true" />
+        <!-- [END android_wear_status_bar_manifest] -->
         <activity
             android:name=".snippets.hardwarebuttons.HardwareButtonsActivity"
             android:exported="true"
@@ -434,7 +440,8 @@
 
             <intent-filter>
                 <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
-                <!-- If you already have a Tile, omit the following line. -->
+                <!-- If you already have a Tile, omit the following line and the
+                     Tile compatibility metadata. -->
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
 
@@ -445,6 +452,16 @@
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/tile_preview" />
+
+            <!-- Required for Tile compatibility mode (renderer 1.6 or higher). -->
+            <!-- [START android_wear_widget_schema_version_metadata] -->
+            <meta-data
+                android:name="tiles_schema_major_version"
+                android:value="1" />
+            <meta-data
+                android:name="tiles_schema_minor_version"
+                android:value="600" />
+            <!-- [END android_wear_widget_schema_version_metadata] -->
         </service>
         <!-- [END android_wear_widget_manifest] -->
 
@@ -461,6 +478,12 @@
                 android:resource="@xml/my_widget_info" />
         </service>
         <!-- [END android_wear_widget_skill_manifest] -->
+
+        <!-- [START android_wear_confirm_manifest] -->
+        <activity
+            android:name="androidx.wear.activity.ConfirmationActivity">
+        </activity>
+        <!-- [END android_wear_confirm_manifest] -->
 
     </application>
 

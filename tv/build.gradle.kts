@@ -5,12 +5,13 @@ plugins {
 
 android {
     namespace = "com.example.tv"
-    compileSdk = 37
+    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.tv"
-        minSdk = 28
-        targetSdk = 37
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
     }
@@ -63,6 +64,7 @@ dependencies {
     implementation(libs.tv.compose.material)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.tvprovider)
     implementation(libs.coil.kt.compose)
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.exoplayer)

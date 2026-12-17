@@ -1,5 +1,3 @@
-import com.android.snippets.build.extractor.ExtractSnippetsPlugin
-
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
     alias(libs.plugins.gradle.versions)
@@ -19,8 +17,10 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
 }
 
+val spotlessPluginId = libs.plugins.spotless.get().pluginId
+
 allprojects {
-    apply(plugin = "com.diffplug.spotless")
+    apply(plugin = spotlessPluginId)
     extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
         kotlin {
             target("**/*.kt")
@@ -106,5 +106,4 @@ allprojects {
 }
 
 apply("${project.rootDir}/buildscripts/toml-updater-config.gradle")
-apply<ExtractSnippetsPlugin>()
 
