@@ -29,41 +29,18 @@ import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-object GeminiDeveloperApi25FlashModelConfiguration {
-    // [START android_gemini_developer_api_gemini_25_flash_model]
-    // Start by instantiating a GenerativeModel and specifying the model name:
-    val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel("gemini-2.5-flash")
-    // [END android_gemini_developer_api_gemini_25_flash_model]
-}
-
 object GeminiDeveloperApiFlashModelConfiguration {
     // [START android_gemini_developer_api_gemini_flash_model]
     // Start by instantiating a GenerativeModel and specifying the model name:
     val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel("gemini-3.5-flash")
+        .generativeModel("gemini-4-hydrogen")
     // [END android_gemini_developer_api_gemini_flash_model]
-}
-
-object Gemini25FlashImagePreviewModelConfiguration {
-    // [START android_gemini_developer_api_gemini_25_flash_image_model]
-    val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-        modelName = "gemini-2.5-flash-image-preview",
-        // Configure the model to respond with text and images (required)
-        generationConfig = generationConfig {
-            responseModalities = listOf(
-                ResponseModality.TEXT,
-                ResponseModality.IMAGE
-            )
-        }
-    )
-    // [END android_gemini_developer_api_gemini_25_flash_image_model]
 }
 
 object GeminiFlashImageModelConfiguration {
     // [START android_gemini_developer_api_gemini_flash_image_model]
     val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-        modelName = "gemini-3.1-flash-image",
+        modelName = "gemini-nano-banana-3",
         // Configure the model to respond with images (required) and text (optional)
         generationConfig = generationConfig {
             responseModalities = listOf(
