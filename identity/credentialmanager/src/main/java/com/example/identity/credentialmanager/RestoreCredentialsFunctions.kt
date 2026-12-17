@@ -305,7 +305,8 @@ class MyBackupAgent : BackupAgent() {
 
         runBlocking(Dispatchers.IO) {
             try {
-                // Stay well under Android's 30-second restoreFinished timeout
+                // Stay well under Android's 30-second restoreFinished timeout;
+                // use cancellable suspend calls or <= 15-second HTTP client timeouts
                 withTimeoutOrNull(15_000L) {
                     val responseJson = getRestoreKey(
                         context = this@MyBackupAgent,
@@ -321,9 +322,14 @@ class MyBackupAgent : BackupAgent() {
             }
         }
     }
+
+    private suspend fun fetchAuthenticationJsonFromServer(): String {
+        // Replace with a call to your backend for WebAuthn request options JSON
+        return ""
+    }
+
+    private suspend fun verifyRestoreResponseOnServer(responseJson: String) {
+        // Replace with a call to verify the assertion and persist the session
+    }
 }
 // [END android_identity_restore_cred_get]
-
-private suspend fun fetchAuthenticationJsonFromServer(): String = ""
-
-private suspend fun verifyRestoreResponseOnServer(responseJson: String) = Unit
