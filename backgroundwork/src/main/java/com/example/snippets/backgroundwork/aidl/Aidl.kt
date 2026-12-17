@@ -18,17 +18,25 @@ package com.example.snippets.backgroundwork.aidl
 
 import android.app.Service
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
+import android.os.DeadObjectException
 import android.os.IBinder
 import android.os.Parcel
 import android.os.Parcelable
 import android.os.Process
+import android.os.RemoteException
 import android.util.Log
+import androidx.activity.ComponentActivity
 import androidx.core.os.BundleCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.android.IRectInsideBundle
 import com.example.android.IRemoteService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 private object ImplementStubSnippet {
     // [START android_backgroundwork_aidl_implement_stub]
@@ -167,3 +175,78 @@ private class RectInsideBundleService : Service() {
 
     private fun process(rect: Rect?) {}
 }
+
+// [START android_backgroundwork_aidl_binding]
+class BindingActivity : ComponentActivity() {
+
+    private var remoteService: IRemoteService? = null
+    private var shouldUnbind = false
+    private var serviceCallJob: Job? = null
+
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(className: ComponentName, service: IBinder) {
+            // Cast the IBinder to the generated AIDL interface.
+            remoteService = IRemoteService.Stub.asInterface(service)
+            callRemoteService()
+        }
+
+        override fun onServiceDisconnected(className: ComponentName) {
+            // Called when the connection with the service disconnects unexpectedly.
+            serviceCallJob?.cancel()
+            remoteService = null
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val intent = Intent(this, RemoteService::class.java)
+        // Always call unbindService() after bindService(), even if bindService() returns false
+        // or throws SecurityException.
+        shouldUnbind = true
+        try {
+            if (!bindService(intent, connection, Context.BIND_AUTO_CREATE)) {
+                Log.w(TAG, "Failed to bind to RemoteService")
+            }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Permission denied while binding to service", e)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        serviceCallJob?.cancel()
+        if (shouldUnbind) {
+            try {
+                unbindService(connection)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Service connection was not registered", e)
+            }
+            shouldUnbind = false
+            remoteService = null
+        }
+    }
+
+    private fun callRemoteService() {
+        val service = remoteService ?: return
+        serviceCallJob?.cancel()
+        serviceCallJob = lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val pid = service.pid
+                Log.d(TAG, "Remote service PID: $pid")
+            } catch (e: DeadObjectException) {
+                // Thrown when the remote process terminated or the connection broke.
+                Log.e(TAG, "Service connection broke", e)
+            } catch (e: RemoteException) {
+                Log.e(TAG, "Remote call failed", e)
+            } catch (e: SecurityException) {
+                // Thrown when the client and service have conflicting AIDL definitions.
+                Log.e(TAG, "Conflicting AIDL definitions or missing permission", e)
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "BindingActivity"
+    }
+}
+// [END android_backgroundwork_aidl_binding]
