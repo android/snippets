@@ -44,6 +44,7 @@ androidx-photopicker = "1.0.0-alpha03"
 androidx-print = "1.1.0"
 androidx-startup-runtime = "1.2.0"
 androidx-test = "1.7.0"
+androidx-test-backup = "1.0.0-alpha07"
 androidx-test-core-ktx = "1.7.0"
 androidx-test-espresso = "3.7.0"
 androidx-test-espresso-device = "1.1.0"
@@ -329,6 +330,8 @@ androidx-sqlite-async = { module = "androidx.sqlite:sqlite-async", version.ref =
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
 androidx-startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "androidx-startup-runtime" }
+androidx-test-backup = { module = "androidx.test.backup:backup", version.ref = "androidx-test-backup" }
+androidx-test-backup-host = { module = "androidx.test.backup:backup-host", version.ref = "androidx-test-backup" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test" }
 androidx-test-core-ktx = { module = "androidx.test:core-ktx", version.ref = "androidx-test-core-ktx" }
 androidx-test-espresso-accessibility = { module = "androidx.test.espresso:espresso-accessibility", version.ref = "androidx-test-espresso" }
