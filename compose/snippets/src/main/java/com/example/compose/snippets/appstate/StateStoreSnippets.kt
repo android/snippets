@@ -176,19 +176,20 @@ private object SyncDataStoreScope {
     // [START android_compose_appstate_statestore_sync_datastore]
     class ProductivityApplication : Application() {
         val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val stateStore = StateStore()
+        val focusSessionManager = FocusSessionManager(stateStore)
 
-        val stateStore = StateStore().also { store ->
+        override fun onCreate() {
+            super.onCreate()
             // Restore saved values and automatically persist future changes
             // for all PersistToDataStore keys across managers
             applicationScope.launch {
-                store.syncToDataStore(
+                stateStore.syncToDataStore(
                     path = dataStoreFile("statestore.json").absolutePath,
                     coroutineScope = applicationScope,
                 )
             }
         }
-
-        val focusSessionManager = FocusSessionManager(stateStore)
     }
     // [END android_compose_appstate_statestore_sync_datastore]
 }
