@@ -22,6 +22,7 @@ import androidx.work.Constraints
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
+import java.util.UUID
 
 private const val PHOTO_UPLOAD_WORK_NAME = "photo_upload"
 
@@ -55,3 +56,16 @@ suspend fun updatePhotoUploadWork(context: Context) {
     workManager.updateWork(updatedWorkRequest)
 }
 // [END android_background_update_photo_upload_work]
+
+private suspend fun trackGeneration(context: Context, oldWorkRequestId: UUID) {
+    // [START android_background_update_track_generation]
+    // Get instance of WorkManager.
+    val workManager = WorkManager.getInstance(context)
+
+    // Retrieve WorkInfo instance.
+    val workInfo = workManager.getWorkInfoById(oldWorkRequestId).await()
+
+    // Read the generation property.
+    val generation = workInfo?.generation
+    // [END android_background_update_track_generation]
+}
