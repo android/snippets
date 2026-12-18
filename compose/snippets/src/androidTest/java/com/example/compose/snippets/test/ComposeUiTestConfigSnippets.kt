@@ -18,7 +18,6 @@ package com.example.compose.snippets.test
 
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.coroutines.EmptyCoroutineContext
@@ -36,8 +35,7 @@ private class DeprecatedConfigSnippets {
     // [START android_compose_test_config_deprecated]
     @get:Rule
     val rule = createComposeRule(
-        effectContext = EmptyCoroutineContext,
-        testTimeout = 30.seconds
+        effectContext = EmptyCoroutineContext
     )
 
     // OR
@@ -143,7 +141,7 @@ class MigrateV2 {
         // [END android_compose_testing_migrate_v2_runonidle]
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class, ExperimentalTestApi::class)
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun runCurrentExample() {
         // [START android_compose_testing_migrate_v2_runcurrent]
