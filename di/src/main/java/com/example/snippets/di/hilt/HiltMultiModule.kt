@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-package com.example.snippets.hilt
+package com.example.snippets.di.hilt
 
 import android.content.Context
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import dagger.BindsInstance
 import dagger.Component
 import dagger.hilt.EntryPoint
@@ -68,7 +68,7 @@ class LoginAnalyticsAdapter @Inject constructor(
 // [START android_di_hilt_multimodule_login_activity]
 // LoginActivity.kt - File in the login module.
 
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : ComponentActivity() {
 
     @Inject
     lateinit var loginAnalyticsAdapter: LoginAnalyticsAdapter

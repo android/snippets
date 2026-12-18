@@ -26,12 +26,12 @@ kotlin {
 }
 
 android {
-    namespace = "com.example.snippets.hilt"
+    namespace = "com.example.snippets.di"
     compileSdk = libs.versions.compileSdk.get().toInt()
     compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
-        applicationId = "com.example.snippets.hilt"
+        applicationId = "com.example.snippets.di"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
@@ -60,7 +60,6 @@ dependencies {
     androidTestImplementation(composeBom)
 
     implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.hilt.work)

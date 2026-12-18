@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.snippets.hilt
+package com.example.snippets.di.hilt
 
 import android.app.Application
 import android.content.ContentProvider

@@ -60,7 +60,7 @@ include(
     ":tv",
     ":contacts",
     ":healthconnect",
-    ":hilt",
+    ":di",
     ":cars",
     ":installprompt",
     ":telecom",

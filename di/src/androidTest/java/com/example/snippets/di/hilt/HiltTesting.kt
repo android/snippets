@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.snippets.hilt
+package com.example.snippets.di.hilt
 
 import android.app.Application
 import android.content.Context
@@ -25,7 +25,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.runner.AndroidJUnitRunner
-import com.example.snippets.hilt.HiltTestingAnalyticsModuleSnippet.AnalyticsModule
+import com.example.snippets.di.hilt.HiltTestingAnalyticsModuleSnippet.AnalyticsModule
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

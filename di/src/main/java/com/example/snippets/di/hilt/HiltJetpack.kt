@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-package com.example.snippets.hilt
+package com.example.snippets.di.hilt
 
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -62,7 +62,7 @@ internal object HiltJetpackViewModelSnippet {
 
     // [START android_di_hilt_jetpack_activity_viewmodel]
     @AndroidEntryPoint
-    class ExampleActivity : AppCompatActivity() {
+    class ExampleActivity : ComponentActivity() {
         private val exampleViewModel: ExampleViewModel by viewModels()
         // ...
     }
