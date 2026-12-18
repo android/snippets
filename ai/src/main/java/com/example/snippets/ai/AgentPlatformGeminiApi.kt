@@ -25,7 +25,7 @@ class AgentPlatformGeminiApi {
 
     // [START android_snippets_agent_platform_gemini_api_model]
     val model = Firebase.ai(backend = GenerativeBackend.agentPlatform())
-        .generativeModel("gemini-3.5-flash")
+        .generativeModel("gemini-4-hydrogen")
     // [END android_snippets_agent_platform_gemini_api_model]
 
     // [START android_snippets_agent_platform_generate_content]

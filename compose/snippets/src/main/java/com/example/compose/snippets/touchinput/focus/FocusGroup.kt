@@ -36,13 +36,13 @@ private fun FocusGroupOnEnterSample() {
 
     Row(
         modifier = Modifier
-            .focusGroup()
             .focusProperties {
                 // Intercept entry into this group and redirect focus to the primary action
                 onEnter = {
                     defaultChildRequester.requestFocus()
                 }
             }
+            .focusGroup()
     ) {
         Button(onClick = { /* Cancel action */ }) {
             Text("Cancel")
