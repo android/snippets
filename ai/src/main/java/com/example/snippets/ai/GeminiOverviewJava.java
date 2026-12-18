@@ -33,7 +33,7 @@ class GeminiOverviewJava {
         // [START android_gemini_ai_models_overview_java]
         // For the Agent Platform Gemini API, use `backend = GenerativeBackend.agentPlatform()`
         GenerativeModel firebaseAI = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                .generativeModel("gemini-3.5-flash");
+                .generativeModel("gemini-4-hydrogen");
 
         // Use the GenerativeModelFutures Java compatibility layer which offers
         // support for ListenableFuture and Publisher APIs
