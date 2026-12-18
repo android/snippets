@@ -62,6 +62,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
 
+      - name: Test web runner JavaScript shims
+        run: |
+          node --test preview/wasm/src/jsTest/date-timezone-fix.test.mjs
+
       - name: Generate Preview Screenshots
         run: |
           ./gradlew :preview:generator:recordRoborazziDebug --stacktrace

@@ -61,7 +61,15 @@ Screenshots are rendered at `384x216 dp` (`xhdpi` -> `768x432 px`, 16:9 aspect r
 ./gradlew :preview:wasm:packageStaticSite
 ```
 
-Outputs the self-contained WASM bundle (`wasm.html`, `snippets-preview-wasm.mjs`, `*.wasm`, `skiko.mjs`, `skiko.wasm`, `fonts/`, `js-joda-core.mjs`) to `preview/wasm/build/dist/site/`.
+Outputs the self-contained WASM bundle (`wasm.html`, `snippets-preview-wasm.mjs`, `*.wasm`, `skiko.mjs`, `skiko.wasm`, `fonts/`, `js-joda-core.mjs`, `date-timezone-fix.js`) to `preview/wasm/build/dist/site/`.
+
+### 4. Test the web runner's JavaScript shims
+
+`wasm.html` loads [`date-timezone-fix.js`](wasm/src/wasmJsMain/resources/date-timezone-fix.js), which makes the Material 3 date pickers show the selected day west of UTC. Its tests run in several time zones with Node.js:
+
+```bash
+node --test preview/wasm/src/jsTest/date-timezone-fix.test.mjs
+```
 
 ## Writing snippets in `compose/snippets/.../components`
 
