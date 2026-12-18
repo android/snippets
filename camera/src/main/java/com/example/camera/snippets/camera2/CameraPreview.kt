@@ -20,7 +20,9 @@ import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.util.Size
 import android.view.SurfaceView
+import androidx.annotation.UiThread
 import androidx.camera.viewfinder.core.ViewfinderSurfaceRequest
+import androidx.camera.viewfinder.core.ViewfinderSurfaceSession
 import androidx.camera.viewfinder.core.camera2.Camera2TransformationInfo
 import androidx.camera.viewfinder.view.ViewfinderView
 import androidx.camera.viewfinder.view.requestSurfaceSession
@@ -109,7 +111,8 @@ private class ViewfinderSnippets(
     private val height: Int,
 ) {
     // [START android_camera2_camera_preview_viewfinder]
-    suspend fun startCamera() {
+    @UiThread
+    suspend fun startCamera(): ViewfinderSurfaceSession {
         val previewResolution = Size(width, height)
         val viewfinderSurfaceRequest =
             ViewfinderSurfaceRequest(previewResolution.width, previewResolution.height)
@@ -117,6 +120,8 @@ private class ViewfinderSnippets(
             Camera2TransformationInfo.createFromCharacteristics(characteristics)
         val surfaceSession = viewfinderView.requestSurfaceSession(viewfinderSurfaceRequest)
         /* create a CaptureSession using surfaceSession.surface as usual */
+        /* call surfaceSession.close() when the surface is no longer needed */
+        return surfaceSession
     }
     // [END android_camera2_camera_preview_viewfinder]
 }
