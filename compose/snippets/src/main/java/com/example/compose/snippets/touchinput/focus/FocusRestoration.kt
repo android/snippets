@@ -61,8 +61,8 @@ private fun FocusRestorationGroupSample() {
     // [START android_compose_touchinput_focus_restore_group]
     Row(
         modifier = Modifier
-            .focusGroup()
             .focusRestorer()
+            .focusGroup()
     ) {
         Button(onClick = { /* Action 1 */ }) {
             Text("First item")

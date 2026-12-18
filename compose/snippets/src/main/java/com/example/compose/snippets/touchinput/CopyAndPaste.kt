@@ -104,8 +104,8 @@ private fun CopyWithClipEntrySample() {
 
 @Composable
 private fun PasteWithClipboardManagerSample() {
-    val clipboardManager = LocalClipboardManager.current
     // [START android_compose_touchinput_copyandpaste_paste_text]
+    val clipboardManager = LocalClipboardManager.current
     val textFieldState = rememberTextFieldState()
 
     Column {
@@ -131,8 +131,8 @@ private fun PasteWithClipboardManagerSample() {
 
 @Composable
 private fun CopyRichContentSample() {
-    val clipboardManager = LocalClipboardManager.current
     // [START android_compose_touchinput_copyandpaste_copy_rich_content]
+    val clipboardManager = LocalClipboardManager.current
     // Get a reference to the context
     val context = LocalContext.current
 
@@ -168,7 +168,7 @@ private fun PasteRichContentSample() {
                 // Check if the pasted data is an image or not
                 transferableContent.hasMediaType(MediaType.Image) -> {
                     // Handle for each ClipData.Item object
-                    // The consume() method returns a new TransferableContent object containging ignored ClipData.Item objects
+                    // The consume() method returns a new TransferableContent object containing ignored ClipData.Item objects
                     transferableContent.consume { item ->
                         val uri = item.uri
                         if (uri != null) {

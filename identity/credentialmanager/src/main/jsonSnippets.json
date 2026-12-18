@@ -106,6 +106,36 @@
       // [END android_identity_create_passkey_request_json]
     },
     {
+      "CreateRestoreCredentialJsonRequest":
+      // JSON request for creating a restore credential
+      // [START android_identity_create_restore_cred_request_json]
+      {
+        "challenge": "<base64url-encoded challenge>",
+        "rp": {
+          "name": "<relying party name>",
+          "id": "<relying party host name>"
+        },
+        "user": {
+          "id": "<base64url-encoded user ID>",
+          "name": "<user name>",
+          "displayName": "<user display name>"
+        },
+        "pubKeyCredParams": [
+          {
+            "type": "public-key",
+            "alg": -7
+          }
+        ],
+        "attestation": "none",
+        "authenticatorSelection": {
+          "requireResidentKey": true,
+          "residentKey": "required",
+          "userVerification": "discouraged"
+        }
+      }
+      // [END android_identity_create_restore_cred_request_json]
+    },
+    {
       "CreatePasskeyHandleJsonResponse":
       // Json response when creating a passkey
       // [START android_identity_create_passkey_response_json]

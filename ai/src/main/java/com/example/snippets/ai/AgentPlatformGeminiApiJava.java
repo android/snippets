@@ -32,7 +32,7 @@ public class AgentPlatformGeminiApiJava {
 
     // [START android_snippets_agent_platform_gemini_api_model_java]
     GenerativeModel firebaseAI = FirebaseAI.getInstance(GenerativeBackend.agentPlatform())
-            .generativeModel("gemini-3.5-flash");
+            .generativeModel("gemini-4-hydrogen");
 
     GenerativeModelFutures model = GenerativeModelFutures.from(firebaseAI);
     // [END android_snippets_agent_platform_gemini_api_model_java]
