@@ -56,49 +56,17 @@ public final class GeminiDeveloperApiSnippetsJava {
 
     private GeminiDeveloperApiSnippetsJava() {}
 
-    static final class GeminiDeveloperApi25FlashModelConfigurationJava {
-        public static GenerativeModelFutures model;
-
-        static {
-            // [START android_gemini_developer_api_gemini_25_flash_model_java]
-            GenerativeModel firebaseAI = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                    .generativeModel("gemini-2.5-flash");
-
-            GenerativeModelFutures model = GenerativeModelFutures.from(firebaseAI);
-            // [END android_gemini_developer_api_gemini_25_flash_model_java]
-            GeminiDeveloperApi25FlashModelConfigurationJava.model = model;
-        }
-    }
-
     static final class GeminiDeveloperApiFlashModelConfigurationJava {
         public static GenerativeModelFutures model;
 
         static {
             // [START android_gemini_developer_api_gemini_flash_model_java]
             GenerativeModel firebaseAI = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                    .generativeModel("gemini-3.5-flash");
+                    .generativeModel("gemini-4-hydrogen");
 
             GenerativeModelFutures model = GenerativeModelFutures.from(firebaseAI);
             // [END android_gemini_developer_api_gemini_flash_model_java]
             GeminiDeveloperApiFlashModelConfigurationJava.model = model;
-        }
-    }
-
-    static final class Gemini25FlashImagePreviewModelConfigurationJava {
-        public static GenerativeModelFutures model;
-
-        static {
-            // [START android_gemini_developer_api_gemini_25_flash_image_model_java]
-            GenerativeModel ai = FirebaseAI.getInstance(GenerativeBackend.googleAI()).generativeModel(
-                    "gemini-2.5-flash-image-preview",
-                    // Configure the model to respond with text and images (required)
-                    new GenerationConfig.Builder()
-                            .setResponseModalities(Arrays.asList(ResponseModality.TEXT, ResponseModality.IMAGE))
-                            .build()
-            );
-            GenerativeModelFutures model = GenerativeModelFutures.from(ai);
-            // [END android_gemini_developer_api_gemini_25_flash_image_model_java]
-            Gemini25FlashImagePreviewModelConfigurationJava.model = model;
         }
     }
 
@@ -108,7 +76,7 @@ public final class GeminiDeveloperApiSnippetsJava {
         static {
             // [START android_gemini_developer_api_gemini_flash_image_model_java]
             GenerativeModel ai = FirebaseAI.getInstance(GenerativeBackend.googleAI()).generativeModel(
-                    "gemini-3.1-flash-image",
+                    "gemini-nano-banana-3",
                     // Configure the model to respond with text and images (required)
                     new GenerationConfig.Builder()
                             .setResponseModalities(Arrays.asList(ResponseModality.TEXT, ResponseModality.IMAGE))

@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -51,8 +50,7 @@ import org.junit.Test
 
 class RunComposeUiTest {
 
-    @OptIn(ExperimentalTestApi::class)
-// [START android_compose_test_runComposeUiTest]
+    // [START android_compose_test_runComposeUiTest]
     @Test
     fun testWithCoroutines() = runComposeUiTest {
         setContent {
@@ -68,8 +66,8 @@ class RunComposeUiTest {
         mainClock.advanceTimeBy(1000 + 16 /* Frame buffer */)
         onNodeWithText("Done!").assertIsDisplayed()
     }
+    // [END android_compose_test_runComposeUiTest]
 }
-// [END android_compose_test_runComposeUiTest]
 
 class Test2 {
 // [START android_compose_test_v2_apis]
@@ -129,11 +127,11 @@ class Interoperability {
             modifier = Modifier.semantics {
                 testTagsAsResourceId = true
             }
-        ){
+        ) {
             // Modifier.testTag is accessible from UiAutomator for composables nested here.
             LazyColumn(
                 modifier = Modifier.testTag("myLazyColumn")
-            ){
+            ) {
                 // Content
             }
         }
