@@ -56,6 +56,17 @@
         </service>
         <!-- // [END android_identity_credential_provider_service_manifest] -->
 
+        <!-- [START android_identity_agesignals_simulated_manifest] -->
+        <service
+            android:name="com.example.identity.agesignals.SimulatedAgeSignalMetadataHolder"
+            android:enabled="true"
+            android:exported="false">
+            <meta-data
+                android:name="androidx.credentials.agesignals.AGE_SIGNAL_PROVIDER_KEY"
+                android:value="com.example.identity.agesignals.SimulatedAgeSignalProvider" />
+        </service>
+        <!-- [END android_identity_agesignals_simulated_manifest] -->
+
     </application>
 
 </manifest>

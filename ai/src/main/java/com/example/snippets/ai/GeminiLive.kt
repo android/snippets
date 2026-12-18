@@ -54,7 +54,7 @@ class GeminiLiveViewModel(application: Application) : AndroidViewModel(applicati
         // [START android_ai_gemini_live_initialize]
         // Initialize the `LiveModel`
         val model = Firebase.ai(backend = GenerativeBackend.googleAI()).liveModel(
-            modelName = "gemini-2.5-flash-native-audio-preview-12-2025",
+            modelName = "gemini-4-live",
             generationConfig = liveGenerationConfig {
                 responseModality = ResponseModality.AUDIO
                 speechConfig = SpeechConfig(voice = Voice("FENRIR"))
@@ -70,7 +70,7 @@ class GeminiLiveViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         val model = Firebase.ai(backend = GenerativeBackend.googleAI()).liveModel(
-            modelName = "gemini-2.5-flash-native-audio-preview-12-2025",
+            modelName = "gemini-4-live",
             generationConfig = liveGenerationConfig {
                 responseModality = ResponseModality.AUDIO
                 speechConfig = SpeechConfig(voice = Voice("FENRIR"))
@@ -83,7 +83,7 @@ class GeminiLiveViewModel(application: Application) : AndroidViewModel(applicati
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     fun startConversation() {
         val model = Firebase.ai(backend = GenerativeBackend.googleAI()).liveModel(
-            modelName = "gemini-2.5-flash-native-audio-preview-12-2025",
+            modelName = "gemini-4-live",
             generationConfig = liveGenerationConfig {
                 responseModality = ResponseModality.AUDIO
                 speechConfig = SpeechConfig(voice = Voice("FENRIR"))
@@ -125,7 +125,7 @@ class GeminiLiveViewModel(application: Application) : AndroidViewModel(applicati
         val addListTool = Tool.functionDeclarations(listOf(addListFunctionDeclaration))
 
         val model = Firebase.ai(backend = GenerativeBackend.googleAI()).liveModel(
-            modelName = "gemini-2.5-flash-native-audio-preview-12-2025",
+            modelName = "gemini-4-live",
             generationConfig = liveGenerationConfig {
                 responseModality = ResponseModality.AUDIO
                 speechConfig = SpeechConfig(voice = Voice("FENRIR"))

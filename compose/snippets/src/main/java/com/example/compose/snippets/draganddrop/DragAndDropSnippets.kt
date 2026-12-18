@@ -22,7 +22,6 @@ import android.os.Build
 import android.view.View
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.draganddrop.dragAndDropSource
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.runtime.Composable
@@ -35,7 +34,6 @@ import androidx.compose.ui.draganddrop.mimeTypes
 import androidx.compose.ui.draganddrop.toAndroidDragEvent
 
 @RequiresApi(Build.VERSION_CODES.N)
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DragAndDropSnippet() {
 
@@ -75,7 +73,7 @@ private fun DragAndDropSnippet() {
 
     LocalActivity.current?.let { activity ->
         // [START android_compose_drag_and_drop_7]
-        val externalAppCallback = remember {
+        val externalAppCallback = remember(activity) {
             object : DragAndDropTarget {
                 override fun onDrop(event: DragAndDropEvent): Boolean {
                     val permission =

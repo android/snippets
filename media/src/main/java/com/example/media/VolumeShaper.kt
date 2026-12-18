@@ -39,6 +39,15 @@ class VolumeShaperSnippets(
         return config
     }
 
+    fun createFadeInConfig(): VolumeShaper.Configuration {
+        // [START android_media_platform_volumeshaper_fade_in]
+        val fadeInConfig = VolumeShaper.Configuration.Builder()
+            .setCurve(floatArrayOf(0f, 1f), floatArrayOf(0f, 1f))
+            .build()
+        // [END android_media_platform_volumeshaper_fade_in]
+        return fadeInConfig
+    }
+
     fun createShaper(config: VolumeShaper.Configuration) {
         var volumeShaper: VolumeShaper
         // [START android_media_platform_volumeshaper_create_shaper]

@@ -40,9 +40,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".aidl.BindingActivity"
+            android:exported="false" />
         <service
             android:name=".aidl.RemoteService"
-            android:exported="false" />
+            android:exported="false"
+            android:process=":remote" />
         <service
             android:name=".fgs.MyCameraService"
             android:exported="false"

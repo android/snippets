@@ -37,12 +37,12 @@ private fun CaptureFocusSample() {
     Box(
         modifier = Modifier
             .focusRequester(focusRequester)
-            .focusable()
             .onFocusChanged { focusState ->
                 if (focusState.isFocused) {
                     focusRequester.captureFocus()
                 }
             }
+            .focusable()
     )
     // [END android_compose_touchinput_focus_capture_focus]
 }
