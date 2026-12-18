@@ -252,13 +252,12 @@ class VolumeRange(
 
 private object VolumeViewModel {
     class MyViewModel : ViewModel() {
-        private val _volumeState = mutableIntStateOf(0)
         val volumeState: State<Int>
-            get() = _volumeState
+            field = mutableIntStateOf(0)
 
         // ...
         fun onVolumeChangeByScroll(pixels: Float) {
-            _volumeState.value = when {
+            volumeState.value = when {
                 pixels > 0 -> minOf(volumeState.value + 1, VolumeRange().max)
                 pixels < 0 -> maxOf(volumeState.value - 1, VolumeRange().min)
                 else -> volumeState.value

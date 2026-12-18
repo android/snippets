@@ -48,29 +48,29 @@ import kotlinx.coroutines.flow.StateFlow
 
 class AnimatedOrderedListViewModel : ViewModel() {
     private val _data = listOf("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten")
-    private val _displayedItems: MutableStateFlow<List<String>> = MutableStateFlow(_data)
-    val displayedItems: StateFlow<List<String>> = _displayedItems
+    val displayedItems: StateFlow<List<String>>
+        field = MutableStateFlow(_data)
 
     fun resetOrder() {
-        _displayedItems.value = _data.filter { it in _displayedItems.value }
+        displayedItems.value = _data.filter { it in displayedItems.value }
     }
 
     fun sortAlphabetically() {
-        _displayedItems.value = _displayedItems.value.sortedBy { it }
+        displayedItems.value = displayedItems.value.sortedBy { it }
     }
 
     fun sortByLength() {
-        _displayedItems.value = _displayedItems.value.sortedBy { it.length }
+        displayedItems.value = displayedItems.value.sortedBy { it.length }
     }
 
     fun addItem() {
         // Avoid duplicate items
-        val remainingItems = _data.filter { it !in _displayedItems.value }
-        if (remainingItems.isNotEmpty()) _displayedItems.value += remainingItems.first()
+        val remainingItems = _data.filter { it !in displayedItems.value }
+        if (remainingItems.isNotEmpty()) displayedItems.value += remainingItems.first()
     }
 
     fun removeItem() {
-        _displayedItems.value = _displayedItems.value.dropLast(1)
+        displayedItems.value = displayedItems.value.dropLast(1)
     }
 }
 

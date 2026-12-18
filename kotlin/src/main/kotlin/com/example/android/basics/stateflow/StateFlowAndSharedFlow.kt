@@ -48,10 +48,10 @@ class LatestNewsViewModel(
     private val newsRepository: NewsRepository
 ) : ViewModel() {
 
-    // Backing property to avoid state updates from other classes
-    private val _uiState = MutableStateFlow(LatestNewsUiState.Success(emptyList()))
+    // Explicit backing field to avoid state updates from other classes
     // The UI collects from this StateFlow to get its state updates
-    val uiState: StateFlow<LatestNewsUiState> = _uiState
+    val uiState: StateFlow<LatestNewsUiState>
+        field = MutableStateFlow(LatestNewsUiState.Success(emptyList()))
 
     init {
         viewModelScope.launch {
@@ -61,7 +61,7 @@ class LatestNewsViewModel(
                 // adding a new element to the flow and updating all
                 // of its collectors
                 .collect { favoriteNews ->
-                    _uiState.value = LatestNewsUiState.Success(favoriteNews)
+                    uiState.value = LatestNewsUiState.Success(favoriteNews)
                 }
         }
     }
@@ -128,14 +128,14 @@ class TickHandler(
     private val externalScope: CoroutineScope,
     private val tickIntervalMs: Long = 5000
 ) {
-    // Backing property to avoid flow emissions from other classes
-    private val _tickFlow = MutableSharedFlow<Unit>(replay = 0)
-    val tickFlow: SharedFlow<Unit> = _tickFlow
+    // Explicit backing field to avoid flow emissions from other classes
+    val tickFlow: SharedFlow<Unit>
+        field = MutableSharedFlow<Unit>(replay = 0)
 
     init {
         externalScope.launch {
             while (true) {
-                _tickFlow.emit(Unit)
+                tickFlow.emit(Unit)
                 delay(tickIntervalMs)
             }
         }

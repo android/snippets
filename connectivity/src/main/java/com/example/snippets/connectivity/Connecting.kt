@@ -54,16 +54,16 @@ class MainViewModel constructor(
     private val userId: String = savedStateHandle["uid"]
         ?: throw IllegalArgumentException("Missing user ID")
 
-    private val _user = MutableLiveData<User>()
-    val user = _user as LiveData<User>
+    val user: LiveData<User>
+        field = MutableLiveData<User>()
 
     init {
         viewModelScope.launch {
             try {
                 // Calling the repository is safe as it moves execution off
                 // the main thread.
-                val user = userRepository.getUserById(userId)
-                _user.value = user
+                val fetchedUser = userRepository.getUserById(userId)
+                user.value = fetchedUser
             } catch (error: Exception) {
                 // Show error message to user.
             }

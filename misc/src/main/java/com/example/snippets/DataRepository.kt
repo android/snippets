@@ -24,10 +24,10 @@ import kotlinx.coroutines.flow.StateFlow
 @Singleton
 class DataRepository @Inject constructor() {
     // You would normally save this data in a database or other persistent storage
-    private val _data: MutableStateFlow<String> = MutableStateFlow("This text will be updated")
-    val data: StateFlow<String> = _data
+    val data: StateFlow<String>
+        field = MutableStateFlow("This text will be updated")
 
     fun updateData(data: String) {
-        _data.value += "\n$data"
+        this.data.value += "\n$data"
     }
 }
