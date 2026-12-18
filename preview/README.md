@@ -28,7 +28,7 @@ preview/
 
 ### Single Source of Truth (`SnippetRegistry.kt`)
 
-[`SnippetRegistry.kt`](wasm/src/wasmJsMain/kotlin/com/example/compose/preview/wasm/registry/SnippetRegistry.kt) maps each DAC snippet region tag (for example, `android_compose_components_filledbutton`) to its `@Composable` preview lambda. Both the WASM interactive runner (`WasmPreviewApp.kt`) and the Roborazzi screenshot test (`PreviewScreenshotTest.kt`) read directly from `SnippetRegistry.snippets` and wrap previews in `MaterialExpressiveTheme`.
+[`SnippetRegistry.kt`](wasm/src/wasmJsMain/kotlin/com/example/compose/preview/wasm/registry/SnippetRegistry.kt) maps each DAC snippet region tag (for example, `android_compose_components_filledbutton`) to its `@Composable` preview lambda. Both the WASM interactive runner (`WasmPreviewApp.kt`) and the Roborazzi screenshot test (`PreviewScreenshotTest.kt`) read directly from `SnippetRegistry.snippets` and wrap previews in `MaterialExpressiveTheme`. Snippets with only a static screenshot are listed in `StaticSnippetRegistry` instead (see [Interactive or static preview](#interactive-or-static-preview)).
 
 ## Common Workflows
 
@@ -74,6 +74,17 @@ The WASM runner compiles **every** Kotlin file in `compose/snippets/src/main/jav
 A few files outside `components/` (for example `animations/AnimationQuickGuide.kt`) are added one by one in `pullSnippets`, and the same rules apply to them.
 
 To add an interactive preview, register the snippet's region tag in `SnippetRegistry.snippets`, calling the composable inside that region (or a thin wrapper that only supplies its parameters). Add a `SnippetPreviewFrames` entry if it doesn't fit the default 384x216 dp frame, then regenerate the screenshots.
+
+### Interactive or static preview
+
+Each previewed region tag has exactly one kind of preview on DAC:
+
+- **Interactive** (`SnippetRegistry`, DAC `compose_snippet(..., interactive=True)` or `compose_interactive_preview`): only when there's something to try, such as state, a gesture or an animation. The snippet's file must compile for Kotlin/Wasm (see above).
+- **Static** ([`StaticSnippetRegistry`](generator/src/test/java/com/example/compose/preview/generator/StaticSnippetRegistry.kt), DAC `compose_static_preview`): for everything else, for example a gradient or a shape. Static snippets render with Roborazzi on Android (Robolectric) only, so a snippet registered here doesn't need to compile for Kotlin/Wasm and can use Android-only APIs such as AGSL `RuntimeShader`, `Typeface` or `R.font`.
+  - Registering it doesn't exclude its file from the web build. If `pullSnippets` pulls the file (for example anything under `components/`), the whole file still compiles for the web.
+  - So keep files that use Android-only APIs out of `pullSnippets` (for example `graphics/BrushExampleSnippets.kt`, which isn't pulled).
+
+`PreviewScreenshotTest` (`recordRoborazziDebug`) renders both registries with the same theme, wrappers (`CenteredBox`, `EdgeToEdgeBox`) and frames into the same `screenshots/<region_tag>.png`. On DAC, both macros show that PNG, and `sync_compose_previews.py` syncs it for either macro. For a static snippet that doesn't fit the default 384x216 dp frame, add its frame to `StaticSnippetRegistry.frames`. The test fails if a region tag is in both registries.
 
 ### Record animated (MP4) previews
 
