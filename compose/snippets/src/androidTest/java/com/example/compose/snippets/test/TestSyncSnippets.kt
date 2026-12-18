@@ -21,7 +21,6 @@ import android.widget.TextView
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.IdlingResource
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -44,7 +43,6 @@ class TestSyncSnippets {
 
     @get:Rule val composeTestRule = createComposeRule()
 
-    @OptIn(ExperimentalTestApi::class)
     // [START android_compose_test_runWithoutImplicitWaitSample]
     @Test
     fun runWithoutImplicitWaitSample() = runComposeUiTest {
@@ -187,7 +185,6 @@ class Synchronization {
         // [END android_compose_testing_synchronization_advancetimeuntil]
     }
 
-    @OptIn(ExperimentalTestApi::class)
     @Test
     fun waitForConditionsExample() {
         // [START android_compose_testing_synchronization_waituntil]
