@@ -28,12 +28,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.xr.compose.platform.LocalSpatialCapabilities
 import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialColumn
 import androidx.xr.compose.subspace.SpatialPanel
 import androidx.xr.compose.subspace.SpatialRow
+import androidx.xr.compose.subspace.layout.MovePolicy
+import androidx.xr.compose.subspace.layout.SpatialArrangement
 import androidx.xr.compose.subspace.layout.SubspaceModifier
 import androidx.xr.compose.subspace.layout.height
+import androidx.xr.compose.subspace.layout.movable
+import androidx.xr.compose.subspace.layout.resizable
 import androidx.xr.compose.subspace.layout.width
 
 @Composable
@@ -92,3 +97,41 @@ fun SpatialPanelContent(text: String) {
     }
 }
 // [END androidxr_compose_SpatialLayoutExampleSpatialPanelContent]
+
+@Composable
+private fun SpatialLayoutIndependentPanels() {
+    // [START androidxr_compose_SpatialLayoutIndependentPanels]
+    if (LocalSpatialCapabilities.current.isSpatialUiEnabled) {
+        Subspace {
+            SpatialRow(
+                horizontalArrangement = SpatialArrangement.spacedBy(24.dp)
+            ) {
+                SpatialPanel(
+                    modifier = SubspaceModifier
+                        .width(420.dp)
+                        .height(760.dp)
+                        .movable(movePolicy = MovePolicy.system())
+                        .resizable()
+                ) {
+                    FeedPanelContent()
+                }
+                SpatialPanel(
+                    modifier = SubspaceModifier
+                        .width(680.dp)
+                        .height(760.dp)
+                        .movable(movePolicy = MovePolicy.system())
+                        .resizable()
+                ) {
+                    DetailPanelContent()
+                }
+            }
+        }
+    }
+    // [END androidxr_compose_SpatialLayoutIndependentPanels]
+}
+
+@Composable
+private fun DetailPanelContent() {}
+
+@Composable
+private fun FeedPanelContent() {}
