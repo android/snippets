@@ -75,14 +75,13 @@ private object DomainLayerSnippet3 {
 private object DomainLayerSnippet4 {
     class FormatDateUseCase {
         operator fun invoke(date: Date): String = ""
-        operator fun invoke(calendar: Calendar): String = invoke(calendar.time)
     }
 
     // [START android_architecture_domain_layer_call_use_case_viewmodel]
     class MyViewModel(formatDateUseCase: FormatDateUseCase) : ViewModel() {
         init {
             val today = Calendar.getInstance()
-            val todaysDate = formatDateUseCase(today)
+            val todaysDate = formatDateUseCase(today.time)
             /* ... */
         }
     }
