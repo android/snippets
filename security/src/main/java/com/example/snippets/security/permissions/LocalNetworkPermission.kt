@@ -17,57 +17,70 @@
 package com.example.snippets.security.permissions
 
 import android.Manifest
-import android.app.Activity
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.core.app.ActivityCompat
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
-@RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
 // [START android_security_local_network_permission_request]
-fun checkAndRequestLocalNetworkPermission(activity: Activity) {
-    val permission = Manifest.permission.ACCESS_LOCAL_NETWORK
+class LocalNetworkPermissionActivity : ComponentActivity() {
 
-    when {
-        // 1. Check if permission is already granted (or auto-granted via NEARBY_DEVICES)
-        ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED -> {
-            // Permission is granted. Safely run your local network operations.
-            startLocalNetworkOperations()
-        }
-
-        // 2. Provide UI rationale if necessary
-        ActivityCompat.shouldShowRequestPermissionRationale(activity, permission) -> {
-            showPermissionRationaleDialog(activity) {
-                requestLocalNetworkPermission(activity)
+    private val requestLocalNetworkPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                startLocalNetworkOperations()
+            } else {
+                Log.w(TAG, "Local network permission denied.")
             }
         }
 
-        // 3. Request the permission
-        else -> {
-            requestLocalNetworkPermission(activity)
+    fun checkAndRequestLocalNetworkPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) {
+            // ACCESS_LOCAL_NETWORK is enforced starting on Android 17 (API level 37).
+            startLocalNetworkOperations()
+            return
+        }
+
+        val permission = Manifest.permission.ACCESS_LOCAL_NETWORK
+        when {
+            // 1. Check if permission is already granted (or auto-granted via NEARBY_DEVICES)
+            ContextCompat.checkSelfPermission(this, permission) ==
+                PackageManager.PERMISSION_GRANTED -> {
+                startLocalNetworkOperations()
+            }
+
+            // 2. Provide UI rationale if necessary
+            shouldShowRequestPermissionRationale(permission) -> {
+                showPermissionRationaleDialog(permission)
+            }
+
+            // 3. Request the permission
+            else -> {
+                requestLocalNetworkPermissionLauncher.launch(permission)
+            }
         }
     }
-}
 
-// [START_EXCLUDE silent]
-@RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
-// [END_EXCLUDE]
-private fun requestLocalNetworkPermission(activity: Activity) {
-    ActivityCompat.requestPermissions(
-        activity,
-        arrayOf(Manifest.permission.ACCESS_LOCAL_NETWORK),
-        LOCAL_NETWORK_REQUEST_CODE
-    )
+    private fun showPermissionRationaleDialog(permission: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Local network access required")
+            .setMessage("Allow local network access to discover and connect to nearby devices.")
+            .setPositiveButton("Continue") { _, _ ->
+                requestLocalNetworkPermissionLauncher.launch(permission)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun startLocalNetworkOperations() {
+        // Perform local network operations after permission is granted.
+    }
+
+    companion object {
+        private const val TAG = "LocalNetworkPermission"
+    }
 }
 // [END android_security_local_network_permission_request]
-
-private const val LOCAL_NETWORK_REQUEST_CODE = 1001
-
-private fun startLocalNetworkOperations() {
-    // Perform local network operations after permission is granted.
-}
-
-private fun showPermissionRationaleDialog(activity: Activity, onConfirm: () -> Unit) {
-    onConfirm()
-}

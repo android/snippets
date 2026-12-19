@@ -18,7 +18,8 @@
 <network-security-config>
     <!--
       Base Config (App-wide):
-      Sets ECH to 'enabled' globally (can also be 'opportunistic' or 'required')
+      Sets ECH to 'enabled' globally (use 'enabled' or 'disabled' on base
+      Android 17 / API 37.0; 'required' is available starting in API 37.2)
     -->
     <base-config>
         <domainEncryption mode="enabled"/>

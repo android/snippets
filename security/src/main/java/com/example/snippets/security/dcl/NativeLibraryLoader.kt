@@ -18,46 +18,43 @@ package com.example.snippets.security.dcl
 
 import android.util.Log
 import java.io.File
-import java.io.IOException
 
 // [START android_security_dcl_read_only_native_load]
 fun safelyLoadNativeLibrary(libraryFile: File) {
     val tag = "NativeLibLoader"
 
-    // 1. Verify the file exists before attempting any operations
-    if (!libraryFile.exists()) {
+    // 1. Verify the path is an existing regular file before proceeding
+    if (!libraryFile.isFile) {
         Log.e(tag, "Native library file does not exist: ${libraryFile.absolutePath}")
         return
     }
 
+    // 2. Mark the file read-only before loading; abort if it remains writable
     try {
-        // 2. Attempt to make the file write-restricted first, then read-only.
-        // Some Android runtimes benefit from setWritable(false) as a precursor.
-        val successWritable = libraryFile.setWritable(false)
         val successReadOnly = libraryFile.setReadOnly()
-
-        // 3. Handle filesystems where setting permissions failed/returned false
-        if (!successReadOnly || libraryFile.canWrite()) {
+        if (!successReadOnly && !libraryFile.canWrite()) {
             Log.w(
                 tag,
-                "Filesystem did not permit setting read-only on ${libraryFile.absolutePath}. " +
-                    "Attempting fallback verification."
+                "setReadOnly() returned false, but ${libraryFile.absolutePath} is already read-only."
             )
-
-            // If the filesystem is inherently read-only (like a mounted ISO or secure asset partition),
-            // setReadOnly() might return false but canWrite() will also be false.
-            if (libraryFile.canWrite()) {
-                throw IOException("Unable to set file permissions to read-only on this partition/filesystem.")
-            }
+        }
+        if (libraryFile.canWrite()) {
+            Log.e(
+                tag,
+                "Unable to set file permissions to read-only on ${libraryFile.absolutePath}."
+            )
+            return
         }
     } catch (e: SecurityException) {
-        Log.e(tag, "Security manager blocked setting permissions to read-only: ${e.message}", e)
-        // Handle gracefully, or attempt fallback based on your app's security configuration
-    } catch (e: IOException) {
-        Log.e(tag, "Failed to apply read-only permissions due to filesystem constraints: ${e.message}", e)
+        Log.e(
+            tag,
+            "Failed to set read-only permissions on ${libraryFile.absolutePath}: ${e.message}",
+            e
+        )
+        return
     }
 
-    // 4. Load the library safely
+    // 3. Load the read-only native library
     try {
         System.load(libraryFile.absolutePath)
         Log.i(tag, "Successfully loaded native library: ${libraryFile.name}")
@@ -65,7 +62,7 @@ fun safelyLoadNativeLibrary(libraryFile: File) {
         Log.e(
             tag,
             "System blocked loading the library. Verify that the file is not writable " +
-                "by other processes and is stored in a secure location (e.g., context.filesDir).",
+                "and is stored in a secure location (e.g., context.filesDir).",
             e
         )
     }

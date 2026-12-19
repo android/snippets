@@ -20,7 +20,6 @@ import android.bluetooth.BluetoothSocket
 import android.util.Log
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 
 // [START android_connectivity_bluetooth_rfcomm_read_eof]
 class ConnectedBluetoothThread(private val socket: BluetoothSocket) : Thread() {
@@ -29,13 +28,6 @@ class ConnectedBluetoothThread(private val socket: BluetoothSocket) : Thread() {
         socket.inputStream
     } catch (e: IOException) {
         Log.e(TAG, "Error securing input stream", e)
-        null
-    }
-
-    private val outputStream: OutputStream? = try {
-        socket.outputStream
-    } catch (e: IOException) {
-        Log.e(TAG, "Error securing output stream", e)
         null
     }
 
@@ -54,7 +46,7 @@ class ConnectedBluetoothThread(private val socket: BluetoothSocket) : Thread() {
                 // Read from the InputStream. This blocks until data is available.
                 val numBytes = inputStream.read(buffer)
 
-                // CASE 1: [Android 17+ / API 37+] Socket was closed or connection dropped cleanly
+                // CASE 1: [Targeting Android 17+ / API 37+] Socket closed or connection dropped cleanly
                 if (numBytes == -1) {
                     handleDisconnection("Input stream EOF reached (-1). Connection closed.")
                     break
@@ -63,7 +55,7 @@ class ConnectedBluetoothThread(private val socket: BluetoothSocket) : Thread() {
                 // Process the valid byte payload
                 processIncomingData(buffer, numBytes)
             } catch (e: IOException) {
-                // CASE 2: [Pre-Android 17] Legacy platform behavior on socket closure,
+                // CASE 2: [Targeting pre-Android 17] Legacy platform behavior on socket closure,
                 // OR actual network transport failures / hardware faults.
                 handleDisconnection("Input stream threw IOException: ${e.localizedMessage}")
                 break
@@ -76,7 +68,7 @@ class ConnectedBluetoothThread(private val socket: BluetoothSocket) : Thread() {
      */
     private fun processIncomingData(data: ByteArray, length: Int) {
         val payload = data.copyOf(length)
-        Log.d(TAG, "Received $length bytes: ${payload.joinToString()}")
+        Log.d(TAG, "Received ${payload.size} bytes")
         // TODO: Forward 'payload' to your LiveData, Flow, or Handler UI state
     }
 
