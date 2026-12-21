@@ -409,7 +409,7 @@ private fun FocusAdvancing() {
         onValueChange = { text = it },
         modifier = Modifier.onPreviewKeyEvent {
             when {
-                KeyEventType.KeyUp == it.type && Key.Tab == it.key -> {
+                KeyEventType.KeyDown == it.type && Key.Tab == it.key -> {
                     focusManager.moveFocus(FocusDirection.Next)
                     true
                 }
@@ -431,6 +431,7 @@ private fun ReactToFocus() {
                 color = if (it.isFocused) Red else White
             }
             .border(5.dp, color)
+            .focusable()
     ) {}
     // [END android_compose_touchinput_focus_react]
 }

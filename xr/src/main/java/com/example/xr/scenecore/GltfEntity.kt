@@ -21,6 +21,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.xr.runtime.Session
+import androidx.xr.scenecore.ExperimentalGltfAnimationApi
 import androidx.xr.scenecore.GltfAnimationStartOptions
 import androidx.xr.scenecore.GltfModel
 import androidx.xr.scenecore.GltfModelEntity
@@ -42,10 +43,11 @@ private fun createModelEntity(session: Session, gltfModel: GltfModel) {
     // [END androidxr_scenecore_gltfmodelentity_create]
 }
 
+@OptIn(ExperimentalGltfAnimationApi::class)
 private fun animateEntity(gltfEntity: GltfModelEntity) {
     // [START androidxr_scenecore_gltfmodelentity_animation]
-    val animation = gltfEntity.animations.find { it.name == "Walk" }
-    animation?.start(GltfAnimationStartOptions(shouldLoop = true))
+    val animation = gltfEntity.getAnimations().find { it.name == "Walk" } ?: return
+    animation.start(GltfAnimationStartOptions(shouldLoop = true))
     // [END androidxr_scenecore_gltfmodelentity_animation]
 }
 

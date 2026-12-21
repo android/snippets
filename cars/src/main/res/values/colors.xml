@@ -22,4 +22,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="my_primary_car_color">#FF6200EE</color>
+    <color name="my_primary_dark_car_color">#FF3700B3</color>
+    <color name="my_secondary_car_color">#FF03DAC5</color>
+    <color name="my_secondary_dark_car_color">#FF018786</color>
 </resources>

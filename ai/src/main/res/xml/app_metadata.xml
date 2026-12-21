@@ -16,10 +16,6 @@
 -->
 <!-- [START android_appfunction_metadata] -->
 <AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
-    appfn:description="This app manages personal notes.
-    Operational Patterns:
-    - Use 'listNotes' to find the correct 'noteId' before calling 'editNote'.
-    Constraints:
-    - Note editing is only possible for existing IDs returned by the system."
+    appfn:instructions="This app manages a personal task list: creating tasks."
     appfn:displayDescription="@string/user_visible_description" />
 <!-- [END android_appfunction_metadata] -->
