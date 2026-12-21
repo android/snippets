@@ -6,10 +6,11 @@ plugins {
 android {
     namespace = "com.example.xr"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.xr"
-        minSdk = 34
+        minSdk = 34 // This is required by Android XR
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
@@ -22,49 +23,43 @@ android {
             disable += "UseKtx"
         }
     }
-    kotlin {
-        jvmToolchain(17)
-
-        compilerOptions {
-            allWarningsAsErrors = true
-            // TODO: b/508214289
-            freeCompilerArgs.add("-Xwarning-level=TYPEALIAS_EXPANSION_DEPRECATION:disabled")
-        }
-    }
     buildFeatures {
         compose = true
     }
     lint {
-        disable += "RestrictedApi"
+
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+
+    compilerOptions {
+        allWarningsAsErrors = true
     }
 }
 
 val snapshotVersion: String? by project
 val isUsingSnapshot = snapshotVersion != null
 
-
-val implementationXrLibraries = listOf<Provider<MinimalExternalModuleDependency>>(
-    xrLibs.androidx.xr.arcore.asProvider(),
-    xrLibs.androidx.xr.arcore.play.services,
-    xrLibs.androidx.xr.glimmer.asProvider(),
-    xrLibs.androidx.xr.glimmer.googlefonts,
-    xrLibs.androidx.xr.projected.asProvider(),
-    xrLibs.androidx.xr.scenecore,
-    xrLibs.androidx.xr.compose,
-)
-val testImplementationXrLibraries = listOf<Provider<MinimalExternalModuleDependency>>(
-    xrLibs.androidx.xr.projected.testing,
-)
-
 dependencies {
-    if (isUsingSnapshot) {
-        implementationXrLibraries.forEach {
-            implementation(it.toSnapshotDependency())
-        }
-        testImplementationXrLibraries.forEach {
-            testImplementation(it.toSnapshotDependency())
-        }
+    implementation(xrLibs.androidx.xr.arcore.asProvider() orSnapshot "1.1.0")
+    implementation(xrLibs.androidx.xr.arcore.play.services orSnapshot "1.1.0")
+    implementation(xrLibs.androidx.xr.glimmer.asProvider() orSnapshot "1.0.0")
+    implementation(xrLibs.androidx.xr.glimmer.googlefonts orSnapshot "1.0.0")
+    // Don't update the Projected dependency until the emulator supports the latest APIs: b/544045508
+    // implementation(xrLibs.androidx.xr.projected.testing orSnapshot "1.0.0")
+    implementation(xrLibs.androidx.xr.projected.asProvider())
+    implementation(xrLibs.androidx.xr.scenecore.asProvider() orSnapshot "1.1.0")
+    implementation(xrLibs.androidx.xr.compose orSnapshot "1.0.0")
 
+    // Don't update the Projected dependency until the emulator supports the latest APIs: b/544045508
+    // testImplementation(xrLibs.androidx.xr.projected.testing orSnapshot "1.0.0")
+    testImplementation(xrLibs.androidx.xr.projected.testing)
+    testImplementation(xrLibs.androidx.xr.arcore.testing orSnapshot "1.1.0")
+    testImplementation(xrLibs.androidx.xr.scenecore.testing orSnapshot "1.1.0")
+
+    if (isUsingSnapshot) {
         // Snapshot versions will reference a non-public impress version.
         constraints {
             implementation("com.google.ar:impress") {
@@ -72,13 +67,12 @@ dependencies {
                     strictly("0.0.13")
                 }
             }
-        }
-    } else {
-        implementationXrLibraries.forEach {
-            implementation(it)
-        }
-        testImplementationXrLibraries.forEach {
-            testImplementation(it)
+
+            testImplementation("com.google.ar:impress") {
+                version {
+                    strictly("0.0.13")
+                }
+            }
         }
     }
 
@@ -122,14 +116,19 @@ dependencies {
     testImplementation(libs.truth)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core.ktx)
-    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.kotlin.test)
 }
 
-fun Provider<MinimalExternalModuleDependency>.toSnapshotDependency(): Provider<MinimalExternalModuleDependency> =
-    this.map {
-        it.copy().apply {
-            version {
-                strictly("1.0.0-SNAPSHOT")
+infix fun Provider<MinimalExternalModuleDependency>.orSnapshot(version: String): Provider<MinimalExternalModuleDependency> =
+    this.map { dependency ->
+        if (isUsingSnapshot) {
+            dependency.copy().apply {
+                version {
+                    strictly("$version-SNAPSHOT")
+                }
             }
+        } else {
+            dependency
         }
     }

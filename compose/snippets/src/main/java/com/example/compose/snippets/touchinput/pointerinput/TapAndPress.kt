@@ -18,7 +18,6 @@
 
 package com.example.compose.snippets.touchinput.pointerinput
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,7 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import coil.compose.rememberAsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
 import com.example.compose.snippets.R
 import com.example.compose.snippets.ui.theme.SnippetsTheme
 import com.example.compose.snippets.util.rememberRandomSampleImageUrl
@@ -123,9 +122,7 @@ private fun ImageGrid(photos: List<Photo>) {
         items(photos, { it.id }) { photo ->
             ImageItem(
                 photo,
-                // [START android_compose_touchinput_pointerinput_clickable_highlight]
                 Modifier.clickable { activePhotoId = photo.id }
-                // [END android_compose_touchinput_pointerinput_clickable_highlight]
             )
         }
     }
@@ -138,18 +135,16 @@ private fun ImageGrid(photos: List<Photo>) {
 }
 // [END android_compose_touchinput_pointerinput_clickable]
 
-@OptIn(ExperimentalFoundationApi::class)
+// [START android_compose_touchinput_pointerinput_long_clickable]
 @Composable
 private fun ImageGridContextMenu(photos: List<Photo>) {
     var activePhotoId by rememberSaveable { mutableStateOf<Int?>(null) }
-    // [START android_compose_touchinput_pointerinput_long_clickable]
     var contextMenuPhotoId by rememberSaveable { mutableStateOf<Int?>(null) }
     val haptics = LocalHapticFeedback.current
     LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 128.dp)) {
         items(photos, { it.id }) { photo ->
             ImageItem(
                 photo,
-                // [START android_compose_touchinput_pointerinput_long_clickable_highlight]
                 Modifier
                     .combinedClickable(
                         onClick = { activePhotoId = photo.id },
@@ -159,7 +154,6 @@ private fun ImageGridContextMenu(photos: List<Photo>) {
                         },
                         onLongClickLabel = stringResource(R.string.open_context_menu)
                     )
-                // [END android_compose_touchinput_pointerinput_long_clickable_highlight]
             )
         }
     }
@@ -169,7 +163,6 @@ private fun ImageGridContextMenu(photos: List<Photo>) {
             onDismissSheet = { contextMenuPhotoId = null }
         )
     }
-    // [END android_compose_touchinput_pointerinput_long_clickable]
     if (activePhotoId != null) {
         FullScreenImage(
             photo = photos.first { it.id == activePhotoId },
@@ -177,8 +170,8 @@ private fun ImageGridContextMenu(photos: List<Photo>) {
         )
     }
 }
+// [END android_compose_touchinput_pointerinput_long_clickable]
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MultiselectMode(photos: List<Photo>) {
     // [START android_compose_touchinput_pointerinput_multiselect]
@@ -296,9 +289,7 @@ private fun Scrim(onClose: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
             // handle pointer input
-            // [START android_compose_touchinput_pointerinput_scrim_highlight]
             .pointerInput(onClose) { detectTapGestures { onClose() } }
-            // [END android_compose_touchinput_pointerinput_scrim_highlight]
             // handle accessibility services
             .semantics(mergeDescendants = true) {
                 contentDescription = strClose
@@ -322,16 +313,15 @@ private fun Scrim(onClose: () -> Unit, modifier: Modifier = Modifier) {
 }
 // [END android_compose_touchinput_pointerinput_scrim]
 
+// [START android_compose_touchinput_pointerinput_double_tap_zoom]
 @Composable
 private fun ImageWithZoom(photo: Photo, modifier: Modifier = Modifier) {
-    // [START android_compose_touchinput_pointerinput_double_tap_zoom]
     var zoomed by remember { mutableStateOf(false) }
     var zoomOffset by remember { mutableStateOf(Offset.Zero) }
     Image(
         painter = rememberAsyncImagePainter(model = photo.highResUrl),
         contentDescription = null,
         modifier = modifier
-            // [START android_compose_touchinput_pointerinput_double_tap_zoom_highlight]
             .pointerInput(Unit) {
                 detectTapGestures(
                     onDoubleTap = { tapOffset ->
@@ -341,7 +331,6 @@ private fun ImageWithZoom(photo: Photo, modifier: Modifier = Modifier) {
                     }
                 )
             }
-            // [END android_compose_touchinput_pointerinput_double_tap_zoom_highlight]
             .graphicsLayer {
                 scaleX = if (zoomed) 2f else 1f
                 scaleY = if (zoomed) 2f else 1f
@@ -349,7 +338,6 @@ private fun ImageWithZoom(photo: Photo, modifier: Modifier = Modifier) {
                 translationY = zoomOffset.y
             }
     )
-    // [END android_compose_touchinput_pointerinput_double_tap_zoom]
 }
 
 private fun calculateOffset(tapOffset: Offset, size: IntSize): Offset {
@@ -357,6 +345,7 @@ private fun calculateOffset(tapOffset: Offset, size: IntSize): Offset {
         .coerceIn(-size.width / 2f, size.width / 2f)
     return Offset(offsetX, 0f)
 }
+// [END android_compose_touchinput_pointerinput_double_tap_zoom]
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

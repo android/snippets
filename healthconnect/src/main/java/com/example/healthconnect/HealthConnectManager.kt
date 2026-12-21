@@ -19,9 +19,10 @@ package com.example.healthconnect
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+import androidx.activity.result.ActivityResultLauncher
+import androidx.core.app.ActivityCompat.requestPermissions
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
-import androidx.health.connect.client.feature.ExperimentalFeatureAvailabilityApi
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -36,10 +37,26 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
 import java.time.ZoneOffset
 import androidx.health.connect.client.HealthConnectFeatures.Companion.FEATURE_MINDFULNESS_SESSION
+import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.ExerciseCompletionGoal
+import androidx.health.connect.client.records.ExercisePerformanceTarget
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.NutritionRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.PlannedExerciseBlock
+import androidx.health.connect.client.records.PlannedExerciseSessionRecord
+import androidx.health.connect.client.records.PlannedExerciseStep
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.SpeedRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
@@ -55,10 +72,12 @@ import java.time.Duration
 import com.google.android.gms.fitness.data.LocalDataSet
 import com.google.android.gms.fitness.data.LocalDataType
 import com.google.android.gms.fitness.request.LocalDataReadRequest
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
@@ -68,7 +87,7 @@ class HealthConnectManager(
 
 
     // [START android_healthconnect_upsert_steps_example]
-    suspend fun pullStepsFromDatastore(startTime: Instant, endTime: Instant) : ArrayList<StepsRecord> {
+     fun pullStepsFromDatastore(startTime: Instant, endTime: Instant) : ArrayList<StepsRecord> {
         val appStepsRecords = arrayListOf<StepsRecord>()
         // Pull data from app datastore
         // ...
@@ -77,8 +96,9 @@ class HealthConnectManager(
         // Store data in appStepsRecords
         // ...
         var sr = StepsRecord(
-            metadata = Metadata(
+            metadata = Metadata.activelyRecorded(
                 clientRecordId = "Your client record ID",
+                clientRecordVersion = 0L,
                 device = Device(type = Device.TYPE_WATCH)
             ),
             startTime = startTime,
@@ -163,7 +183,7 @@ class HealthConnectManager(
         }
     }
 
-    suspend fun heartRateMinuteRecord(
+     fun heartRateMinuteRecord(
         healthConnectClient: HealthConnectClient,
         record: StepsRecord
     ) {
@@ -192,7 +212,7 @@ class HealthConnectManager(
                         beatsPerMinute = 85,
                     )
                 ),
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     device = Device(type = Device.TYPE_WATCH)
                 ))
             // [END android_heart_rate_minute_record_example]
@@ -218,7 +238,7 @@ class HealthConnectManager(
                 startTime = swimStartTime,
                 endTime = swimEndTime,
                 exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER,
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     device = Device(type = Device.TYPE_WATCH)
                 ),
                 startZoneOffset = null,
@@ -229,7 +249,7 @@ class HealthConnectManager(
                 startTime = bikeStartTime,
                 endTime = bikeEndTime,
                 exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     device = Device(type = Device.TYPE_WATCH)
                 ),
                 startZoneOffset = null,
@@ -240,7 +260,7 @@ class HealthConnectManager(
                 startTime = runStartTime,
                 endTime = runEndTime,
                 exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     device = Device(type = Device.TYPE_WATCH)
                 ),
                 startZoneOffset = null,
@@ -254,7 +274,252 @@ class HealthConnectManager(
         }
     }
 
-    suspend fun  heartRateRecordExample(
+    fun  createSetOfPermissionSleep(): Set<String> {
+            // [START android_healthconnect_create_set_of_permissions_sleep]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(SleepSessionRecord::class),
+                HealthPermission.getWritePermission(SleepSessionRecord::class),
+                HealthPermission.getReadPermission(HeartRateRecord::class),
+                HealthPermission.getWritePermission(HeartRateRecord::class),
+                HealthPermission.getReadPermission(OxygenSaturationRecord::class),
+                HealthPermission.getWritePermission(OxygenSaturationRecord::class),
+                HealthPermission.getReadPermission(RespiratoryRateRecord::class),
+                HealthPermission.getWritePermission(RespiratoryRateRecord::class)
+            )
+            // [END android_healthconnect_create_set_of_permissions_sleep]
+        return permissions
+    }
+
+     fun  createSetOfPermissionVitals(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_vitals]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(BloodPressureRecord::class),
+                HealthPermission.getWritePermission(BloodPressureRecord::class),
+                HealthPermission.getReadPermission(HeartRateRecord::class),
+                HealthPermission.getWritePermission(HeartRateRecord::class),
+                HealthPermission.getReadPermission(BodyTemperatureRecord::class),
+                HealthPermission.getWritePermission(BodyTemperatureRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_vitals]
+        return permissions
+    }
+
+    suspend fun  createSetOfPermissionWorkout(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_workout]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+                HealthPermission.getWritePermission(ExerciseSessionRecord::class),
+                HealthPermission.getReadPermission(HeartRateRecord::class),
+                HealthPermission.getWritePermission(HeartRateRecord::class),
+                HealthPermission.getReadPermission(SpeedRecord::class),
+                HealthPermission.getWritePermission(SpeedRecord::class),
+                HealthPermission.getReadPermission(DistanceRecord::class),
+                HealthPermission.getWritePermission(DistanceRecord::class),
+                HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
+                HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class),
+                HealthPermission.getReadPermission(StepsRecord::class),
+                HealthPermission.getWritePermission(StepsRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_workout]
+
+        val granted = healthConnectClient.permissionController.getGrantedPermissions()
+        // [START android_healthconnect_check_permission_granted]
+        if (!granted.containsAll(permissions)) {
+            // Check if required permissions are not granted, and return
+            return emptySet()
+        }
+        // Permissions already granted; proceed with inserting or reading data
+        // [END android_healthconnect_check_permission_granted]
+        return permissions
+    }
+
+    fun  createSetOfPermissionGetStarted(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_user]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(HeartRateRecord::class),
+                HealthPermission.getWritePermission(HeartRateRecord::class),
+                HealthPermission.getReadPermission(StepsRecord::class),
+                HealthPermission.getWritePermission(StepsRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_user]
+        return permissions
+    }
+
+    fun  createPermissionStep(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_step]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(StepsRecord::class),
+                HealthPermission.getWritePermission(StepsRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_step]
+        return permissions
+    }
+
+     fun  createPermissionHeartRate(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_heart_rate]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(HeartRateRecord::class),
+                HealthPermission.getWritePermission(HeartRateRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_heart_rate]
+        return permissions
+    }
+
+     fun  createPermissionSleepSession(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_sleep_session]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(SleepSessionRecord::class),
+                HealthPermission.getWritePermission(SleepSessionRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_sleep_session]
+        return permissions
+    }
+
+     fun  createPermissionExerciseSession(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_exercise_session]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+                HealthPermission.getWritePermission(ExerciseSessionRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_exercise_session]
+        return permissions
+    }
+
+     fun  createPermissionMindfulness(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_mindfulness]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(MindfulnessSessionRecord::class),
+                HealthPermission.getWritePermission(MindfulnessSessionRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_mindfulness]
+        return permissions
+    }
+
+     fun  createPermissionTrainingPlan(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_training_plan]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(HeartRateRecord::class),
+                HealthPermission.getWritePermission(HeartRateRecord::class),
+                HealthPermission.getReadPermission(PlannedExerciseSessionRecord::class),
+                HealthPermission.getWritePermission(PlannedExerciseSessionRecord::class),
+                HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+                HealthPermission.getWritePermission(ExerciseSessionRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_training_plan]
+        return permissions
+    }
+
+
+     fun  createPermissionSkinTemperature(): Set<String> {
+        // [START android_healthconnect_create_set_of_permissions_skin_temperature]
+        val permissions =
+            setOf(
+                HealthPermission.getReadPermission(SkinTemperatureRecord::class),
+                HealthPermission.getWritePermission(SkinTemperatureRecord::class)
+            )
+        // [END android_healthconnect_create_set_of_permissions_skin_temperature]
+        return permissions
+    }
+
+    suspend fun checkPermissionPlannedExerciseSession(
+        startTime: Instant,
+        endTime: Instant
+    ) {
+        // [START android_healthconnect_check_permission_planned_exercise_session]
+        // Verify the user has granted all necessary permissions for this task
+        val grantedPermissions =
+            healthConnectClient.permissionController.getGrantedPermissions()
+
+        if (!grantedPermissions.contains(
+                HealthPermission.getWritePermission(PlannedExerciseSessionRecord::class))) {
+            // The user hasn't granted the app permission to write planned exercise session data.
+            Log.w("HealthConnect", "Write permission for PlannedExerciseSessionRecord not granted.")
+            return
+        }
+
+        val plannedExerciseSessionRecord = PlannedExerciseSessionRecord(
+            startTime = startTime,
+            endTime = endTime,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            blocks = listOf(
+                PlannedExerciseBlock(
+                    repetitions = 1, steps = listOf(
+                        PlannedExerciseStep(
+                            exerciseType = ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING,
+                            exercisePhase = PlannedExerciseStep.EXERCISE_PHASE_ACTIVE,
+                            completionGoal = ExerciseCompletionGoal.RepetitionsGoal(repetitions = 3),
+                            performanceTargets = listOf(
+                                ExercisePerformanceTarget.HeartRateTarget(
+                                    minHeartRate = 90.0, maxHeartRate = 110.0
+                                )
+                            )
+                        ),
+                    ), description = "Three laps around the lake"
+                )
+            ),
+            title = "Run at lake",
+            notes = null,
+            metadata = Metadata.activelyRecorded(
+                device = Device(type = Device.Companion.TYPE_PHONE),
+            ),
+            startZoneOffset = null,
+            endZoneOffset = null,
+        )
+
+        try {
+            // Attempt to insert the record
+            val response = healthConnectClient.insertRecords(listOf(plannedExerciseSessionRecord))
+
+            // If execution reaches here, the insert succeeded.
+            // Safely extract the ID using firstOrNull()
+            val insertedPlannedExerciseSessionId = response.recordIdsList.firstOrNull()
+
+            if (insertedPlannedExerciseSessionId != null) {
+                Log.d("HealthConnect", "Successfully inserted planned exercise session ID: $insertedPlannedExerciseSessionId")
+            } else {
+                Log.w("HealthConnect", "Insertion succeeded but no record IDs were returned.")
+            }
+
+        } catch (e: Exception) {
+            // Handle API failures, database errors, or system issues safely without crashing
+            Log.e("HealthConnect", "Failed to insert planned exercise session record", e)
+        }
+        // [END android_healthconnect_check_permission_planned_exercise_session]
+    }
+
+    @SuppressLint("RestrictedApi")
+    suspend fun  insertRecords(
+        healthConnectClient: HealthConnectClient,
+        startTime: Instant
+    ){
+        // [START android_healthconnect_create_insert_record]
+        val sessionClientId = UUID.randomUUID().toString()
+        val zoneOffset = ZoneOffset.systemDefault().rules.getOffset(startTime)
+
+        val session =   ExerciseSessionRecord(
+            startTime = startTime,
+            startZoneOffset = zoneOffset,
+            endTime = startTime.plusSeconds(3600),
+            endZoneOffset = zoneOffset,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            metadata = Metadata.activelyRecorded(clientRecordId = sessionClientId, device = Device(type = Device.TYPE_PHONE)),
+        )
+
+        healthConnectClient.insertRecords(listOf(session))
+        // [END android_healthconnect_create_insert_record]
+    }
+
+     fun  heartRateRecordExample(
         healthConnectClient: HealthConnectClient,
         record: StepsRecord
     ) {
@@ -275,7 +540,7 @@ class HealthConnectManager(
                         beatsPerMinute = 100 + index.toLong(),
                     )
                 },
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     device = Device(type = Device.TYPE_WATCH)
                 ))
             // [END android_healthconnect_heart_rate_record_example]
@@ -284,7 +549,7 @@ class HealthConnectManager(
         }
     }
 
-    suspend fun upsertNutritionRecord() {
+     fun upsertNutritionRecord() {
         try {
             // [START android_healthconnect_nutrition_record_example]
             val endTime = Instant.now()
@@ -306,7 +571,7 @@ class HealthConnectManager(
                 endTime = endTime,
                 startZoneOffset = ZoneOffset.UTC,
                 endZoneOffset = ZoneOffset.UTC,
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     device = Device(type = Device.TYPE_PHONE)
                 )
             )
@@ -330,7 +595,7 @@ class HealthConnectManager(
             val clientRecordId = "<your-record-id>"
 
             val record = WeightRecord(
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     clientRecordId = clientRecordId,
                     clientRecordVersion = recordVersion,
                     device = Device(type = Device.TYPE_SCALE)
@@ -359,7 +624,7 @@ class HealthConnectManager(
             val clientRecordId = "<your-record-id>"
 
             val record = WeightRecord(
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     clientRecordId = clientRecordId,
                     clientRecordVersion = recordVersion,
                     device = Device(type = Device.TYPE_SCALE)
@@ -400,7 +665,7 @@ class HealthConnectManager(
                     endTime = sampleTime,
                     endZoneOffset = zoneOffset,
                     count = Random.nextLong(1, 100),
-                    metadata = Metadata(),
+                    metadata = Metadata.activelyRecorded(device = Device(type = Device.TYPE_WATCH)),
                 )
                 sampleTime = sampleTime.plus(Duration.ofMinutes(minutesBetweenSamples))
             }
@@ -413,7 +678,7 @@ class HealthConnectManager(
         }
     }
 
-    suspend fun stepRecordVersioning(
+     fun stepRecordVersioning(
         healthConnectClient: HealthConnectClient,
         startTime: Instant,
         endTime: Instant
@@ -429,7 +694,7 @@ class HealthConnectManager(
                 startZoneOffset = ZoneOffset.UTC,
                 endTime = endTime,
                 endZoneOffset = ZoneOffset.UTC,
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     clientRecordId = "Your supplied record ID",
                     clientRecordVersion = 0L, // Your supplied record version
                     device = Device(type = Device.TYPE_WATCH)
@@ -601,36 +866,50 @@ class HealthConnectManager(
         // [END android_healthconnect_read_sleep_session]
     }
 
-    suspend fun writeSleepSessionWithStage(healthConnectClient: HealthConnectClient, startTime: Instant, endTime: Instant) {
+     fun writeSleepSessionWithStage(healthConnectClient: HealthConnectClient, startTime: Instant, endTime: Instant) {
         // [START android_healthconnect_sleep_session_with_stages]
-        val stages = listOf(
-            SleepSessionRecord.Stage(
-                startTime = startTime,
-                endTime = endTime,
-                stage = SleepSessionRecord.STAGE_TYPE_SLEEPING,
-            )
-        )
 
-        SleepSessionRecord(
-            title = "weekend sleep",
-            startTime = startTime,
-            endTime = endTime,
-            startZoneOffset = ZoneOffset.UTC,
-            endZoneOffset = ZoneOffset.UTC,
-            stages = stages,
-        )
-        // [END android_healthconnect_sleep_session_with_stages]
+         val zoneRules = ZoneId.systemDefault().rules
+         val startOffset = zoneRules.getOffset(startTime)
+         val endOffset = zoneRules.getOffset(endTime)
+
+         val stages = listOf(
+             SleepSessionRecord.Stage(
+                 startTime = startTime,
+                 endTime = endTime,
+                 stage = SleepSessionRecord.STAGE_TYPE_SLEEPING,
+             )
+         )
+
+         SleepSessionRecord(
+             title = "weekend sleep",
+             startTime = startTime,
+             endTime = endTime,
+             startZoneOffset = startOffset,
+             endZoneOffset = endOffset,
+             stages = stages,
+             metadata = Metadata.activelyRecorded(device = Device(type = Device.TYPE_WATCH))
+         )
+     // [END android_healthconnect_sleep_session_with_stages]
     }
 
-    suspend fun writeSleepSessionWithoutStage(healthConnectClient: HealthConnectClient, startTime: Instant, endTime: Instant) {
+     fun writeSleepSessionWithoutStage(healthConnectClient: HealthConnectClient, startTime: Instant, endTime: Instant) {
         // [START android_healthconnect_sleep_session_without_stages]
-        SleepSessionRecord(
-            title = "weekend sleep",
-            startTime = startTime,
-            endTime = endTime,
-            startZoneOffset = ZoneOffset.UTC,
-            endZoneOffset = ZoneOffset.UTC,
-        )
+
+         val zoneRules = ZoneId.systemDefault().rules
+
+         // Calculate the specific offset for both start and end times
+         val startOffset = zoneRules.getOffset(startTime)
+         val endOffset = zoneRules.getOffset(endTime)
+
+         SleepSessionRecord(
+             title = "weekend sleep",
+             startTime = startTime,
+             endTime = endTime,
+             startZoneOffset = startOffset,
+             endZoneOffset = endOffset,
+             metadata = Metadata.activelyRecorded(device = Device(type = Device.TYPE_WATCH))
+         )
         // [END android_healthconnect_sleep_session_without_stages]
     }
 
@@ -643,7 +922,8 @@ class HealthConnectManager(
                     startZoneOffset = ZoneOffset.of("-08:00"),
                     endTime = Instant.parse("2022-05-11T07:00:00.000Z"),
                     endZoneOffset = ZoneOffset.of("-08:00"),
-                    title = "My Sleep"
+                    title = "My Sleep",
+                    metadata = Metadata.activelyRecorded(device = Device(type = Device.TYPE_WATCH))
                 ),
             )
         )
@@ -718,9 +998,8 @@ class HealthConnectManager(
             endTime = endTime,
             startZoneOffset = zoneOffset,
             endZoneOffset = zoneOffset,
-            metadata = Metadata(
-                device = Device(type = Device.TYPE_WATCH),
-                recordingMethod = Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED
+            metadata = Metadata.autoRecorded(
+                device = Device(type = Device.TYPE_WATCH)
             )
         )
         healthConnectClient.insertRecords(listOf(stepsRecord))
@@ -792,7 +1071,7 @@ class HealthConnectManager(
     // [END android_healthconnect_delete_exercise_session_by_uid]
 
 
-    suspend fun stepsRecordMetadata(
+     fun stepsRecordMetadata(
         stepsRecord: StepsRecord,
     ) {
         // [START android_healthconnect_steps_record_metadata]
@@ -801,13 +1080,13 @@ class HealthConnectManager(
             startZoneOffset = null,
             endTime = Instant.ofEpochMilli(1236L),
             endZoneOffset = null,
-            metadata = Metadata(),
+            metadata = Metadata.activelyRecorded(device = Device(type = Device.TYPE_WATCH)),
             count = 10
         )
         // [END android_healthconnect_steps_record_metadata]
     }
 
-    suspend fun playServiceCheck(context: Context) {
+     fun playServiceCheck(context: Context) {
         // [START android_healthconnect_play_services_check]
         val hasMinPlayServices = isGooglePlayServicesAvailable(context, LocalRecordingClient.LOCAL_RECORDING_CLIENT_MIN_VERSION_CODE)
 
@@ -859,14 +1138,14 @@ class HealthConnectManager(
                 val records = readResponse.records
                 // Do something with records
                 pageToken = readResponse.pageToken
-            } while (pageToken != null)
+            } while (!pageToken.isNullOrEmpty())
         } catch (quotaError: IllegalStateException) {
             // Backoff
         }
         // [END android_healthconnect_pagetoken_read_example]
     }
 
-    suspend fun deviceExamples() {
+     fun deviceExamples() {
         // [START android_healthconnect_device_examples]
          val WATCH_DEVICE = Device(
             manufacturer = "Google",
@@ -897,7 +1176,6 @@ class HealthConnectManager(
         // [END android_healthconnect_device_examples]
     }
 
-    @OptIn(ExperimentalFeatureAvailabilityApi::class)
     @SuppressLint("RestrictedApi")
     suspend fun writeMindfulnessSession(healthConnectClient: HealthConnectClient) {
         // [START android_healthconnect_write_mindfulness_session]
@@ -913,7 +1191,7 @@ class HealthConnectManager(
                 mindfulnessSessionType = MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MEDITATION,
                 title = "Lake meditation",
                 notes = "Meditation by the lake",
-                metadata = Metadata(
+                metadata = Metadata.activelyRecorded(
                     clientRecordId = "myid",
                     clientRecordVersion = 1L,
                     device = Device(type = Device.TYPE_PHONE)
@@ -970,12 +1248,160 @@ class HealthConnectManager(
             exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
             title = "Morning Bike Ride",
             exerciseRoute = exerciseRoute,
-            metadata = Metadata(
-                device = Device(type = Device.TYPE_PHONE),
-                recordingMethod = Metadata.RECORDING_METHOD_MANUAL_ENTRY
+            metadata = Metadata.manualEntry(
+                device = Device(type = Device.TYPE_PHONE)
             )
         )
         healthConnectClient.insertRecords(listOf(session))
         // [END android_healthconnect_write_exercise_route]
     }
+
+    @SuppressLint("RestrictedApi")
+    suspend fun insertSegmentExerciseSession(insertedPlannedExerciseSessionId: String) {
+        // [START android_healthconnect_insert_segment_exercise_session]
+        // Verify the user has granted all necessary permissions for this task
+        val grantedPermissions =
+            healthConnectClient.permissionController.getGrantedPermissions()
+        if (!grantedPermissions.contains(
+                HealthPermission.getWritePermission(ExerciseSessionRecord::class))) {
+            // The user doesn't granted the app permission to write exercise session data.
+            return
+        }
+
+        val sessionDuration = Duration.ofMinutes(90)
+        val sessionEndTime = Instant.now()
+        val sessionStartTime = sessionEndTime.minus(sessionDuration)
+
+        val exerciseSessionRecord = ExerciseSessionRecord(
+            startTime = sessionStartTime,
+            startZoneOffset = ZoneOffset.UTC,
+            endTime = sessionEndTime,
+            endZoneOffset = ZoneOffset.UTC,
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            segments = listOf(
+                ExerciseSegment(
+                    startTime = sessionStartTime,
+                    endTime = sessionEndTime,
+                    repetitions = 3,
+                    segmentType = ExerciseSegment.EXERCISE_SEGMENT_TYPE_RUNNING
+                )
+            ),
+            title = "Run at lake",
+            plannedExerciseSessionId = insertedPlannedExerciseSessionId,
+            metadata = Metadata.activelyRecorded(
+                device = Device(type = Device.Companion.TYPE_PHONE)
+            )
+        )
+        val insertedExerciseSessions =
+            healthConnectClient.insertRecords(listOf(exerciseSessionRecord))
+        // [END android_healthconnect_insert_segment_exercise_session]
+    }
+
+    @SuppressLint("RestrictedApi")
+    suspend fun insertSegmentExerciseSessionWithHandler(sessionStartTime: Instant, sessionEndTime: Instant, insertedPlannedExerciseSessionId: String) {
+        // [START android_healthconnect_insert_segment_exercise_session_with_handler]
+        // Verify the user has granted all necessary permissions for this task
+        val grantedPermissions =
+            healthConnectClient.permissionController.getGrantedPermissions()
+        if (!grantedPermissions.contains(
+                HealthPermission.getWritePermission(HeartRateRecord::class))) {
+            // The user doesn't granted the app permission to write heart rate record data.
+            return
+        }
+
+        val samples = mutableListOf<HeartRateRecord.Sample>()
+        var currentTime = sessionStartTime
+        while (currentTime.isBefore(sessionEndTime)) {
+            val bpm = Random.nextInt(21) + 90
+            val heartRateRecord = HeartRateRecord.Sample(
+                time = currentTime,
+                beatsPerMinute = bpm.toLong(),
+            )
+            samples.add(heartRateRecord)
+            currentTime = currentTime.plusSeconds(180)
+        }
+
+        val heartRateRecord = HeartRateRecord(
+            startTime = sessionStartTime,
+            startZoneOffset = ZoneOffset.UTC,
+            endTime = sessionEndTime,
+            endZoneOffset = ZoneOffset.UTC,
+            samples = samples,
+            metadata = Metadata.activelyRecorded(
+                device = Device(type = Device.Companion.TYPE_WATCH)
+            )
+        )
+        val insertedHeartRateRecords = healthConnectClient.insertRecords(listOf(heartRateRecord))
+        // [END android_healthconnect_insert_segment_exercise_session_with_handler]
+    }
+
+    @SuppressLint("RestrictedApi")
+    suspend fun insertSegmentExerciseSessionPeriodic(sessionStartTime: Instant, sessionEndTime: Instant, insertedPlannedExerciseSessionId: String) {
+        // [START android_healthconnect_insert_segment_exercise_session_periodic]
+        // Verify the user has granted all necessary permissions for this task
+        val grantedPermissions =
+            healthConnectClient.permissionController.getGrantedPermissions()
+        if (!grantedPermissions.containsAll(
+                listOf(
+                    HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+                    HealthPermission.getReadPermission(PlannedExerciseSessionRecord::class),
+                    HealthPermission.getReadPermission(HeartRateRecord::class)
+                )
+            )
+        ) {
+            // The user doesn't granted the app permission to read exercise session record data.
+            return
+        }
+
+        val searchDuration = Duration.ofDays(1)
+        val searchEndTime = Instant.now()
+        val searchStartTime = searchEndTime.minus(searchDuration)
+
+        val response = healthConnectClient.readRecords(
+            ReadRecordsRequest<ExerciseSessionRecord>(
+                timeRangeFilter = TimeRangeFilter.between(searchStartTime, searchEndTime)
+            )
+        )
+        for (exerciseRecord in response.records) {
+            val plannedExerciseRecordId = exerciseRecord.plannedExerciseSessionId
+            val plannedExerciseRecord =
+                if (plannedExerciseRecordId == null) null else healthConnectClient.readRecord(
+                    PlannedExerciseSessionRecord::class, plannedExerciseRecordId
+                ).record
+            if (plannedExerciseRecord != null) {
+                val aggregateRequest = AggregateRequest(
+                    metrics = setOf(HeartRateRecord.BPM_AVG),
+                    timeRangeFilter = TimeRangeFilter.between(
+                        exerciseRecord.startTime, exerciseRecord.endTime
+                    ),
+                )
+                val aggregationResult = healthConnectClient.aggregate(aggregateRequest)
+
+                val maxBpm = aggregationResult[HeartRateRecord.BPM_MAX]
+                val minBpm = aggregationResult[HeartRateRecord.BPM_MIN]
+                if (maxBpm != null && minBpm != null) {
+                    plannedExerciseRecord.blocks.forEach { block ->
+                        block.steps.forEach { step ->
+                            step.performanceTargets.forEach { target ->
+                                when (target) {
+                                    is ExercisePerformanceTarget.HeartRateTarget -> {
+                                        val minTarget = target.minHeartRate
+                                        val maxTarget = target.maxHeartRate
+                                        if(
+                                            minBpm >= minTarget && maxBpm <= maxTarget
+                                        ) {
+                                            // Success!
+                                        }
+                                    }
+                                    // Handle more target types
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+        // [END android_healthconnect_insert_segment_exercise_session_periodic]
 }
+

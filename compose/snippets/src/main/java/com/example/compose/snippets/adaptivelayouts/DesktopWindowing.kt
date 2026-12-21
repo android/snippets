@@ -21,9 +21,12 @@ import android.app.PendingIntent
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsetsController
+import androidx.activity.ComponentActivity
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.draganddrop.dragAndDropSource
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
@@ -49,6 +52,45 @@ import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat.requestDragAndDropPermissions
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.window.layout.WindowEngagementInfo
+import androidx.window.layout.WindowInfoTracker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+
+class DesktopWindowingActivity: ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val windowInfoTracker = WindowInfoTracker.getOrCreate(this@DesktopWindowingActivity)
+
+        // [START android_compose_desktop_engagement_mode]
+        lifecycleScope.launch(Dispatchers.Main) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                windowInfoTracker.windowEngagementInfo(this@DesktopWindowingActivity)
+                    .collect { windowEngagementInfo ->
+                        if(windowEngagementInfo.hasEngagementMode(WindowEngagementInfo.EngagementMode.PRECISE_POINTER)){
+                            showDesktopOptimizedUI()
+                        }else {
+                            showTouchOptimizedUI()
+                        }
+                }
+            }
+        }
+        // [END android_compose_desktop_engagement_mode]
+    }
+
+    private fun showTouchOptimizedUI() {
+        //showTouchOptimizedUI
+    }
+    private fun showDesktopOptimizedUI() {
+        //showDesktopOptimizedUI
+    }
+}
 
 /**
  * A custom Title Bar that respects the system caption bar insets.
@@ -79,6 +121,7 @@ fun CaptionBar() {
 /**
  * Transparent System Caption Bar
  */
+@RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
 class TransparentActionBarActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,6 +138,7 @@ class TransparentActionBarActivity : Activity() {
 /**
  * Simple drag source for plain text data.
  */
+@RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
 fun dragAndDropSourceModifier() {
     // [START android_compose_desktop_drag_drop_source]
     Modifier.dragAndDropSource { _ ->
@@ -109,6 +153,7 @@ fun dragAndDropSourceModifier() {
 /**
  * Custom drag source that launches a new Activity instance when dropped.
  */
+@RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
 fun customDragAndDropSource(activity: Activity, itemId: String) {
     // [START android_compose_desktop_drag_drop_source_unhandled_flag]
     Modifier.dragAndDropSource { _ ->

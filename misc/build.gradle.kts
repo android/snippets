@@ -8,6 +8,7 @@ plugins {
 
 android {
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
     namespace = "com.example.snippets"
 
     defaultConfig {
@@ -51,10 +52,6 @@ dependencies {
     androidTestImplementation(composeBom)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-
-    implementation(libs.androidx.appfunctions)
-    implementation(libs.androidx.appfunctions.service)
-    ksp(libs.androidx.appfunctions.compiler)
 
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.foundation)

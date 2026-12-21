@@ -17,11 +17,23 @@
 package com.example.identity.credentialmanager
 
 import android.content.Context
+import android.content.MutableContextWrapper
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.widget.EditText
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.AppCompatEditText
+import androidx.autofill.HintConstants
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.SecureTextField
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.autofill.contentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.credentials.CreatePasswordRequest
 import androidx.credentials.CreatePublicKeyCredentialRequest
 import androidx.credentials.CredentialManager
@@ -106,12 +118,14 @@ class PasskeyAndPasswordFunctions(
             // [END android_identity_prepare_get_credential]
             // getCredential request without handling exception.
             // [START android_identity_launch_sign_in_flow_1]
+            // Use an activity-based context to avoid undefined system UI
+            // launching behavior.
+            val context = MutableContextWrapper(activityContext)
             coroutineScope {
                 try {
                     result = credentialManager.getCredential(
-                        // Use an activity-based context to avoid undefined system UI
-                        // launching behavior.
-                        context = activityContext,
+                        // Use MutableContextWrapper to avoid memory leak during configuration changes
+                        context = context,
                         request = credentialRequest
                     )
                     handleSignIn(result)
@@ -147,10 +161,14 @@ class PasskeyAndPasswordFunctions(
 
         runBlocking {
             // [START android_identity_password_get_credential]
+            // Use an activity-based context to avoid undefined system UI
+            // launching behavior.
+            val context = MutableContextWrapper(activityContext)
             coroutineScope {
                 try {
                     val result = credentialManager.getCredential(
-                        context = activityContext,
+                        // Use MutableContextWrapper to avoid memory leak during configuration changes
+                        context = context,
                         request = credentialRequest
                     )
                     handlePasswordSignIn(result)
@@ -285,12 +303,14 @@ class PasskeyAndPasswordFunctions(
 
         // Execute createCredential asynchronously to register credentials
         // for a user account.
+        // Use an activity-based context to avoid undefined system UI
+        // launching behavior.
+        val context = MutableContextWrapper(activityContext)
         coroutineScope {
             try {
                 val result = credentialManager.createCredential(
-                    // Use an activity-based context to avoid undefined system
-                    // UI launching behavior
-                    context = activityContext,
+                    // Use MutableContextWrapper to avoid memory leak during configuration changes
+                    context = context,
                     request = createPublicKeyCredentialRequest,
                 )
                 //  Handle passkey creation result
@@ -342,13 +362,15 @@ class PasskeyAndPasswordFunctions(
             CreatePasswordRequest(id = username, password = password)
 
         // Create credential and handle result.
+        // Use an activity-based context to avoid undefined system UI
+        // launching behavior.
+        val context = MutableContextWrapper(activityContext)
         coroutineScope {
             try {
                 val result =
                     credentialManager.createCredential(
-                        // Use an activity based context to avoid undefined
-                        // system UI launching behavior.
-                        activityContext,
+                        // Use MutableContextWrapper to avoid memory leak during configuration changes
+                        context = context,
                         createPasswordRequest
                     )
                 // Handle register password result
@@ -358,6 +380,58 @@ class PasskeyAndPasswordFunctions(
         }
     }
     // [END android_identity_register_password]
+
+    @Composable
+    private fun AutofillSaveSuppressionSignUp() {
+        val usernameState = rememberTextFieldState()
+        val passwordState = rememberTextFieldState()
+
+        // [START android_identity_autofill_save_suppression_compose]
+        val saveSuppressionHint = ContentType("saveSuppressionCredential")
+
+        TextField(
+            state = usernameState,
+            modifier = Modifier.contentType(ContentType.NewUsername + saveSuppressionHint),
+        )
+        SecureTextField(
+            state = passwordState,
+            modifier = Modifier.contentType(ContentType.NewPassword + saveSuppressionHint),
+        )
+        // [END android_identity_autofill_save_suppression_compose]
+    }
+
+    @Composable
+    private fun AutofillSaveSuppressionComposeSemantics() {
+        val passwordState = rememberTextFieldState()
+        val saveSuppressionHint = ContentType("saveSuppressionCredential")
+
+        SecureTextField(
+            state = passwordState,
+            // [START android_identity_autofill_save_suppression_compose_semantics]
+            modifier = Modifier.semantics {
+                contentType = ContentType.NewPassword + saveSuppressionHint
+            }
+            // [END android_identity_autofill_save_suppression_compose_semantics]
+        )
+    }
+
+    private fun configureAutofillSaveSuppression(
+        usernameEditText: EditText,
+        passwordEditText: EditText,
+    ) {
+        // [START android_identity_autofill_save_suppression_views]
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            usernameEditText.setAutofillHints(
+                HintConstants.AUTOFILL_HINT_NEW_USERNAME,
+                "saveSuppressionCredential",
+            )
+            passwordEditText.setAutofillHints(
+                HintConstants.AUTOFILL_HINT_NEW_PASSWORD,
+                "saveSuppressionCredential",
+            )
+        }
+        // [END android_identity_autofill_save_suppression_views]
+    }
 }
 
 sealed class ExampleCustomCredential {
