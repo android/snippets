@@ -23,11 +23,13 @@ import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-@Serializable private data object HomeRoute : NavKey
-@Serializable private data object BookmarksRoute : NavKey
-
 // [START android_compose_navigation3_migration_navigator_test]
 class NavigatorTest {
+    // [START_EXCLUDE]
+    @Serializable private data object HomeRoute : NavKey
+    @Serializable private data object BookmarksRoute : NavKey
+    // [END_EXCLUDE]
+
     private fun createNavigator(): Pair<NavigationState, Navigator> {
         val topLevelRoutes = setOf(HomeRoute, BookmarksRoute)
         val state = NavigationState(

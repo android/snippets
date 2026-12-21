@@ -34,12 +34,9 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -48,7 +45,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -72,7 +68,6 @@ import androidx.navigation3.runtime.deeplink.invoke
 import androidx.navigation3.runtime.deeplink.withBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.metadata
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.scene.DialogSceneStrategy
@@ -282,7 +277,7 @@ private object SnippetDeepLinksAfter {
 // [START android_compose_navigation3_migration_viewmodel_hilt]
 @HiltViewModel(assistedFactory = TopicViewModel.Factory::class)
 class TopicViewModel @AssistedInject constructor(
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     @Assisted val key: TopicRoute,
 ) : ViewModel() {
     val selectedId: StateFlow<String> = savedStateHandle.getStateFlow("selectedId", key.id)
@@ -311,8 +306,6 @@ internal object SnippetMigrationCoexistence {
     class MigrationNavigator(
         private val navController: NavHostController,
     ) {
-        val backStack: SnapshotStateList<Any> = mutableStateListOf()
-
         fun navigate(route: Any, navOptions: NavOptions? = null) {
             navController.navigate(route = route, navOptions = navOptions)
         }
@@ -320,33 +313,11 @@ internal object SnippetMigrationCoexistence {
         fun goBack() {
             navController.popBackStack()
         }
-
-        internal fun syncFromNav2(entries: List<NavBackStackEntry>) {
-            val mapped = entries.map { entry -> entry.toMigratedKeyOrLegacy() }
-            if (backStack != mapped) {
-                backStack.clear()
-                backStack.addAll(mapped)
-            }
-        }
     }
 
     private fun NavBackStackEntry.toMigratedKeyOrLegacy(): Any = when {
         destination.hasRoute<TopicRoute>() -> toRoute<TopicRoute>()
         else -> LegacyNavEntryKey(id)
-    }
-
-    @Composable
-    fun rememberMigrationNavigator(navController: NavHostController): MigrationNavigator {
-        val navigator = remember(navController) { MigrationNavigator(navController) }
-        val composeNavigator = remember(navController) {
-            navController.navigatorProvider.getNavigator(ComposeNavigator::class.java)
-        }
-        val nav2BackStack by composeNavigator.backStack.collectAsStateWithLifecycle()
-
-        LaunchedEffect(nav2BackStack) {
-            navigator.syncFromNav2(nav2BackStack)
-        }
-        return navigator
     }
     // [END android_compose_navigation3_migration_coexistence_navigator]
 
@@ -354,23 +325,31 @@ internal object SnippetMigrationCoexistence {
     fun CoexistenceHost(modifier: Modifier = Modifier) {
         // [START android_compose_navigation3_migration_coexistence_host]
         val navController = rememberNavController()
-        val navigator = rememberMigrationNavigator(navController)
+        val navigator = remember(navController) { MigrationNavigator(navController) }
+        val composeNavigator = remember(navController) {
+            navController.navigatorProvider.getNavigator(ComposeNavigator::class.java)
+        }
 
         Box(modifier = modifier) {
             NavHost(navController = navController, startDestination = UnmigratedRoute) {
-                composable<UnmigratedRoute> { Text("Legacy screen") }
+                composable<UnmigratedRoute> {
+                    Button(onClick = { navigator.navigate(TopicRoute("compose")) }) {
+                        Text("Legacy screen")
+                    }
+                }
                 composable<TopicRoute> {}
                 dialog<SettingsRoute> { Text("Settings dialog") }
             }
 
-            if (navigator.backStack.isNotEmpty()) {
+            // Read backStack after NavHost sets the graph and attaches ComposeNavigator.
+            val nav2BackStack by composeNavigator.backStack.collectAsStateWithLifecycle()
+            val backStack = remember(nav2BackStack) {
+                nav2BackStack.map { it.toMigratedKeyOrLegacy() }
+            }
+            if (backStack.isNotEmpty()) {
                 NavDisplay(
-                    backStack = navigator.backStack,
+                    backStack = backStack,
                     onBack = navigator::goBack,
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
                     entryProvider = entryProvider(
                         fallback = { unknownKey -> NavEntry(unknownKey) {} },
                     ) {
@@ -424,6 +403,7 @@ private object SnippetMigrationViewModelUsage {
 
 private object SnippetMigrationScenes {
     @Serializable data object BookmarksRoute : NavKey
+    @Serializable data object AboutRoute : NavKey
     @Serializable data object SettingsRoute : NavKey
 
     // [START android_compose_navigation3_migration_scenes_transitions]
@@ -445,8 +425,8 @@ private object SnippetMigrationScenes {
             ) { key ->
                 Text("Topic ${key.id}")
             }
-            entry<SettingsRoute>(
-                metadata = DialogSceneStrategy.dialog() + metadata {
+            entry<AboutRoute>(
+                metadata = metadata {
                     put(NavDisplay.TransitionKey) {
                         slideInVertically { it } togetherWith
                             ExitTransition.KeepUntilTransitionsFinished
@@ -459,13 +439,20 @@ private object SnippetMigrationScenes {
                     }
                 },
             ) {
+                Text("About")
+            }
+            entry<SettingsRoute>(
+                metadata = DialogSceneStrategy.dialog(),
+            ) {
                 Text("Settings")
             }
         }
 
         NavDisplay(
             entries = navigationState.toEntries(entryProvider),
-            sceneStrategies = listOf(listDetailStrategy, remember { DialogSceneStrategy() }),
+            sceneStrategies = remember(listDetailStrategy) {
+                listOf(DialogSceneStrategy(), listDetailStrategy)
+            },
             onBack = navigator::goBack,
             transitionSpec = {
                 slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
@@ -487,11 +474,7 @@ private object SnippetMigrationScenes {
 
 private object SnippetMigrationDeepLinks {
     @Serializable data object HomeRoute : NavKey
-
-    @Composable
-    fun App(initialBackStack: List<NavKey> = listOf(HomeRoute)) {
-        Text(initialBackStack.size.toString())
-    }
+    @Serializable data object BookmarksRoute : NavKey
 
     // [START android_compose_navigation3_migration_deep_links]
     class MainActivity : ComponentActivity() {
@@ -514,6 +497,20 @@ private object SnippetMigrationDeepLinks {
                 App(initialBackStack = initialBackStack)
             }
         }
+    }
+
+    @Composable
+    fun App(initialBackStack: List<NavKey>) {
+        val navigationState = rememberNavigationState(
+            startRoute = HomeRoute,
+            topLevelRoutes = setOf(HomeRoute, BookmarksRoute),
+            initialBackStack = initialBackStack,
+        )
+        val navigator = remember(navigationState) { Navigator(navigationState) }
+        // Pass navigationState and navigator to NavDisplay.
+        // [START_EXCLUDE]
+        Text(navigator.state.currentKey.toString())
+        // [END_EXCLUDE]
     }
     // [END android_compose_navigation3_migration_deep_links]
 }
