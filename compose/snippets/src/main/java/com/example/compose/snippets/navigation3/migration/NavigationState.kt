@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -43,23 +44,38 @@ import androidx.savedstate.compose.serialization.serializers.MutableStateSeriali
 @Composable
 fun rememberNavigationState(
     startRoute: NavKey,
-    topLevelRoutes: Set<NavKey>
+    topLevelRoutes: Set<NavKey>,
+    initialBackStack: List<NavKey> = listOf(startRoute),
 ): NavigationState {
-
-    val topLevelRoute = rememberSerializable(
-        startRoute, topLevelRoutes,
-        serializer = MutableStateSerializer(NavKeySerializer())
-    ) {
-        mutableStateOf(startRoute)
+    val initialTopLevel =
+        initialBackStack.firstOrNull()?.takeIf { it in topLevelRoutes } ?: startRoute
+    val initialSeed = when {
+        initialBackStack.isEmpty() -> listOf(initialTopLevel)
+        initialBackStack.first() == initialTopLevel -> initialBackStack
+        else -> listOf(initialTopLevel) + initialBackStack
     }
 
-    val backStacks = topLevelRoutes.associateWith { key -> rememberNavBackStack(key) }
+    val topLevelRoute = rememberSerializable(
+        startRoute,
+        topLevelRoutes,
+        serializer = MutableStateSerializer(NavKeySerializer()),
+    ) {
+        mutableStateOf(initialTopLevel)
+    }
+
+    val backStacks = topLevelRoutes.associateWith { key ->
+        if (key == initialTopLevel) {
+            rememberNavBackStack(*initialSeed.toTypedArray())
+        } else {
+            rememberNavBackStack(key)
+        }
+    }
 
     return remember(startRoute, topLevelRoutes) {
         NavigationState(
             startRoute = startRoute,
             topLevelRoute = topLevelRoute,
-            backStacks = backStacks
+            backStacks = backStacks,
         )
     }
 }
@@ -74,15 +90,23 @@ fun rememberNavigationState(
 class NavigationState(
     val startRoute: NavKey,
     topLevelRoute: MutableState<NavKey>,
-    val backStacks: Map<NavKey, NavBackStack<NavKey>>
+    val backStacks: Map<NavKey, NavBackStack<NavKey>>,
 ) {
     var topLevelRoute: NavKey by topLevelRoute
+
     val stacksInUse: List<NavKey>
         get() = if (topLevelRoute == startRoute) {
             listOf(startRoute)
         } else {
             listOf(startRoute, topLevelRoute)
         }
+
+    val currentBackStack: NavBackStack<NavKey>
+        get() = backStacks[topLevelRoute]
+            ?: error("Stack for $topLevelRoute not found")
+
+    val currentKey: NavKey
+        get() = currentBackStack.last()
 }
 
 /**
@@ -90,17 +114,17 @@ class NavigationState(
  */
 @Composable
 fun NavigationState.toEntries(
-    entryProvider: (NavKey) -> NavEntry<NavKey>
+    entryProvider: (NavKey) -> NavEntry<NavKey>,
 ): SnapshotStateList<NavEntry<NavKey>> {
-
     val decoratedEntries = backStacks.mapValues { (_, stack) ->
         val decorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
+            rememberViewModelStoreNavEntryDecorator<NavKey>(),
         )
         rememberDecoratedNavEntries(
             backStack = stack,
             entryDecorators = decorators,
-            entryProvider = entryProvider
+            entryProvider = entryProvider,
         )
     }
 
