@@ -16,7 +16,6 @@
 
 package com.example.snippets.security.crypto
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -47,6 +46,7 @@ import javax.crypto.spec.PSource
 import javax.crypto.spec.SecretKeySpec
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLParameters
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 import okhttp3.OkHttpClient
@@ -245,16 +245,26 @@ class PartnerTlsConnector {
             localPort: Int,
         ): Socket = configure(delegate.createSocket(address, port, localAddress, localPort))
 
-        @SuppressLint("NewApi")
         private fun configure(socket: Socket): Socket {
             if (socket is SSLSocket) {
-                try {
-                    val params = socket.sslParameters
+                val params = socket.sslParameters
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
                     params.namedGroups = TEMPORARY_CLASSICAL_GROUPS
                     socket.sslParameters = params
-                } catch (_: NoSuchMethodError) {
-                    // Android 12-16 devices without updated ART Mainline fall back to property.
-                    System.setProperty("jdk.tls.namedGroups", TEMPORARY_CLASSICAL_GROUPS_PROP)
+                } else {
+                    try {
+                        val setNamedGroups = SSLParameters::class.java.getMethod(
+                            "setNamedGroups",
+                            Array<String>::class.java,
+                        )
+                        setNamedGroups.invoke(params, TEMPORARY_CLASSICAL_GROUPS as Any)
+                        socket.sslParameters = params
+                    } catch (_: ReflectiveOperationException) {
+                        // Android 12-16 devices without updated ART Mainline fall back to the
+                        // JVM property. Note: this mutates the process-wide setting for all TLS
+                        // connections, not just this socket.
+                        System.setProperty("jdk.tls.namedGroups", TEMPORARY_CLASSICAL_GROUPS_PROP)
+                    }
                 }
             }
             return socket
@@ -314,14 +324,26 @@ class PqcAttestationKeyManager(private val context: Context) {
 // [START android_security_crypto_p384_ecdh_key_agreement]
 class P384SessionKeyExchange {
 
-    fun deriveSessionKey(alias: String, peerPublicKey: PublicKey, salt: ByteArray): ByteArray {
+    class DerivedSessionKey(
+        val sessionKey: ByteArray,
+        val localPublicKey: PublicKey,
+    )
+
+    fun deriveSessionKey(
+        alias: String,
+        peerPublicKey: PublicKey,
+        salt: ByteArray,
+    ): DerivedSessionKey {
+        require(salt.isNotEmpty()) { "Salt must not be empty" }
         val ecPeer = peerPublicKey as? ECPublicKey
             ?: throw IllegalArgumentException("Expected an EC peer public key")
-        require(ecPeer.params.curve.field.fieldSize >= 384) {
-            "Peer EC key curve must be P-384 (384 bits) or stronger"
+        require(ecPeer.params.curve.field.fieldSize == 384) {
+            "Peer EC key curve must be P-384 (384 bits)"
         }
 
-        val sharedSecret: ByteArray = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val sharedSecret: ByteArray
+        val localPublicKey: PublicKey
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
             if (!keyStore.containsAlias(alias)) {
                 val kpg = KeyPairGenerator.getInstance(
@@ -335,7 +357,9 @@ class P384SessionKeyExchange {
                 kpg.generateKeyPair()
             }
             val privateKey = keyStore.getKey(alias, null) as PrivateKey
-            KeyAgreement.getInstance("ECDH", "AndroidKeyStore").run {
+            localPublicKey = keyStore.getCertificate(alias)?.publicKey
+                ?: throw IllegalStateException("Missing public key for alias $alias")
+            sharedSecret = KeyAgreement.getInstance("ECDH", "AndroidKeyStore").run {
                 init(privateKey)
                 doPhase(peerPublicKey, true)
                 generateSecret()
@@ -345,7 +369,8 @@ class P384SessionKeyExchange {
                 initialize(ECGenParameterSpec("secp384r1"))
             }
             val keyPair = kpg.generateKeyPair()
-            KeyAgreement.getInstance("ECDH").run {
+            localPublicKey = keyPair.public
+            sharedSecret = KeyAgreement.getInstance("ECDH").run {
                 init(keyPair.private)
                 doPhase(peerPublicKey, true)
                 generateSecret()
@@ -355,13 +380,23 @@ class P384SessionKeyExchange {
         val mac = Mac.getInstance("HmacSHA384").apply {
             init(SecretKeySpec(salt, "HmacSHA384"))
         }
-        return mac.doFinal(sharedSecret).copyOf(32)
+        return DerivedSessionKey(
+            sessionKey = mac.doFinal(sharedSecret).copyOf(32),
+            localPublicKey = localPublicKey,
+        )
     }
 }
 // [END android_security_crypto_p384_ecdh_key_agreement]
 
 // [START android_security_crypto_p256_key_rotation]
 class P256KeyMigrator(private val context: Context) {
+
+    private fun hasKeyMint5Hardware(): Boolean {
+        return context.packageManager.hasSystemFeature(
+            PackageManager.FEATURE_HARDWARE_KEYSTORE,
+            500,
+        )
+    }
 
     fun isLegacyP256Key(alias: String): Boolean {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -370,6 +405,7 @@ class P256KeyMigrator(private val context: Context) {
     }
 
     fun ensureSigningAlias(existingAlias: String, newAlias: String): String {
+        require(existingAlias != newAlias) { "New alias must differ from existing alias" }
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         if (keyStore.containsAlias(newAlias) && !isLegacyP256Key(newAlias)) {
             if (keyStore.containsAlias(existingAlias) && isLegacyP256Key(existingAlias)) {
@@ -378,11 +414,7 @@ class P256KeyMigrator(private val context: Context) {
             return newAlias
         }
 
-        val hasKeyMint5 = context.packageManager.hasSystemFeature(
-            PackageManager.FEATURE_HARDWARE_KEYSTORE,
-            500,
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN && hasKeyMint5) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN && hasKeyMint5Hardware()) {
             val kpg = KeyPairGenerator.getInstance(
                 KeyProperties.KEY_ALGORITHM_ML_DSA,
                 "AndroidKeyStore",
@@ -422,7 +454,7 @@ class PartnerAppVerifier(private val packageManager: PackageManager) {
     @RequiresApi(Build.VERSION_CODES.P)
     fun isTrustedPartner(
         packageName: String,
-        trustedCertSha256s: Set<ByteArray>,
+        trustedCertSha256s: Collection<ByteArray>,
     ): Boolean {
         if (packageName.isBlank() || trustedCertSha256s.isEmpty()) return false
         return trustedCertSha256s.any { certDigest ->
