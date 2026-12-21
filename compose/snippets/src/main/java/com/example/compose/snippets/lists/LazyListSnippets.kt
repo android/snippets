@@ -73,8 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.Pager
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import coil.compose.AsyncImage
-import coil.compose.rememberAsyncImagePainter
+import coil3.compose.AsyncImage
+import coil3.compose.rememberAsyncImagePainter
 import com.example.compose.snippets.util.randomSampleImageUrl
 import kotlin.random.Random
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -854,3 +854,12 @@ fun ScrollingGrid() {
     }
 }
 // [END android_compose_layout_scrollable_grid]
+
+@Composable
+private fun LazyVerticalGridAdaptiveSample() {
+    // [START android_compose_layout_scrollable_grid_adaptive]
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 20.dp)
+    ) {}
+    // [END android_compose_layout_scrollable_grid_adaptive]
+}

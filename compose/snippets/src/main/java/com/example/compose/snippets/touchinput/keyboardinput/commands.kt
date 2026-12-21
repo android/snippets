@@ -172,7 +172,6 @@ private fun ModifierKeys(
         // [START android_compose_touchinput_keyboardinput_modifierkeys]
         Box(
             modifier = Modifier
-                .focusable()
                 .onKeyEvent {
                     if (
                         it.type == KeyEventType.KeyUp &&
@@ -188,6 +187,7 @@ private fun ModifierKeys(
                         false
                     }
                 }
+                .focusable()
         ) {
             Text("Press S key with a modifier key")
         }
@@ -287,7 +287,7 @@ private fun PreviewKeyEvents() {
             textFieldValue = it
         },
         modifier = Modifier.onPreviewKeyEvent {
-            if (it.type == KeyEventType.KeyUp && it.key == Key.Tab) {
+            if (it.type == KeyEventType.KeyDown && it.key == Key.Tab) {
                 focusManager.moveFocus(FocusDirection.Next)
                 true
             } else {
@@ -319,7 +319,6 @@ private fun InterceptKeyEvents(
         ) {
             Box(
                 modifier = Modifier
-                    .focusable()
                     .onPreviewKeyEvent {
                         actionForPreview(it)
                         false
@@ -328,6 +327,7 @@ private fun InterceptKeyEvents(
                         actionForKeyEvent(it)
                         true
                     }
+                    .focusable()
             ) {
                 Text("Press any key")
             }
