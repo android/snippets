@@ -20,23 +20,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+@Ignore("Snippet-only")
 // [START android_compose_touchinput_focus_test_setup]
 @RunWith(AndroidJUnit4::class)
 class FocusNavigationTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    // Focus tests go here
+}
 // [END android_compose_touchinput_focus_test_setup]
+
+@Ignore("Snippet-only")
+@RunWith(AndroidJUnit4::class)
+class FocusNavigationTestCases {
+    @get:Rule
+    val composeTestRule = createComposeRule()
 
     // [START android_compose_touchinput_focus_test_targets]
     @Test
@@ -156,7 +167,6 @@ class FocusNavigationTest {
         singleLineNode.assertIsFocused()
     }
     // [END android_compose_touchinput_focus_test_text_fields]
-// [START_EXCLUDE]
 }
 
 @Composable
@@ -172,4 +182,3 @@ private fun GridLayoutScreen() {}
 
 @Composable
 private fun FormScreen() {}
-// [END_EXCLUDE]
