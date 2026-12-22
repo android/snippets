@@ -78,9 +78,15 @@ dependencies {
     implementation(libs.google.adk.core.android)
     ksp(libs.google.adk.processor)
     implementation(libs.mlkit.genai.prompt)
-    implementation(libs.litert)
-    implementation(libs.litert.gpu)
-    implementation(libs.litert.support)
+    // litertlm-android depends on litert-ynnpack, which has the same classes as litert and
+    // takes its place. Exclude litert wherever another LiteRT artifact brings it in.
+    implementation(libs.litert.ynnpack)
+    implementation(libs.litert.gpu) {
+        exclude(group = "com.google.ai.edge.litert", module = "litert")
+    }
+    implementation(libs.litert.support) {
+        exclude(group = "com.google.ai.edge.litert", module = "litert")
+    }
     compileOnly(libs.play.services.litert)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.coroutines.android)
