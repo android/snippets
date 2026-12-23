@@ -128,6 +128,7 @@ mlkit-genai-prompt = "1.0.0-beta5"
 mockitoKotlin = "6.4.0"
 okHttp = "5.5.1"
 play-age-signals = "0.0.6"
+play-prewarm-inline-installs = "1.0.0"
 playServicesAuth = "22.0.0"
 playServicesAuthBlockstore = "16.4.0"
 playServicesCameraLowLightBoost = "16.0.1-beta09"
@@ -444,6 +445,7 @@ mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockitoKotlin" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okHttp" }
 play-age-signals = { module = "com.google.android.play:age-signals", version.ref = "play-age-signals" }
+play-prewarm-inline-installs = { module = "com.google.android.play:prewarminlineinstalls", version.ref = "play-prewarm-inline-installs" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 play-services-auth-blockstore = { module = "com.google.android.gms:play-services-auth-blockstore", version.ref = "playServicesAuthBlockstore" }
 play-services-camera-low-light-boost = { module = "com.google.android.gms:play-services-camera-low-light-boost", version.ref = "playServicesCameraLowLightBoost" }
