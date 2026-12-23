@@ -97,6 +97,8 @@ dependencies {
     implementation(libs.play.services.auth.blockstore)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.test.backup)
+    testImplementation(libs.androidx.test.backup.host)
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.junit)
