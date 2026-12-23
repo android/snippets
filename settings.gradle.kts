@@ -57,6 +57,7 @@ include(
     ":kmp:androidApp",
     ":kmp:shared",
     ":playbilling",
+    ":play",
     ":tv",
     ":contacts",
     ":healthconnect",

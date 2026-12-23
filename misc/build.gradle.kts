@@ -82,7 +82,6 @@ dependencies {
     implementation(libs.reactive.streams)
 
     implementation(libs.engage.core)
-    implementation(libs.play.prewarm.inline.installs)
 
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
