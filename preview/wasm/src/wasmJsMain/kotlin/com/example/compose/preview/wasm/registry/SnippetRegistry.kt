@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.compose.snippets.R
+import com.example.compose.snippets.adaptivelayouts.SampleNavigationSuiteScaffoldItems
 import com.example.compose.snippets.animations.AnimateElevation
 import com.example.compose.snippets.animations.AnimateOffset
 import com.example.compose.snippets.animations.AnimatePadding
@@ -175,6 +176,10 @@ import com.example.compose.snippets.components.XLargeButtonWithIconSample
 import com.example.compose.snippets.components.XLargeToggleButtonWithIconSample
 import com.example.compose.snippets.components.XSmallButtonWithIconSample
 import com.example.compose.snippets.components.XSmallToggleButtonWithIconSample
+import com.example.compose.snippets.layouts.ManualMeasurementSnippets3
+import com.example.compose.snippets.layouts.ManualMeasurementsSnippets
+import com.example.compose.snippets.layouts.SampleCardDescription
+import com.example.compose.snippets.layouts.SampleCardTitle
 import com.example.compose.snippets.text.AlphaBrushSnippet
 import com.example.compose.snippets.text.AnnotatedStringBrushSnippet
 import com.example.compose.snippets.text.BasicMarqueeSample
@@ -304,6 +309,9 @@ private val SnippetPreviewFrames: Map<String, PreviewFrame> = mapOf(
     "android_compose_expressive_components_expandablehorizontalfloatingtoolbar" to PreviewFrame(360, 480),
     "android_compose_expressive_components_expandableverticalfloatingtoolbar" to PreviewFrame(360, 480),
     "android_compose_expressive_components_scrollablehorizontalfloatingtoolbar" to PreviewFrame(360, 480),
+    // Support different display sizes: cards that switch layout at 400dp, in a DeviceToggle.
+    "android_compose_layouts_manual_measurements" to DeviceTogglePreviewFrame,
+    "android_compose_layouts_manual_measurements_3" to DeviceTogglePreviewFrame,
     // Scrollable top app bars need vertical space so collapse/expand behavior is clearly visible.
     "android_compose_expressive_components_alwaysentertopappbar" to PreviewFrame(360, 480),
     "android_compose_expressive_components_exituntilcollapsedtopappbar" to PreviewFrame(360, 480),
@@ -319,6 +327,7 @@ private val SnippetPreviewFrames: Map<String, PreviewFrame> = mapOf(
     "android_compose_expressive_components_indeterminatecircularwavyindicator" to DefaultPreviewFrame,
     "android_compose_expressive_components_indeterminatelinearindicator" to DefaultPreviewFrame,
     "android_compose_expressive_components_indeterminatecircularindicator" to DefaultPreviewFrame,
+    "android_compose_adaptivelayouts_sample_navigation_suite_scaffold_items" to DeviceTogglePreviewFrame,
 )
 
 /*
@@ -575,6 +584,22 @@ object SnippetRegistry {
                 Box(Modifier.border(1.dp, MaterialTheme.colorScheme.outline).padding(vertical = 8.dp)) {
                     BasicMarqueeSample()
                 }
+            }
+        },
+        // Build adaptive navigation. Starts on Phone, so the static preview shows a navigation bar;
+        // Foldable and Tablet switch it to a navigation rail.
+        "android_compose_adaptivelayouts_sample_navigation_suite_scaffold_items" to {
+            DeviceToggle(initialDevice = PreviewDevice.Phone) { SampleNavigationSuiteScaffoldItems() }
+        },
+        // Support different display sizes: the card shows only the image and title when it's less
+        // than 400dp wide (Phone), and adds the description next to the image when it's wider.
+        "android_compose_layouts_manual_measurements" to {
+            DeviceToggle(initialDevice = PreviewDevice.Phone) { CenteredBox { ManualMeasurementsSnippets.Card() } }
+        },
+        // Starts on Tablet so the Show more button is visible; its state survives switching devices.
+        "android_compose_layouts_manual_measurements_3" to {
+            DeviceToggle(initialDevice = PreviewDevice.Tablet) {
+                CenteredBox { ManualMeasurementSnippets3.Card("", SampleCardTitle, SampleCardDescription) }
             }
         },
     )
