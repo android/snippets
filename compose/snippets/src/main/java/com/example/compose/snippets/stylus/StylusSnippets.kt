@@ -21,7 +21,6 @@ package com.example.compose.snippets.stylus
 import android.view.MotionEvent
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInteropFilter
@@ -37,7 +36,6 @@ val viewModel = UserViewModel()
 
 // [START android_compose_stylus_motion_event_access]
 @Composable
-@OptIn(ExperimentalComposeUiApi::class)
 fun DrawArea(modifier: Modifier = Modifier) {
     Canvas(
         modifier = modifier
@@ -45,7 +43,6 @@ fun DrawArea(modifier: Modifier = Modifier) {
             .pointerInteropFilter {
                 viewModel.processMotionEvent(it)
             }
-
     ) {
         // Drawing code here.
     }

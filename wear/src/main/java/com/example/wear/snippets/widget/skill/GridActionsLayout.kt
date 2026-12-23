@@ -18,7 +18,7 @@ package com.example.wear.snippets.widget.skill
 
 // [START android_wear_widget_skill_grid_actions]
 import android.graphics.Bitmap
-import androidx.compose.remote.creation.compose.action.Action
+import androidx.compose.remote.creation.compose.action.RemoteAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteBox
@@ -47,8 +47,8 @@ import androidx.wear.compose.remote.material3.RemoteText
 fun GridWithBottomActionLayout(
     items: List<Pair<String, Bitmap?>>,
     isLarge: Boolean,
-    onItemClick: Action,
-    onMoreClick: Action,
+    onItemClick: RemoteAction,
+    onMoreClick: RemoteAction,
 ) {
     val visibleItems = if (isLarge) items.take(6) else items.take(3)
     val rows = visibleItems.chunked(3)
@@ -72,7 +72,7 @@ fun GridWithBottomActionLayout(
                     ) {
                         if (avatar != null) {
                             RemoteImage(
-                                remoteBitmap =
+                                bitmap =
                                     RemoteImageBitmap(avatar.asImageBitmap()),
                                 contentDescription = label.rs,
                                 modifier = RemoteModifier.fillMaxSize(),
