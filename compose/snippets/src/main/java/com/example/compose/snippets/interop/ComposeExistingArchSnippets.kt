@@ -73,8 +73,8 @@ fun GreetingScreen(
 }
 
 class GreetingViewModel(private val userId: String) : ViewModel() {
-    private val _message = MutableLiveData("Hi $userId")
-    val message: LiveData<String> = _message
+    val message: LiveData<String>
+        field = MutableLiveData("Hi $userId")
 }
 
 class GreetingViewModelFactory(private val userId: String) : ViewModelProvider.Factory {

@@ -24,12 +24,12 @@ import kotlinx.coroutines.launch
 
 // [START coroutine_test_homeviewmodel]
 class HomeViewModel : ViewModel() {
-    private val _message = MutableStateFlow("")
-    val message: StateFlow<String> get() = _message
+    val message: StateFlow<String>
+        field = MutableStateFlow("")
 
     fun loadMessage() {
         viewModelScope.launch {
-            _message.value = "Greetings!"
+            message.value = "Greetings!"
         }
     }
 }

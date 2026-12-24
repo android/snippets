@@ -113,13 +113,13 @@ private object VmSnippetGood {
         private val getLatestNewsWithAuthors: GetLatestNewsWithAuthorsUseCase
     ) : ViewModel() {
 
-        private val _uiState = MutableStateFlow<LatestNewsUiState>(LatestNewsUiState.Loading)
-        val uiState: StateFlow<LatestNewsUiState> = _uiState
+        val uiState: StateFlow<LatestNewsUiState>
+            field = MutableStateFlow<LatestNewsUiState>(LatestNewsUiState.Loading)
 
         fun loadNews() {
             viewModelScope.launch {
                 val latestNewsWithAuthors = getLatestNewsWithAuthors()
-                _uiState.value = LatestNewsUiState.Success(latestNewsWithAuthors)
+                uiState.value = LatestNewsUiState.Success(latestNewsWithAuthors)
             }
         }
     }
@@ -145,8 +145,8 @@ private object ImmutableSnippetGood {
     // DO expose immutable types
     class LatestNewsViewModel : ViewModel() {
 
-        private val _uiState = MutableStateFlow(LatestNewsUiState.Loading)
-        val uiState: StateFlow<LatestNewsUiState> = _uiState
+        val uiState: StateFlow<LatestNewsUiState>
+            field = MutableStateFlow(LatestNewsUiState.Loading)
 
         /* ... */
     }
