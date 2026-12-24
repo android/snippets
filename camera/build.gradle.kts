@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.androidx.camera.video)
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.camera.viewfinder.compose)
+    implementation(libs.androidx.camera.viewfinder.view)
     implementation(libs.androidx.concurrent.futures.ktx)
     implementation(libs.androidx.media3.effect)
     implementation(libs.androidx.window)
