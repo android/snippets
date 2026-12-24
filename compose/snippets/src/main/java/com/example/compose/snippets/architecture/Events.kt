@@ -16,7 +16,6 @@
 
 package com.example.compose.snippets.architecture
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -35,7 +34,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -95,14 +93,9 @@ private object EventsSnippet2 {
         Card {
             LazyColumn {
                 itemsIndexed(items) { index, string ->
-                    ListItem(
-                        modifier = Modifier.clickable {
-                            onItemClick(MyItem(index))
-                        },
-                        headlineContent = {
-                            Text(text = string)
-                        }
-                    )
+                    ListItem(onClick = { onItemClick(MyItem(index)) }) {
+                        Text(text = string)
+                    }
                 }
             }
         }
