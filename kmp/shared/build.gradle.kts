@@ -101,8 +101,6 @@ kotlin {
 
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
-    add("kspAndroidHostTest", libs.androidx.room3.compiler)
-    add("kspAndroidDeviceTest", libs.androidx.room3.compiler)
     add("kspIosArm64", libs.androidx.room3.compiler)
     add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
 }

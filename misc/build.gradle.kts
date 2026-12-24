@@ -69,10 +69,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     ksp(libs.hilt.compiler)
     ksp(libs.kotlinx.metadata.jvm)
-    kspTest(libs.hilt.compiler)
-    kspTest(libs.kotlinx.metadata.jvm)
-    kspAndroidTest(libs.hilt.compiler)
-    kspAndroidTest(libs.kotlinx.metadata.jvm)
 
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.lifecycle.runtime)
