@@ -143,10 +143,10 @@ private class DeviceQualifiersRule(private val qualifiers: String) : TestRule {
 }
 
 /**
- * Captures `<region_tag>.png` for every snippet in [SnippetRegistry] (and a `<region_tag>.gif`
- * recording, encoded to MP4 afterwards, for the ones in [SnippetRecordings]), one test per
- * snippet, on a
- * device sized to the snippet's PreviewFrame at xhdpi (so the default 384x216dp frame is 768x432).
+ * Captures `<region_tag>.png` for every snippet in [SnippetRegistry] (interactive) and
+ * [StaticSnippetRegistry] (static only), and a `<region_tag>.gif` recording, encoded to MP4
+ * afterwards, for the ones in [SnippetRecordings]. There's one test per snippet, on a device sized
+ * to the snippet's PreviewFrame at xhdpi (so the default 384x216dp frame is 768x432).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -154,7 +154,7 @@ private class DeviceQualifiersRule(private val qualifiers: String) : TestRule {
 @Config(sdk = [PreviewRobolectricSdk])
 class PreviewScreenshotTest(private val snippetId: String) {
 
-    private val frame = previewFrameFor(snippetId)
+    private val frame = StaticSnippetRegistry.frames[snippetId] ?: previewFrameFor(snippetId)
     private val orientation = if (frame.widthDp >= frame.heightDp) "land" else "port"
     private val composeTestRule = createComposeRule()
 
@@ -175,7 +175,8 @@ class PreviewScreenshotTest(private val snippetId: String) {
     }
 
     private fun setSnippetContent() {
-        val snippet = SnippetRegistry.snippets.getValue(snippetId)
+        val snippet = SnippetRegistry.snippets[snippetId]
+            ?: StaticSnippetRegistry.snippets.getValue(snippetId)
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.setContent {
             MaterialExpressiveTheme(
@@ -331,7 +332,18 @@ class PreviewScreenshotTest(private val snippetId: String) {
             require(unregisteredInteractions.isEmpty()) {
                 "Tap targets or interactions have IDs that aren't in SnippetRegistry: $unregisteredInteractions"
             }
-            return SnippetRegistry.snippets.keys.map { arrayOf(it) }
+            // A region tag has one preview on DAC: interactive or static, not both.
+            val inBothRegistries = SnippetRegistry.snippets.keys intersect StaticSnippetRegistry.snippets.keys
+            require(inBothRegistries.isEmpty()) {
+                "These IDs are in both SnippetRegistry and StaticSnippetRegistry; keep each in one: " +
+                    "$inBothRegistries"
+            }
+            val unregisteredStaticFrames = StaticSnippetRegistry.frames.keys - StaticSnippetRegistry.snippets.keys
+            require(unregisteredStaticFrames.isEmpty()) {
+                "StaticSnippetRegistry.frames has IDs that aren't in StaticSnippetRegistry.snippets: " +
+                    "$unregisteredStaticFrames"
+            }
+            return (SnippetRegistry.snippets.keys + StaticSnippetRegistry.snippets.keys).map { arrayOf(it) }
         }
     }
 }

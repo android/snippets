@@ -182,8 +182,9 @@ import com.example.compose.snippets.text.TextShadow
 import com.example.compose.snippets.text.TextStyledBrushSnippet
 import kotlinx.datetime.LocalTime
 
+/** Also used by the static-only registry in :preview:generator, so both kinds of preview match. */
 @Composable
-private fun CenteredBox(content: @Composable () -> Unit) {
+internal fun CenteredBox(content: @Composable () -> Unit) {
     // A Column rather than a Box so snippets that emit several top-level elements (for example
     // CheckboxMinimalExample's Row followed by a Text) stack instead of drawing on top of each
     // other.
@@ -201,7 +202,7 @@ private fun CenteredBox(content: @Composable () -> Unit) {
  * span the screen width and set their own `contentPadding`.
  */
 @Composable
-private fun EdgeToEdgeBox(content: @Composable () -> Unit) {
+internal fun EdgeToEdgeBox(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         content()
     }
