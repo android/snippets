@@ -16,10 +16,23 @@
 
 package com.example.xr.misc
 
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.painterResource
 import androidx.xr.compose.platform.LocalSession
+import androidx.xr.compose.platform.LocalSpatialCapabilities
+import androidx.xr.compose.platform.LocalSpatialConfiguration
+import androidx.xr.compose.platform.SpaceRequestResult
+import androidx.xr.compose.platform.requestFullSpace
 import androidx.xr.runtime.Session
 import androidx.xr.scenecore.scene
+import com.example.xr.R
+import kotlinx.coroutines.launch
 
 @Composable
 fun ModeTransitionCompose() {
@@ -36,3 +49,53 @@ fun modeTransitionScenecore(xrSession: Session) {
     xrSession.scene.requestHomeSpace()
     // [END androidxr_misc_modeTransitionScenecore]
 }
+
+// [START androidxr_misc_modeTransitionToggleButton]
+@Composable
+fun TopBarSpaceToggle() {
+    if (!LocalSpatialConfiguration.current.hasXrSpatialFeature) return
+    val session = LocalSession.current ?: return
+    val isFullSpace = LocalSpatialCapabilities.current.isSpatialUiEnabled
+
+    IconToggleButton(
+        checked = isFullSpace,
+        onCheckedChange = { enterFullSpace ->
+            if (enterFullSpace) {
+                session.scene.requestFullSpace()
+            } else {
+                session.scene.requestHomeSpace()
+            }
+        }
+    ) {
+        // Replace with your app's Home Space and Full Space icon resources.
+        Icon(
+            painter = painterResource(
+                if (isFullSpace) R.drawable.ic_home_space else R.drawable.ic_full_space
+            ),
+            contentDescription = if (isFullSpace) "Enter Home Space" else "Enter Full Space"
+        )
+    }
+}
+// [END androidxr_misc_modeTransitionToggleButton]
+
+// [START androidxr_misc_modeTransitionComponentActivity]
+@Composable
+fun EnterFullSpaceButton(activity: ComponentActivity) {
+    val coroutineScope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            coroutineScope.launch {
+                when (val result = activity.requestFullSpace()) {
+                    SpaceRequestResult.Success -> { /* Entered Full Space */ }
+                    SpaceRequestResult.Unsupported -> { /* Non-XR device */ }
+                    is SpaceRequestResult.Error -> { /* Handle result.cause */ }
+                    else -> { /* Handle unexpected result */ }
+                }
+            }
+        }
+    ) {
+        Text("Enter Full Space")
+    }
+}
+// [END androidxr_misc_modeTransitionComponentActivity]

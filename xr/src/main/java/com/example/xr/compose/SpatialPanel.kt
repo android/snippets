@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.xr.compose.platform.LocalSpatialCapabilities
 import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialPanel
+import androidx.xr.compose.subspace.layout.MovePolicy
 import androidx.xr.compose.subspace.layout.SubspaceModifier
 import androidx.xr.compose.subspace.layout.height
 import androidx.xr.compose.subspace.layout.movable
@@ -91,3 +93,43 @@ private fun ContentInSpatialPanel() {
     }
     // [END androidxr_compose_SpatialPanelAppContent]
 }
+
+@Composable
+private fun SpatialPanelKeyedState(selectedItem: PanelItem) {
+    Subspace {
+        // [START androidxr_compose_SpatialPanelKeyedState]
+        SpatialPanel(
+            modifier = SubspaceModifier
+                .width(640.dp)
+                .height(824.dp)
+                .movable(movePolicy = MovePolicy.system())
+                .resizable()
+        ) {
+            key(selectedItem.id) {
+                DetailScreen(item = selectedItem)
+            }
+        }
+        // [END androidxr_compose_SpatialPanelKeyedState]
+    }
+}
+
+@Composable
+private fun SpatialPanelDisableDistanceScaling() {
+    Subspace {
+        // [START androidxr_compose_SpatialPanelDisableDistanceScaling]
+        SpatialPanel(
+            modifier = SubspaceModifier
+                .width(640.dp)
+                .height(824.dp)
+                .movable(movePolicy = MovePolicy.system(scaleWithDistance = false))
+        ) {
+            SpatialPanelContent()
+        }
+        // [END androidxr_compose_SpatialPanelDisableDistanceScaling]
+    }
+}
+
+private data class PanelItem(val id: String)
+
+@Composable
+private fun DetailScreen(item: PanelItem) {}
