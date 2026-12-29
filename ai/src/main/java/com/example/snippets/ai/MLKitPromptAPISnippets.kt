@@ -16,6 +16,7 @@
 
 package com.example.snippets.ai
 
+import com.google.mlkit.genai.common.ExperimentalGenAiApi
 import com.google.mlkit.genai.prompt.GenerateContentRequest
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.TextPart
@@ -60,6 +61,7 @@ data class ParsedEmail(
     var summary: String = ""
 )
 
+@OptIn(ExperimentalGenAiApi::class)
 suspend fun parseEmail(email: String): ParsedEmail? {
     val parseEmailPrompt =
         "Parse this email: $email"
