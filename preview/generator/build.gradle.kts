@@ -102,6 +102,9 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)
+    // DeviceToggleTest checks the window size class and navigation suite type DeviceToggle gives.
+    testImplementation(libs.androidx.compose.material3.adaptive)
+    testImplementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 }
 
 tasks.register("generateScreenshots") {
