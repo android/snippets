@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.guava.android)
     implementation(libs.google.adk.core.android)
     ksp(libs.google.adk.processor)
+    implementation(libs.mlkit.genai.agent)
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.litert)
     implementation(libs.litert.gpu)
