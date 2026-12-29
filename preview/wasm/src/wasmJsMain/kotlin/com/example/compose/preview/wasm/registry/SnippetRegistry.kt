@@ -175,6 +175,7 @@ import com.example.compose.snippets.components.XLargeButtonWithIconSample
 import com.example.compose.snippets.components.XLargeToggleButtonWithIconSample
 import com.example.compose.snippets.components.XSmallButtonWithIconSample
 import com.example.compose.snippets.components.XSmallToggleButtonWithIconSample
+import com.example.compose.snippets.layouts.FlexBoxSimulator
 import com.example.compose.snippets.text.AlphaBrushSnippet
 import com.example.compose.snippets.text.AnnotatedStringBrushSnippet
 import com.example.compose.snippets.text.BasicMarqueeSample
@@ -319,6 +320,8 @@ private val SnippetPreviewFrames: Map<String, PreviewFrame> = mapOf(
     "android_compose_expressive_components_indeterminatecircularwavyindicator" to DefaultPreviewFrame,
     "android_compose_expressive_components_indeterminatelinearindicator" to DefaultPreviewFrame,
     "android_compose_expressive_components_indeterminatecircularindicator" to DefaultPreviewFrame,
+    // Interactive FlexBox playground (16:9 to fill the DAC stage cleanly with 48dp touch targets).
+    "android_compose_layouts_flexbox_simulator" to PreviewFrame(896, 504),
 )
 
 /*
@@ -577,6 +580,8 @@ object SnippetRegistry {
                 }
             }
         },
+        // Layouts (layouts/FlexBoxSimulator.kt).
+        "android_compose_layouts_flexbox_simulator" to { FlexBoxSimulator() },
     )
 
     fun getById(id: String): (@Composable () -> Unit)? = snippets[id]

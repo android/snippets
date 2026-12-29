@@ -58,6 +58,10 @@ val pullSnippets by tasks.registering(Sync::class) {
         include("AnimationQuickGuide.kt")
         into("com/example/compose/snippets/animations")
     }
+    from("$snippetsRoot/layouts") {
+        include("FlexBoxSimulator.kt")
+        into("com/example/compose/snippets/layouts")
+    }
     from("$snippetsRoot/text") {
         include("StyleText.kt")
         into("com/example/compose/snippets/text")
