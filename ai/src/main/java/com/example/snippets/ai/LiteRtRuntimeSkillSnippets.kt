@@ -84,10 +84,11 @@ class Classifier(context: Context, accelerator: Accelerator) : AutoCloseable {
 // [END android_litert_runtime_skill_classifier]
 
 // [START android_litert_runtime_skill_file_path]
-// Loads a model from an on-disk path, such as a fast-follow or on-demand AI
-// pack directory or a file downloaded into context.filesDir, in place of the
-// asset call in Classifier. Pass the process-wide Environment so the GPU
-// accelerator library loads once.
+// Pass the path of the model file inside a fast-follow or on-demand AI pack,
+// for example File(assetsPath, "model.tflite").path, or the path of a file
+// downloaded into context.filesDir. Use this in place of the asset call in
+// Classifier. Pass the process-wide Environment so the GPU accelerator library
+// loads once.
 fun createCompiledModelFromFile(
     filePath: String,
     accelerator: Accelerator,

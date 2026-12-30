@@ -142,7 +142,7 @@ fun runWithSupportImage(
     inputElementCount: Int,
     labels: List<String>
 ): Map<String, Float> {
-    // A uint8 image (one that skipped NormalizeOp) in a float input yields NaN.
+    // A uint8 image (one that skipped NormalizeOp) in a float input yields NaN or infinity.
     val pixels = (image.tensorBuffer as? TensorBufferFloat)?.floatArray
         ?: error("Normalize the image to float first")
     // writeFloat accepts a shorter array without an error.
