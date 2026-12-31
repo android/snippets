@@ -83,6 +83,9 @@
             android:name=".permissions.RuntimePermissionsActivity"
             android:exported="false" />
         <activity
+            android:name=".permissions.LocalNetworkPermissionActivity"
+            android:exported="false" />
+        <activity
             android:name=".permissions.LocationPermissionActivity"
             android:exported="false" />
         <activity
