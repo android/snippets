@@ -43,6 +43,18 @@
         <activity
             android:name=".aidl.BindingActivity"
             android:exported="false" />
+        <activity
+            android:name=".boundservices.BindingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".boundservices.ActivityMessenger"
+            android:exported="false" />
+        <service
+            android:name=".boundservices.LocalService"
+            android:exported="false" />
+        <service
+            android:name=".boundservices.MessengerService"
+            android:exported="false" />
         <service
             android:name=".aidl.RemoteService"
             android:exported="false"
