@@ -75,6 +75,9 @@ android {
     lint {
         lintConfig = file("lint.xml")
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -183,6 +186,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(composeBom)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 
     androidTestImplementation(composeBom)
 

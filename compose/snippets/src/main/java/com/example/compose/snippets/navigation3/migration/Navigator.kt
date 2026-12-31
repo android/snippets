@@ -30,17 +30,15 @@ class Navigator(val state: NavigationState) {
             // This is a top level route, just switch to it.
             state.topLevelRoute = route
         } else {
-            state.backStacks[state.topLevelRoute]?.add(route)
+            state.currentBackStack.add(route)
         }
     }
 
     fun goBack() {
-        val currentStack = state.backStacks[state.topLevelRoute]
-            ?: error("Stack for ${state.topLevelRoute} not found")
-        val currentRoute = currentStack.last()
+        val currentStack = state.currentBackStack
 
         // If we're at the base of the current route, go back to the start route stack.
-        if (currentRoute == state.topLevelRoute) {
+        if (currentStack.size <= 1) {
             state.topLevelRoute = state.startRoute
         } else {
             currentStack.removeLastOrNull()

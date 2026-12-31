@@ -172,3 +172,10 @@ private object SnippetDeepLinksBefore {
     }
 }
 
+private object SnippetMigrationRoutesBefore {
+    // [START android_compose_navigation3_migration_routes_before]
+    @Serializable data object HomeRoute
+    @Serializable data class TopicRoute(val id: String)
+    // [END android_compose_navigation3_migration_routes_before]
+}
+

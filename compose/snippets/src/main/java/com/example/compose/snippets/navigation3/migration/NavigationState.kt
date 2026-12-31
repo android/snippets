@@ -43,17 +43,28 @@ import androidx.savedstate.compose.serialization.serializers.MutableStateSeriali
 @Composable
 fun rememberNavigationState(
     startRoute: NavKey,
-    topLevelRoutes: Set<NavKey>
+    topLevelRoutes: Set<NavKey>,
+    initialBackStack: List<NavKey> = listOf(startRoute)
 ): NavigationState {
+    require(initialBackStack.isNotEmpty() && initialBackStack.first() in topLevelRoutes) {
+        "initialBackStack must start with a route in topLevelRoutes"
+    }
+    val initialTopLevel = initialBackStack.first()
 
     val topLevelRoute = rememberSerializable(
         startRoute, topLevelRoutes,
         serializer = MutableStateSerializer(NavKeySerializer())
     ) {
-        mutableStateOf(startRoute)
+        mutableStateOf(initialTopLevel)
     }
 
-    val backStacks = topLevelRoutes.associateWith { key -> rememberNavBackStack(key) }
+    val backStacks = topLevelRoutes.associateWith { key ->
+        if (key == initialTopLevel) {
+            rememberNavBackStack(*initialBackStack.toTypedArray())
+        } else {
+            rememberNavBackStack(key)
+        }
+    }
 
     return remember(startRoute, topLevelRoutes) {
         NavigationState(
@@ -83,6 +94,13 @@ class NavigationState(
         } else {
             listOf(startRoute, topLevelRoute)
         }
+
+    val currentBackStack: NavBackStack<NavKey>
+        get() = backStacks[topLevelRoute]
+            ?: error("Stack for $topLevelRoute not found")
+
+    val currentKey: NavKey
+        get() = currentBackStack.last()
 }
 
 /**
