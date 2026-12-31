@@ -21,7 +21,8 @@ import javax.inject.Scope
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-private object DaggerAndroidUnitTest {
+// internal required for Dagger KSP generated Java classes.
+internal object DaggerAndroidUnitTest {
     @Scope
     @Retention(value = AnnotationRetention.RUNTIME)
     annotation class ActivityScope

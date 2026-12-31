@@ -180,6 +180,7 @@ dependencies {
     implementation(libs.retrofit)
 
     ksp(libs.hilt.compiler)
+    kspTest(libs.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
